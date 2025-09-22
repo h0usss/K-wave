@@ -11,4 +11,8 @@ val PurpleGrey40 = Color(0xFF625b71)
 val Pink40 = Color(0xFF7D5260)
 
 
-val Gradient: Color = Color(0xFF638CE4)
+val Splash: Color = Color(0xFF972FE9)
+val Gradient: Color = Color(0xFF972FE9)
+val Gray55: Color = Color(0x8C17161B)
+val Gray100: Color = Color(0xFF17161B)
+val Error: Color = Color(0xFFF97171)

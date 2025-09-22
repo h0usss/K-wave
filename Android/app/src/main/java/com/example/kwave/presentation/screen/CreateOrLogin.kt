@@ -14,16 +14,20 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.paint
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.kwave.presentation.asset.Button
+import com.example.kwave.R
+import com.example.kwave.presentation.asset.GradientButton
 import com.example.kwave.presentation.theme.ui.Gilroy
 import com.example.kwave.presentation.theme.ui.GochiHand
 import com.example.kwave.presentation.theme.ui.Gradient
-
+// TODO: Анимация появления
 @Composable
 fun CreateOrLogin(
     modifier: Modifier = Modifier,
@@ -39,8 +43,10 @@ fun CreateOrLogin(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight(fraction = .65f)
-//                .gradientBackgroundv2()
-                .background(Gradient)
+                    .paint(
+                        painter = painterResource(id = R.drawable.gradient_create_or_login),
+                        contentScale = ContentScale.FillBounds
+                    )
         ){
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -66,30 +72,30 @@ fun CreateOrLogin(
             Column (
                 horizontalAlignment = Alignment.CenterHorizontally
             ){
-                Button(
+                GradientButton(
                     fill = true,
                     text = "Создать аккаунт",
                     onClick = navigateToCreate
                 )
                 Spacer(modifier = Modifier.height(12.dp))
-                Button(
+                GradientButton(
                     fill = false,
                     text = "Войти",
                     onClick = navigateToLogin
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
+                    modifier = Modifier
+                        .clickable(onClick = navigateToIncognito),
                     text = "Продолжить без входа",
                     color = Gradient,
                     fontFamily = Gilroy,
                     fontWeight = FontWeight.Light,
-                    modifier = Modifier
-                        .clickable(onClick = navigateToIncognito)
+                    fontSize = 14.sp
                 )
             }
         }
     }
-
 }
 
 
