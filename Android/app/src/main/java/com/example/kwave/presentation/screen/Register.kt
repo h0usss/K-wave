@@ -1,5 +1,6 @@
 package com.example.kwave.presentation.screen
 
+import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -38,6 +40,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import com.example.kwave.R
 import com.example.kwave.presentation.asset.CheckBox
 import com.example.kwave.presentation.asset.GradientButton
@@ -54,7 +57,13 @@ fun Register(
 ) {
 
     var isAgreeUserAgreement by remember { mutableStateOf(value = false) }
-
+    val context = LocalContext.current
+    val google = remember {
+        Intent(Intent.ACTION_VIEW, "https://www.youtube.com/watch?v=dQw4w9WgXcQ".toUri())
+    }
+    val apple = remember {
+        Intent(Intent.ACTION_VIEW, "https://www.youtube.com/watch?v=dQw4w9WgXcQ".toUri())
+    }
     // TODO: Проверка  на правильность заполняемвых данных -----------------------------------------
     // TODO: Пароль вводится точками, кнопка для просмотра -----------------------------------------
     // TODO: Для полей правильные клавиатуры -------------------------------------------------------
@@ -182,14 +191,18 @@ fun Register(
                 ServiceRegisterButton(
                     painter = painterResource(R.drawable.google_logo),
                     contentDescription = "Auth by Google",
-                    onClick = {}
+                    onClick = {
+                        context.startActivity(google)
+                    }
                 )
                 Spacer(modifier = Modifier.width(36.dp))
                 ServiceRegisterButton(
                     painter = painterResource(R.drawable.apple),
                     contentDescription = "Auth by Apple",
                     imageModifier = Modifier.offset(y = (-2).dp),
-                    onClick = {}
+                    onClick = {
+                        context.startActivity(apple)
+                    }
                 )
             }
 

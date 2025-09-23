@@ -64,11 +64,17 @@ fun Navigation(
         }
 
         composable (route = "login"){
-            Login()
+            Login(
+                navigateToRegister = { navController.navigate("register") },
+                navigateToMain = { navController.navigate("main") },
+                onClickForgotPassword = {},
+            )
         }
 
         composable (route = "interests"){
-            Interests()
+            Interests(
+                navigateToMain = { navController.navigate("main") }
+            )
         }
 
         composable (route = "main"){

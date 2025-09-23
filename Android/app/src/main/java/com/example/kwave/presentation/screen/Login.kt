@@ -1,5 +1,7 @@
 package com.example.kwave.presentation.screen
 
+import android.content.Intent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,48 +11,87 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.paint
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withLink
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import com.example.kwave.R
 import com.example.kwave.presentation.asset.GradientButton
 import com.example.kwave.presentation.asset.ServiceRegisterButton
 import com.example.kwave.presentation.asset.TextField
+import com.example.kwave.presentation.asset.getGradientBrush
 import com.example.kwave.presentation.theme.ui.Gilroy
-import com.example.kwave.presentation.theme.ui.Gradient
+import com.example.kwave.presentation.theme.ui.GochiHand
 import com.example.kwave.presentation.theme.ui.Gray100
 
+// TODO: Проверка  на правильность заполняемвых данных -----------------------------------------
+// TODO: Пароль вводится точками, кнопка для просмотра -----------------------------------------
+// TODO: Для полей правильные клавиатуры -------------------------------------------------------
+
 @Composable
-fun Login(modifier: Modifier = Modifier) {
+fun Login(
+    modifier: Modifier = Modifier,
+    navigateToMain: () -> Unit,
+    navigateToRegister: () -> Unit,
+    onClickForgotPassword: () -> Unit
+) {
+    val context = LocalContext.current
+    val google = remember {
+        Intent(Intent.ACTION_VIEW, "https://www.youtube.com/watch?v=dQw4w9WgXcQ".toUri())
+    }
+    val apple = remember {
+        Intent(Intent.ACTION_VIEW, "https://www.youtube.com/watch?v=dQw4w9WgXcQ".toUri())
+    }
+
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
-            .fillMaxSize()
+            .fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(360.dp)
+                .paint(
+                    painter = painterResource(id = R.drawable.gradient_login),
+                    contentScale = ContentScale.FillBounds
+                ),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(text = "K-wave")
-            Text(text = "Вход")
+            Text(
+                modifier = Modifier.padding(top = 98.dp),
+                text = "K-wave",
+                fontFamily = GochiHand,
+                fontWeight = FontWeight.Light,
+                fontSize = 64.sp,
+                color = Color.White
+            )
+            Text(
+                modifier = Modifier.padding(top = 120.dp),
+                text = "Вход",
+                fontFamily = Gilroy,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 32.sp,
+                color = Color.White
+            )
         }
         Box(
+            modifier = Modifier
+                .padding(vertical = 12.dp, horizontal = 16.dp),
             contentAlignment = Alignment.Center
         ) {
             Column (
@@ -59,71 +100,109 @@ fun Login(modifier: Modifier = Modifier) {
             ) {
                 TextField(placeHolder = "E-mail/Номер телефона/никнейм")
 
-                TextField(placeHolder = "Пароль")
+                TextField(
+                    modifier = Modifier.padding(top = 22.dp),
+                    placeHolder = "Пароль"
+                )
 
-                Text(text = "Забыли пароль?")
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.CenterEnd
+                ){
+                    Text(
+                        modifier = Modifier
+                            .padding(top = 8.dp)
+                            .clickable{ onClickForgotPassword() },
 
-                GradientButton(fill = false, text = "Войти", onClick = {})
+                        text = "Забыли пароль?",
+                        style = TextStyle(
+                            brush = getGradientBrush()
+                        )
+                    )
+                }
 
-                Text(text = "или войти с помощью")
+                GradientButton(
+                    modifier = Modifier
+                        .padding(top = 106.dp),
+                    fill = false,
+                    text = "Войти",
+                    onClick = {
+                        navigateToMain()
+                    }
+                )
+
+                Text(
+                    modifier = Modifier
+                        .padding(top = 16.dp),
+                    style = TextStyle(
+                        brush = getGradientBrush()
+                    ),
+                    text = "или войти с помощью",
+                    fontFamily = Gilroy,
+                    fontWeight = FontWeight.Light,
+                    fontSize = 14.sp
+                )
 
                 Row(
+                    modifier = Modifier
+                        .padding(top = 13.dp),
                     horizontalArrangement = Arrangement.Center
                 ) {
                     ServiceRegisterButton(
                         painter = painterResource(R.drawable.google_logo),
                         contentDescription = "Auth by Google",
-                        onClick = {}
+                        onClick = {
+                            context.startActivity(google)
+                        }
                     )
                     Spacer(modifier = Modifier.width(36.dp))
                     ServiceRegisterButton(
                         painter = painterResource(R.drawable.apple),
                         contentDescription = "Auth by Apple",
                         imageModifier = Modifier.offset(y = (-2).dp),
-                        onClick = {}
+                        onClick = {
+                            context.startActivity(apple)
+                        }
                     )
                 }
 
-                Text(buildAnnotatedString { createAccount(onClick = {}) })
+                Row(
+                    modifier = Modifier
+                        .padding(top = 23.dp)
+                ){
+                    Text(
+                        text = "Нет аккаунта? ",
+                        color = Gray100,
+                        fontSize = 14.sp,
+                        fontFamily = Gilroy,
+                        fontWeight = FontWeight.Light
+                    )
+                    Text(
+                        modifier = Modifier
+                            .clickable{
+                                navigateToRegister()
+                            },
+                        style = TextStyle(
+                            brush = getGradientBrush()
+                        ),
+                        text = "Создать",
+                        fontSize = 14.sp,
+                        fontFamily = Gilroy,
+                        fontWeight = FontWeight.Light
+                    )
+                }
             }
         }
     }
 }
 
-private fun AnnotatedString.Builder.createAccount(
-    onClick: () -> Unit
-) {
-    withStyle(
-        style = SpanStyle(
-            color = Gray100,
-            fontFamily = Gilroy,
-            fontWeight = FontWeight.Light,
-            fontSize = 14.sp
-        )
-    ) {
-        append("Нет аккаунта? ")
-
-        withLink(
-            link = LinkAnnotation.Clickable(
-                tag = "Register",
-                linkInteractionListener = {
-                    onClick()
-                },
-                styles = TextLinkStyles(
-                    style = SpanStyle(
-                        color = Gradient
-                    )
-                )
-            )
-        ) {
-            append("Создать")
-        }
-    }
-
-}
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun PreviewLogin() {
-    Login()
+    Login(
+        navigateToMain = {},
+        navigateToRegister = {},
+        onClickForgotPassword = {}
+    )
 }

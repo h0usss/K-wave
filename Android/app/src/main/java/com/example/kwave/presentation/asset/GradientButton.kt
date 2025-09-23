@@ -16,13 +16,13 @@ import androidx.compose.ui.draw.paint
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kwave.R
 import com.example.kwave.presentation.theme.ui.Gilroy
-import com.example.kwave.presentation.theme.ui.Gradient
 
 @Composable
 fun GradientButton(
@@ -30,7 +30,7 @@ fun GradientButton(
     fill: Boolean,
     text: String,
     onClick: () -> Unit
-){
+) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -38,14 +38,12 @@ fun GradientButton(
             .height(44.dp)
             .clip(RoundedCornerShape(30.dp))
             .clickable(onClick = onClick)
+            .paint(
+                painter = painterResource(id = R.drawable.gradient),
+                contentScale = ContentScale.FillBounds
+            )
             .then(
-                if (fill) {
-                    Modifier
-                        .paint(
-                            painter = painterResource(id = R.drawable.gradient),
-                            contentScale = ContentScale.FillBounds
-                        )
-                } else {
+                if (!fill) {
                     Modifier
                         .paint(
                             painter = painterResource(id = R.drawable.gradient),
@@ -54,24 +52,33 @@ fun GradientButton(
                         .padding(1.dp)
                         .clip(RoundedCornerShape(30.dp))
                         .background(Color.White)
+                } else {
+                    Modifier
                 }
             )
             .padding(vertical = 13.dp)
-    ){
+    ) {
+
 
         Text(
             text = text,
             fontFamily = Gilroy,
             fontWeight = FontWeight.SemiBold,
             fontSize = 16.sp,
-            color = if (fill) Color.White else Gradient
+            style =
+                if (fill)
+                    TextStyle(color = Color.White)
+                else
+                    TextStyle(
+                        brush = getGradientBrush()
+                    )
         )
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-private fun PreviewButtonTrue(){
+private fun PreviewButtonTrue() {
     GradientButton(
         fill = true,
         text = "Создать аккаунт",
@@ -81,7 +88,7 @@ private fun PreviewButtonTrue(){
 
 @Preview(showBackground = false)
 @Composable
-private fun PreviewButtonFalse(){
+private fun PreviewButtonFalse() {
     GradientButton(
         fill = false,
         text = "Вход",
