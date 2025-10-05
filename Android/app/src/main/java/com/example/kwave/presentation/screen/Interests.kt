@@ -11,9 +11,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -80,6 +80,7 @@ fun Interests(
         val paddingBetween = 10.dp
 
         val offsetActorPx = LocalDensity.current.run { offsetActor.toPx() }
+        val rowCount = 5
 
         val listState = rememberLazyListState()
         val coroutineScope = rememberCoroutineScope()
@@ -91,17 +92,17 @@ fun Interests(
         LazyRow(
             modifier = Modifier,
             horizontalArrangement = Arrangement.spacedBy(-offsetActor + paddingBetween),
-            state = listState
+            state = listState,
         ) {
             items(count = 10) { columnIndex ->
-                LazyColumn{
-                    items(count = 5){ rowIndex ->
+                Column (
+                    modifier = Modifier
+                        .padding(end = offsetActor)
+                ) {
+                    for (i in 0..rowCount - 1){
                         Artist(
                             modifier = Modifier
-                                .padding(start =
-                                    if (rowIndex % 2 == 0) offsetActor
-                                    else 0.dp
-                                ),
+                                .offset(if (i % 2 == 0) offsetActor else 0.dp),
                             painter = painterResource(id = R.drawable.logo),
                             description = "logo"
                         )

@@ -17,8 +17,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kwave.R
@@ -29,6 +31,10 @@ fun GradientButton(
     modifier: Modifier = Modifier,
     fill: Boolean,
     text: String,
+    fontFamily: FontFamily = Gilroy,
+    fontWeight: FontWeight = FontWeight.SemiBold,
+    fontSize: Int = 16,
+    roundSize: Dp = 30.dp,
     onClick: () -> Unit
 ) {
     Box(
@@ -36,7 +42,7 @@ fun GradientButton(
         modifier = modifier
             .fillMaxWidth()
             .height(44.dp)
-            .clip(RoundedCornerShape(30.dp))
+            .clip(RoundedCornerShape(roundSize))
             .clickable(onClick = onClick)
             .paint(
                 painter = painterResource(id = R.drawable.gradient),
@@ -56,15 +62,12 @@ fun GradientButton(
                     Modifier
                 }
             )
-            .padding(vertical = 13.dp)
     ) {
-
-
         Text(
             text = text,
-            fontFamily = Gilroy,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 16.sp,
+            fontFamily = fontFamily,
+            fontWeight = fontWeight,
+            fontSize = fontSize.sp,
             style =
                 if (fill)
                     TextStyle(color = Color.White)

@@ -175,7 +175,8 @@ fun Register(
                 )
             }
             GradientButton(
-                modifier = Modifier.padding(bottom = 16.dp),
+                modifier = Modifier
+                    .padding(bottom = 16.dp),
                 fill = true,
                 text = "Создать аккаунт",
                 onClick = { navigateToInterests() }
