@@ -36,7 +36,7 @@ import com.example.kwave.R
 import com.example.kwave.presentation.asset.GradientButton
 import com.example.kwave.presentation.asset.ServiceRegisterButton
 import com.example.kwave.presentation.asset.TextField
-import com.example.kwave.presentation.asset.getGradientBrush
+import com.example.kwave.presentation.asset.getGradientTextStyle
 import com.example.kwave.presentation.theme.ui.Error
 import com.example.kwave.presentation.theme.ui.Gilroy
 import com.example.kwave.presentation.theme.ui.GochiHand
@@ -116,12 +116,10 @@ fun Login(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ){
                     Row(
-//                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ){
                         Icon(
-//                            modifier = Modifier.size(13.dp),
                             imageVector = ImageVector.vectorResource(R.drawable.warning),
                             contentDescription = "Warning",
                             tint = Error
@@ -146,9 +144,7 @@ fun Login(
                             .clickable{ onClickForgotPassword() },
 
                         text = "Забыли пароль?",
-                        style = TextStyle(
-                            brush = getGradientBrush()
-                        )
+                        style = getGradientTextStyle()
                     )
                 }
 
@@ -165,9 +161,7 @@ fun Login(
                 Text(
                     modifier = Modifier
                         .padding(top = 16.dp),
-                    style = TextStyle(
-                        brush = getGradientBrush()
-                    ),
+                    style = getGradientTextStyle(),
                     text = "или войти с помощью",
                     fontFamily = Gilroy,
                     fontWeight = FontWeight.Light,
@@ -213,9 +207,7 @@ fun Login(
                             .clickable{
                                 navigateToRegister()
                             },
-                        style = TextStyle(
-                            brush = getGradientBrush()
-                        ),
+                        style = getGradientTextStyle(),
                         text = "Создать",
                         fontSize = 14.sp,
                         fontFamily = Gilroy,

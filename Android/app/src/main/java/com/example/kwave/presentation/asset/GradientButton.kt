@@ -72,9 +72,7 @@ fun GradientButton(
                 if (fill)
                     TextStyle(color = Color.White)
                 else
-                    TextStyle(
-                        brush = getGradientBrush()
-                    )
+                    getGradientTextStyle()
         )
     }
 }

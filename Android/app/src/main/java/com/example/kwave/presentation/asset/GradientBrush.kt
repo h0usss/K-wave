@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.text.TextStyle
 import com.example.kwave.R
 
 @Composable
@@ -30,4 +31,9 @@ fun getGradientBrush(): ShaderBrush {
             }
         }
     }
+}
+
+@Composable
+fun getGradientTextStyle(): TextStyle {
+    return TextStyle(brush = getGradientBrush())
 }

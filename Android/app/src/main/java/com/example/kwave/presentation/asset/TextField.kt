@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,6 +48,7 @@ fun TextField(
         state = state,
         keyboardOptions = keyboardOptions,
         inputTransformation = inputTransformation,
+        lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = TextStyle(
             fontSize = 14.sp,
             fontFamily = Gilroy,

@@ -13,13 +13,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kwave.R
-import com.example.kwave.presentation.asset.getGradientBrush
+import com.example.kwave.presentation.asset.getGradientTextStyle
 import com.example.kwave.presentation.theme.ui.GochiHand
 
 @Composable
@@ -37,10 +36,15 @@ fun MainScreen(modifier: Modifier = Modifier) {
             )
 
             //Merch
-            Merch(
+            RowSlider(
+                label = "Мерч",
+                isHaveArrow = true,
+                onClickToArrow = {},
                 modifier = Modifier
                     .padding()
-            )
+            ){
+                ShopCard()
+            }
 
             //Posts
             LazyColumn (){ }
@@ -49,7 +53,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun Header(
+private fun Header(
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -67,9 +71,7 @@ fun Header(
         )
         Text(
             text = "K-wave",
-            style = TextStyle(
-                brush = getGradientBrush()
-            ),
+            style = getGradientTextStyle(),
             fontSize = 36.sp,
             fontFamily = GochiHand,
             fontWeight = FontWeight.Light

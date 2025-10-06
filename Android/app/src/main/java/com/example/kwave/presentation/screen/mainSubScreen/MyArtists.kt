@@ -23,13 +23,12 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kwave.R
-import com.example.kwave.presentation.asset.getGradientBrush
+import com.example.kwave.presentation.asset.getGradientTextStyle
 import com.example.kwave.presentation.theme.ui.Gilroy
 import com.example.kwave.presentation.theme.ui.Gray55
 import com.example.kwave.presentation.theme.ui.Gray8
@@ -47,9 +46,7 @@ fun MyArtists(
         ){
             Text(
                 text = "Мои артисты",
-                style = TextStyle(
-                    brush = getGradientBrush()
-                ),
+                style = getGradientTextStyle(),
                 fontSize = 16.sp,
                 fontFamily = Gilroy,
                 fontWeight = FontWeight.SemiBold

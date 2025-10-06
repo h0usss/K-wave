@@ -27,7 +27,7 @@ import com.example.kwave.presentation.theme.ui.Gilroy
 import com.example.kwave.presentation.theme.ui.Gray100
 
 @Composable
-fun Card(
+fun ShopCard(
     modifier: Modifier = Modifier,
     image: Painter = painterResource(R.drawable.ic_launcher_background),
     label: String = "K-wave",
@@ -93,5 +93,5 @@ fun Card(
 @Preview(showBackground = true)
 @Composable
 private fun Preview() {
-    Card()
+    ShopCard()
 }

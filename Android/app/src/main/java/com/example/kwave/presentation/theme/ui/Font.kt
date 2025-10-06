@@ -7,7 +7,8 @@ import androidx.compose.ui.text.font.FontWeight
 import com.example.kwave.R
 
 val GochiHand = FontFamily(
-    Font(R.font.gochi_hand, weight = FontWeight.Normal)
+    Font(R.font.gochi_hand, weight = FontWeight.Normal),
+    Font(R.font.gochi_hand_cyrillic, weight = FontWeight.Light)
 )
 
 val Gilroy = FontFamily(
