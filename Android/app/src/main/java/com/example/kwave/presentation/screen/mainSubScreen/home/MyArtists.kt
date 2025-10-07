@@ -1,4 +1,4 @@
-package com.example.kwave.presentation.screen.mainSubScreen
+package com.example.kwave.presentation.screen.mainSubScreen.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

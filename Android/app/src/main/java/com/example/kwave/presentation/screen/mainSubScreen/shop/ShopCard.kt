@@ -1,4 +1,4 @@
-package com.example.kwave.presentation.screen.mainSubScreen
+package com.example.kwave.presentation.screen.mainSubScreen.shop
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -22,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kwave.R
+import com.example.kwave.domain.model.ShopCardItem
 import com.example.kwave.presentation.asset.GradientButton
 import com.example.kwave.presentation.theme.ui.Gilroy
 import com.example.kwave.presentation.theme.ui.Gray100
@@ -29,10 +29,7 @@ import com.example.kwave.presentation.theme.ui.Gray100
 @Composable
 fun ShopCard(
     modifier: Modifier = Modifier,
-    image: Painter = painterResource(R.drawable.ic_launcher_background),
-    label: String = "K-wave",
-    price: Int = 99999,
-    currency: Char = '$'
+    data: ShopCardItem
 ) {
     Column(
         modifier = modifier
@@ -46,9 +43,10 @@ fun ShopCard(
             Image(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .height(131.dp)
                     .clip(RoundedCornerShape(20.dp)),
-                painter = image,
-                contentDescription = label,
+                painter = painterResource(data.imageResId),
+                contentDescription = data.name,
                 contentScale = ContentScale.FillWidth
             )
             Image(
@@ -61,7 +59,7 @@ fun ShopCard(
         Text(
             modifier = Modifier
                 .padding(top = 10.dp),
-            text = label,
+            text = data.name,
             color = Gray100,
             fontSize = 12.sp,
             fontFamily = Gilroy,
@@ -70,7 +68,7 @@ fun ShopCard(
         Text(
             modifier = Modifier
                 .padding(top = 10.dp),
-            text = price.toString() + currency,
+            text = data.price.toString() + data.currency,
             color = Gray100,
             fontSize = 12.sp,
             fontFamily = Gilroy,
@@ -93,5 +91,7 @@ fun ShopCard(
 @Preview(showBackground = true)
 @Composable
 private fun Preview() {
-    ShopCard()
+    ShopCard(data = ShopCardItem(
+        1, 9999, "Abobus", '$', R.drawable.ic_launcher_background,
+    ))
 }

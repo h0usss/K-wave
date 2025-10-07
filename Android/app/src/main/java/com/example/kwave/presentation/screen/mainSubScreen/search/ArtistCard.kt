@@ -1,4 +1,4 @@
-package com.example.kwave.presentation.screen.mainSubScreen
+package com.example.kwave.presentation.screen.mainSubScreen.search
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -18,22 +18,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.kwave.R
+import com.example.kwave.domain.model.ArtistCardItem
 import com.example.kwave.presentation.asset.getGradientTextStyle
 import com.example.kwave.presentation.theme.ui.Gilroy
 
 @Composable
 fun ArtistCard(
     modifier: Modifier = Modifier,
-    image: Painter = painterResource(R.drawable.ic_launcher_background),
-    label: String = "K-wave"
+    data: ArtistCardItem
 ) {
     Column(
         modifier = modifier
@@ -54,16 +52,16 @@ fun ArtistCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight(.83f),
-            painter = image,
-            contentDescription = label,
-            contentScale = ContentScale.FillBounds
+            painter = painterResource(data.imageResId),
+            contentDescription = data.name,
+            contentScale = ContentScale.Crop
         )
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ){
             Text(
-                text = label,
+                text = data.name,
                 style = getGradientTextStyle(),
                 fontSize = 14.sp,
                 fontFamily = Gilroy,
@@ -76,5 +74,5 @@ fun ArtistCard(
 @Preview()
 @Composable
 private fun Preview() {
-    ArtistCard(    )
+    ArtistCard( data = ArtistCardItem() )
 }

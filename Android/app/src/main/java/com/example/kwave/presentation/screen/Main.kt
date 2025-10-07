@@ -14,11 +14,11 @@ import androidx.navigation.compose.rememberNavController
 import com.example.kwave.R
 import com.example.kwave.domain.model.BottomNavBarItem
 import com.example.kwave.presentation.asset.BottomNavBar
-import com.example.kwave.presentation.screen.mainSubScreen.ChatScreen
-import com.example.kwave.presentation.screen.mainSubScreen.MainScreen
-import com.example.kwave.presentation.screen.mainSubScreen.ProfileScreen
-import com.example.kwave.presentation.screen.mainSubScreen.SearchScreen
-import com.example.kwave.presentation.screen.mainSubScreen.ShopScreen
+import com.example.kwave.presentation.screen.mainSubScreen.chat.ChatScreen
+import com.example.kwave.presentation.screen.mainSubScreen.home.HomeScreen
+import com.example.kwave.presentation.screen.mainSubScreen.profile.ProfileScreen
+import com.example.kwave.presentation.screen.mainSubScreen.search.SearchScreen
+import com.example.kwave.presentation.screen.mainSubScreen.shop.ShopScreen
 
 sealed class Screen(val route: String) {
     data object Main : Screen("main")
@@ -78,7 +78,7 @@ fun Main(modifier: Modifier = Modifier) {
                 navController = navController,
                 startDestination = Screen.Main.route
             ){
-                composable(Screen.Main.route)   { MainScreen() }
+                composable(Screen.Main.route)   { HomeScreen() }
                 composable(Screen.Search.route) { SearchScreen() }
                 composable(Screen.Chat.route)   { ChatScreen()}
                 composable(Screen.Shop.route)   { ShopScreen()}

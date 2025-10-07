@@ -1,14 +1,16 @@
-package com.example.kwave.presentation.screen.mainSubScreen
+package com.example.kwave.presentation.asset
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,16 +21,19 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kwave.R
-import com.example.kwave.presentation.asset.getGradientTextStyle
+import com.example.kwave.domain.model.ShopCardItem
+import com.example.kwave.domain.model.SliderItem
+import com.example.kwave.presentation.screen.mainSubScreen.shop.ShopCard
 import com.example.kwave.presentation.theme.ui.Gilroy
 
 @Composable
-fun RowSlider(
+fun <T : SliderItem> RowSlider(
     modifier: Modifier = Modifier,
     label: String,
     isHaveArrow: Boolean,
     onClickToArrow: () -> Unit = {},
-    cardContent: @Composable () -> Unit
+    items: List<T>,
+    cardContent: @Composable (data: T) -> Unit,
 ) {
     Column(
         modifier = modifier
@@ -59,16 +64,15 @@ fun RowSlider(
             }
         }
 
-        LazyRow(){
-            items(4){ index ->
+        LazyRow(
+            contentPadding = PaddingValues(start = 16.dp)
+        ){
+            items(items = items){ item ->
                 Box(
                     modifier = Modifier
-                        .padding(
-                            start = if (index == 0) 16.dp else 0.dp,
-                            end = 12.dp
-                        )
+                        .padding( end = 12.dp )
                 ) {
-                    cardContent()
+                    cardContent(item)
                 }
             }
         }
@@ -82,7 +86,8 @@ private fun Preview() {
         label = "Мерч",
         isHaveArrow = true,
         onClickToArrow = {},
-    ){
-        ShopCard()
+        items = listOf(ShopCardItem(),ShopCardItem(),ShopCardItem())
+    ){ item ->
+        ShopCard(data = item)
     }
 }

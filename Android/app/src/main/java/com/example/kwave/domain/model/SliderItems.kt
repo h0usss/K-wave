@@ -1,0 +1,18 @@
+package com.example.kwave.domain.model
+
+import com.example.kwave.R
+
+sealed interface SliderItem
+data class ShopCardItem(
+    val id: Int = 0,
+    val price: Int = 9999,
+    val name: String = "Aboba",
+    val currency: Char = '$',
+    val imageResId: Int = R.drawable.ic_launcher_background,
+): SliderItem
+
+data class ArtistCardItem(
+    val id: Int = 0,
+    val name: String = "Aboba",
+    val imageResId: Int = R.drawable.ic_launcher_background,
+): SliderItem
