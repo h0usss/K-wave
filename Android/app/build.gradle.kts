@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.kwave"
+    namespace = "com.cdlzrn.kwave"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.kwave"
+        applicationId = "com.cdlzrn.kwave"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

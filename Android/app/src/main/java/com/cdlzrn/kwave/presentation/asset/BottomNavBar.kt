@@ -1,0 +1,86 @@
+package com.cdlzrn.kwave.presentation.asset
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemColors
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
+import com.cdlzrn.kwave.domain.model.BottomNavBarItem
+import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
+import com.cdlzrn.kwave.presentation.theme.ui.Gray70
+
+@Composable
+fun BottomNavBar(
+    modifier: Modifier = Modifier,
+    navController: NavHostController,
+    items: List<BottomNavBarItem>
+) {
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
+    NavigationBar (
+        modifier = modifier
+            .fillMaxWidth()
+            .shadow(50.dp, shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp ))
+            .clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp )),
+        containerColor = Color.White,
+        contentColor = Color.White,
+        tonalElevation = 7.dp
+    ){
+        items.forEach { item ->
+            val isSelected = currentRoute == item.route
+            NavigationBarItem(
+                colors = NavigationBarItemColors(
+                    selectedIconColor = Color.White,
+                    selectedTextColor = Gray70,
+                    selectedIndicatorColor = Color.White,
+                    unselectedIconColor = Color.White,
+                    unselectedTextColor = Gray70,
+                    disabledIconColor = Color.White,
+                    disabledTextColor = Color.White,
+                ),
+                icon = {
+                    if (isSelected) Image(item.imageSelected, contentDescription = item.label)
+                    else Image(item.imageUnselected, contentDescription = item.label)
+                },
+                label = {
+                    Text(
+                        text = item.label,
+                        style = TextStyle(
+                            brush = if (isSelected) getGradientBrush()
+                                    else SolidColor(Gray70)
+                        ),
+                        fontSize = 12.sp,
+                        fontFamily = Gilroy,
+                        fontWeight = FontWeight.Medium
+                    )
+                },
+                selected = isSelected,
+                onClick = {
+                    navController.navigate(item.route) {
+                        popUpTo(navController.graph.startDestinationId) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
+            )
+        }
+    }
+}
