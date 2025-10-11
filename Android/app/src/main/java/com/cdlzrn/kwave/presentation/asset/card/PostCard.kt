@@ -67,13 +67,13 @@ fun PostCart(
                 shape = RoundedCornerShape(15.dp)
             )
             .clip(RoundedCornerShape(15.dp))
-            .animateContentSize( animationSpec = contentSizeAnimate )
             .background(Color.White)
     ){
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 24.dp),
+                .padding(horizontal = 16.dp, vertical = 24.dp)
+                .animateContentSize( animationSpec = contentSizeAnimate ),
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start
         ){
@@ -233,7 +233,7 @@ private fun Footer(
 
 
 @RequiresApi(Build.VERSION_CODES.O)
-@Preview(showBackground = true)
+@Preview(showSystemUi = true)
 @Composable
 private fun Preview() {
     PostCart(
