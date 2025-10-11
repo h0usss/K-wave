@@ -1,5 +1,7 @@
 package com.cdlzrn.kwave.presentation.screen
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +30,7 @@ sealed class Screen(val route: String) {
     data object Profile : Screen("profile")
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun Main(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
@@ -93,6 +96,7 @@ fun Main(modifier: Modifier = Modifier) {
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Preview(showSystemUi = true)
 @Composable
 fun PreviewMain() {
