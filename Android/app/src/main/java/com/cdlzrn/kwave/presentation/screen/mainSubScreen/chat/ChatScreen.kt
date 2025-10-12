@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -17,13 +18,11 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -40,6 +39,12 @@ import com.cdlzrn.kwave.presentation.asset.getGradientTextStyle
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.GochiHandCyrillic
 import com.cdlzrn.kwave.presentation.theme.ui.Gray55
+import kotlinx.coroutines.launch
+
+private val tabItems = listOf(
+    ChatType.DIALOG,
+    ChatType.GROUP
+)
 
 @Composable
 fun ChatScreen(modifier: Modifier = Modifier) {
@@ -61,11 +66,13 @@ fun ChatScreen(modifier: Modifier = Modifier) {
             lastMessage = "Я: вы уже видели dance практику? Хочу выучить партию Чанбина", time = "19:48", unreadCount = 0, type = ChatType.GROUP)
     )
 
-    var currentContent by rememberSaveable { mutableStateOf(ChatType.DIALOG) }
-    val items = remember(key1 = currentContent){
-        if (currentContent == ChatType.DIALOG) dialogItems
-        else groupItems
-    }
+    val pagerState = rememberPagerState(
+        initialPage = 0,
+        pageCount = { tabItems.size }
+    )
+    val coroutineScope = rememberCoroutineScope()
+
+    val currentContent = tabItems[pagerState.currentPage]
 
     Column(
         modifier = modifier
@@ -75,18 +82,36 @@ fun ChatScreen(modifier: Modifier = Modifier) {
         SwitchButtons(
             modifier = Modifier.padding(bottom = 31.dp),
             selectedChat = currentContent,
-            changeToChat =  { currentContent = ChatType.DIALOG },
-            changeToGroup = { currentContent = ChatType.GROUP },
+            changeToDialog =  {
+                coroutineScope.launch {
+                    pagerState.animateScrollToPage(tabItems.indexOf(ChatType.DIALOG))
+                }
+            },
+            changeToGroup = {
+                coroutineScope.launch {
+                    pagerState.animateScrollToPage(tabItems.indexOf(ChatType.GROUP))
+                }
+            },
         )
 
-        LazyColumn(
-            contentPadding = PaddingValues(horizontal = 16.dp)
-        ){
-            items(items){ item ->
-                ChatPreview(
-                    modifier = Modifier.padding(bottom = 8.dp),
-                    data = item
-                )
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxSize()
+        ) { pageIndex ->
+
+            val chatType = tabItems[pageIndex]
+            val items = if (chatType == ChatType.DIALOG) dialogItems else groupItems
+
+            LazyColumn(
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                modifier = Modifier.fillMaxSize()
+            ){
+                items( items ){ item ->
+                    ChatPreview(
+                        modifier = Modifier.padding(bottom = 8.dp),
+                        data = item
+                    )
+                }
             }
         }
     }
@@ -126,7 +151,7 @@ private fun Header(
 fun SwitchButtons(
     modifier: Modifier = Modifier,
     selectedChat: ChatType,
-    changeToChat: () -> Unit,
+    changeToDialog: () -> Unit,
     changeToGroup: () -> Unit
 ) {
     val selected = TextStyle(
@@ -147,7 +172,7 @@ fun SwitchButtons(
         modifier = modifier.padding(start = 16.dp)
     ){
         Column(
-            modifier = Modifier.clickable{ changeToChat() }
+            modifier = Modifier.clickable{ changeToDialog() }
         ){
             Text(
                 text = "Чаты",

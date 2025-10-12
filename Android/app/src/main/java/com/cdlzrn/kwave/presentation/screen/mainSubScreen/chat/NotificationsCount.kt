@@ -35,7 +35,7 @@ fun NotificationsCount(
         contentAlignment = Alignment.Center
     ){
         Text(
-            modifier = Modifier.padding(3.dp),
+            modifier = Modifier.padding(top = 4.dp, bottom = 2.dp, start = 3.dp, end = 3.dp),
             text = count.toString(),
             color = Color.White,
             fontSize = 10.sp,
