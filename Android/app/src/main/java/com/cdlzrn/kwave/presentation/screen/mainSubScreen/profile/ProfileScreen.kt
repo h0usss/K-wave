@@ -33,7 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.R
-import com.cdlzrn.kwave.domain.model.ArtistCircleCardItem
+import com.cdlzrn.kwave.domain.model.ArtistCardItem
 import com.cdlzrn.kwave.domain.model.PostCartItem
 import com.cdlzrn.kwave.domain.model.ShopCardItem
 import com.cdlzrn.kwave.domain.model.SliderConfig
@@ -53,12 +53,12 @@ fun ProfileScreen(
     modifier: Modifier = Modifier
 ) {
 
-    val artistsItems: List<ArtistCircleCardItem> = listOf(
-        ArtistCircleCardItem(id = 0, name = "THEBOYZ", imageResId = R.drawable.interests_0),
-        ArtistCircleCardItem(id = 1, name = "aespa", imageResId = R.drawable.interests_1),
-        ArtistCircleCardItem(id = 2, name = "DAY6", imageResId = R.drawable.interests_2),
-        ArtistCircleCardItem(id = 3, name = "TREASURE", imageResId = R.drawable.interests_3),
-        ArtistCircleCardItem(id = 4, name = "kep1er", imageResId = R.drawable.interests_4),
+    val artistsItems: List<ArtistCardItem> = listOf(
+        ArtistCardItem(id = 0, name = "THEBOYZ", imageResId = R.drawable.interests_0),
+        ArtistCardItem(id = 1, name = "aespa", imageResId = R.drawable.interests_1),
+        ArtistCardItem(id = 2, name = "DAY6", imageResId = R.drawable.interests_2),
+        ArtistCardItem(id = 3, name = "TREASURE", imageResId = R.drawable.interests_3),
+        ArtistCardItem(id = 4, name = "kep1er", imageResId = R.drawable.interests_4),
     )
 
     val shopItems: List<ShopCardItem> = listOf(
@@ -66,7 +66,7 @@ fun ProfileScreen(
         ShopCardItem(id = 1, price = 1200, name = "TXT Портрет Ёнджуна", currency = '₽', imageResId = R.drawable.merch_1,),
     )
 
-    val artistsConfig: SliderConfig<ArtistCircleCardItem> = SliderConfig(
+    val artistsConfig: SliderConfig<ArtistCardItem> = SliderConfig(
         label = "Мои фандомы",
         isHaveArrow = true,
         items = artistsItems

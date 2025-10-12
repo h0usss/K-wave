@@ -1,8 +1,11 @@
 package com.cdlzrn.kwave.presentation.asset
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -35,7 +38,8 @@ fun GradientButton(
     fontWeight: FontWeight = FontWeight.SemiBold,
     fontSize: Int = 16,
     roundSize: Dp = 30.dp,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    isHaveArrow: Boolean = false
 ) {
     Box(
         contentAlignment = Alignment.Center,
@@ -56,43 +60,61 @@ fun GradientButton(
                             contentScale = ContentScale.FillBounds
                         )
                         .padding(1.dp)
-                        .clip(RoundedCornerShape(30.dp))
+                        .clip(RoundedCornerShape(roundSize))
                         .background(Color.White)
                 } else {
                     Modifier
                 }
             )
     ) {
-        Text(
-            text = text,
-            fontFamily = fontFamily,
-            fontWeight = fontWeight,
-            fontSize = fontSize.sp,
-            style =
-                if (fill)
-                    TextStyle(color = Color.White)
-                else
-                    getGradientTextStyle()
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ){
+            Text(
+                text = text,
+                fontFamily = fontFamily,
+                fontWeight = fontWeight,
+                fontSize = fontSize.sp,
+                style =
+                    if (fill)
+                        TextStyle(color = Color.White)
+                    else
+                        getGradientTextStyle()
+            )
+            if (isHaveArrow){
+                Image(
+                    modifier = Modifier.padding(start = 6.dp),
+                    painter = painterResource(R.drawable.mini_arrow_gradient),
+                    contentDescription = "Arrow"
+                )
+            }
+        }
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-private fun PreviewButtonTrue() {
-    GradientButton(
-        fill = true,
-        text = "Создать аккаунт",
-        onClick = {}
-    )
-}
+private fun Preview() {
+    Column{
+        GradientButton(
+            modifier = Modifier.padding(bottom = 10.dp),
+            fill = true,
+            text = "Создать аккаунт",
+            onClick = {}
+        )
+        GradientButton(
+            modifier = Modifier.padding(bottom = 10.dp),
+            fill = false,
+            text = "Вход",
+            onClick = {}
+        )
+        GradientButton(
+            modifier = Modifier.padding(bottom = 10.dp),
+            fill = false,
+            text = "Вход",
+            isHaveArrow = true,
+            onClick = {}
+        )
 
-@Preview(showBackground = false)
-@Composable
-private fun PreviewButtonFalse() {
-    GradientButton(
-        fill = false,
-        text = "Вход",
-        onClick = {}
-    )
+    }
 }

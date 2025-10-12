@@ -14,12 +14,6 @@ data class ShopCardItem(
 
 data class ArtistCardItem(
     val id: Int = 0,
-    val name: String = "Aboba",
-    val imageResId: Int = R.drawable.ic_launcher_background,
-): SliderItem
-
-data class ArtistCircleCardItem(
-    val id: Int = 0,
     val name: String = "",
     val imageResId: Int = -1,
 ): SliderItem

@@ -28,7 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.R
-import com.cdlzrn.kwave.domain.model.ArtistCircleCardItem
+import com.cdlzrn.kwave.domain.model.ArtistCardItem
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Gray100
 import com.cdlzrn.kwave.presentation.theme.ui.Gray25
@@ -39,7 +39,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gray8
 fun ArtistCircleCard(
     modifier: Modifier = Modifier,
     isHavePlus: Boolean = false,
-    data: ArtistCircleCardItem,
+    data: ArtistCardItem,
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally
@@ -123,16 +123,16 @@ fun ArtistCircleCard(
 private fun Preview() {
     Row {
         ArtistCircleCard(
-            data = ArtistCircleCardItem(),
+            data = ArtistCardItem(),
             isHavePlus = true
         )
 
         ArtistCircleCard(
-            data = ArtistCircleCardItem(),
+            data = ArtistCardItem(),
         )
 
         ArtistCircleCard(
-            data = ArtistCircleCardItem(
+            data = ArtistCardItem(
                 imageResId = R.drawable.interests_16,
                 name = "PSY"
             ),
