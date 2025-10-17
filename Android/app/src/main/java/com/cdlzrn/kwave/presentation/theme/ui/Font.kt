@@ -16,7 +16,7 @@ val GochiHandCyrillic = FontFamily(
 val Gilroy = FontFamily(
     Font(R.font.gilroy_ultra_light, weight = FontWeight.ExtraLight),
     Font(R.font.gilroy_ultra_light_italic, weight = FontWeight.ExtraLight, style = FontStyle.Italic),
-    Font(R.font.gilroy_light, weight = FontWeight.Light),
+    Font(R.font.gilroy_regular, weight = FontWeight.Light),
     Font(R.font.gilroy_light_italic, weight = FontWeight.Light, style = FontStyle.Italic),
     Font(R.font.gilroy_bold, weight = FontWeight.Bold),
     Font(R.font.gilroy_bold_italic, weight = FontWeight.Bold, style = FontStyle.Italic),

@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.R
@@ -31,7 +32,8 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 fun <T : SliderItem> RowSlider(
     modifier: Modifier = Modifier,
     config: SliderConfig<T>,
-    cardContent: @Composable (data: T) -> Unit,
+    contentPadding: Dp = 12.dp,
+    cardContent: @Composable (index: Int, data: T) -> Unit,
 ) {
     Column(
         modifier = modifier
@@ -65,16 +67,29 @@ fun <T : SliderItem> RowSlider(
         LazyRow(
             contentPadding = PaddingValues(start = 16.dp)
         ){
-            items(items = config.items){ item ->
+            itemsIndexed(items = config.items){ index, item ->
                 Box(
                     modifier = Modifier
-                        .padding( end = 12.dp )
+                        .padding( end = contentPadding )
                 ) {
-                    cardContent(item)
+                    cardContent(index, item)
                 }
             }
         }
     }
+}
+
+@Composable
+fun <T : SliderItem> RowSlider(
+    modifier: Modifier = Modifier,
+    config: SliderConfig<T>,
+    cardContent: @Composable (data: T) -> Unit,
+) {
+    RowSlider(
+        modifier = modifier,
+        config = config,
+        cardContent = { _, data -> cardContent(data) }
+    )
 }
 
 @Preview(showBackground = true)

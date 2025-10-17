@@ -1,6 +1,7 @@
 package com.cdlzrn.kwave.presentation.asset.card
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.R
+import com.cdlzrn.kwave.domain.model.Currency
 import com.cdlzrn.kwave.domain.model.ShopCardItem
 import com.cdlzrn.kwave.presentation.asset.GradientButton
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
@@ -29,6 +31,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gray100
 @Composable
 fun ShopCard(
     modifier: Modifier = Modifier,
+    onCardClick: () -> Unit = {},
     data: ShopCardItem
 ) {
     Column(
@@ -37,43 +40,50 @@ fun ShopCard(
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.Start
     ){
-        Box(
-            contentAlignment = Alignment.TopEnd
+        Column(
+            modifier = Modifier
+                .clickable{
+                    onCardClick()
+                }
         ){
-            Image(
+            Box(
+                contentAlignment = Alignment.TopEnd
+            ){
+                Image(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(131.dp)
+                        .clip(RoundedCornerShape(20.dp)),
+                    painter = painterResource(data.imageResId),
+                    contentDescription = data.name,
+                    contentScale = ContentScale.FillWidth
+                )
+                Image(
+                    modifier = Modifier
+                        .padding(10.dp),
+                    painter = painterResource(R.drawable.bookmark),
+                    contentDescription = "Bookmark"
+                )
+            }
+            Text(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(131.dp)
-                    .clip(RoundedCornerShape(20.dp)),
-                painter = painterResource(data.imageResId),
-                contentDescription = data.name,
-                contentScale = ContentScale.FillWidth
+                    .padding(top = 10.dp),
+                text = data.name,
+                color = Gray100,
+                fontSize = 12.sp,
+                fontFamily = Gilroy,
+                fontWeight = FontWeight.Light
             )
-            Image(
+            Text(
                 modifier = Modifier
-                    .padding(10.dp),
-                painter = painterResource(R.drawable.bookmark),
-                contentDescription = "Bookmark"
+                    .padding(top = 10.dp),
+                text = data.price.toString() + data.currency.symbol,
+                color = Gray100,
+                fontSize = 12.sp,
+                fontFamily = Gilroy,
+                fontWeight = FontWeight.Medium
             )
         }
-        Text(
-            modifier = Modifier
-                .padding(top = 10.dp),
-            text = data.name,
-            color = Gray100,
-            fontSize = 12.sp,
-            fontFamily = Gilroy,
-            fontWeight = FontWeight.Light
-        )
-        Text(
-            modifier = Modifier
-                .padding(top = 10.dp),
-            text = data.price.toString() + data.currency,
-            color = Gray100,
-            fontSize = 12.sp,
-            fontFamily = Gilroy,
-            fontWeight = FontWeight.Medium
-        )
         GradientButton(
             modifier = Modifier
                 .padding(top = 10.dp)
@@ -91,7 +101,9 @@ fun ShopCard(
 @Preview(showBackground = true)
 @Composable
 private fun Preview() {
-    ShopCard(data = ShopCardItem(
-        1, 9999, "Abobus", '$', R.drawable.ic_launcher_background,
+    ShopCard(
+        onCardClick = {},
+        data = ShopCardItem(
+        1, 9999, "Abobus", Currency.RUB, R.drawable.ic_launcher_background,
     ))
 }

@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -19,30 +22,54 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.R
+import com.cdlzrn.kwave.domain.model.ArtistCardItem
+import com.cdlzrn.kwave.domain.model.Currency
 import com.cdlzrn.kwave.domain.model.ShopCardItem
 import com.cdlzrn.kwave.domain.model.SliderConfig
-import com.cdlzrn.kwave.presentation.asset.getGradientTextStyle
 import com.cdlzrn.kwave.presentation.asset.RowSlider
+import com.cdlzrn.kwave.presentation.asset.card.ArtistCircleCard
 import com.cdlzrn.kwave.presentation.asset.card.ShopCard
+import com.cdlzrn.kwave.presentation.asset.getGradientTextStyle
 import com.cdlzrn.kwave.presentation.theme.ui.GochiHand
 
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier) {
-    val items = remember {
+    val merchItems: List<ShopCardItem> = remember {
         listOf(
-            ShopCardItem(id = 0, imageResId = R.drawable.merch_0, price = 1000, currency = '₽', name = "Портрет Тэхёна BTS"),
-            ShopCardItem(id = 1, imageResId = R.drawable.merch_1, price = 1200, currency = '₽', name = "TXT Портрет Ёнджуна"),
-            ShopCardItem(id = 2, imageResId = R.drawable.merch_2, price = 1000, currency = '₽', name = "Ateez брелок"),
-            ShopCardItem(id = 3, imageResId = R.drawable.merch_3, price = 1500, currency = '₽', name = "XG шоппер"),
-            ShopCardItem(id = 4, imageResId = R.drawable.merch_4, price = 1250, currency = '₽', name = "Брелок Тэхён BTS"),
+            ShopCardItem(id = 0, imageResId = R.drawable.merch_0, price = 1000, currency = Currency.RUB, name = "Портрет Тэхёна BTS"),
+            ShopCardItem(id = 1, imageResId = R.drawable.merch_1, price = 1200, currency = Currency.RUB, name = "TXT Портрет Ёнджуна"),
+            ShopCardItem(id = 2, imageResId = R.drawable.merch_2, price = 1000, currency = Currency.RUB, name = "Ateez брелок"),
+            ShopCardItem(id = 3, imageResId = R.drawable.merch_3, price = 1500, currency = Currency.RUB, name = "XG шоппер"),
+            ShopCardItem(id = 4, imageResId = R.drawable.merch_4, price = 1250, currency = Currency.RUB, name = "Брелок Тэхён BTS"),
         )
     }
 
-    val sliderConfig = SliderConfig(
+    var artistsItems: List<ArtistCardItem> by remember {mutableStateOf(
+            listOf(
+                ArtistCardItem(
+                    id = 0,
+                    name = "BTS",
+                    imageResId = R.drawable.bts
+                )
+            )
+        )
+    }
+
+    artistsItems += ArtistCardItem(name = "plus")
+    repeat(3 - artistsItems.size){
+        artistsItems += ArtistCardItem()
+    }
+
+    val merchConfig = SliderConfig(
         label = "Мерч",
         isHaveArrow = true,
-        onClickToArrow = {},
-        items = items
+        items = merchItems
+    )
+
+    val artistsConfig = SliderConfig(
+        label = "Мои Артисты",
+        isHaveArrow = false,
+        items = artistsItems
     )
 
     Column(
@@ -51,17 +78,23 @@ fun HomeScreen(modifier: Modifier = Modifier) {
         Header()
 
         Column {
-            // Artists
-            MyArtists( //TODO: поменять на RowSlider
-                modifier = Modifier
-                    .padding(bottom = 44.dp, start = 16.dp, end = 16.dp)
-            )
+
+            RowSlider(
+                modifier = Modifier.padding(bottom = 36.dp),
+                contentPadding = 32.dp,
+                config = artistsConfig
+            ) { index, data ->
+                ArtistCircleCard(
+                    data = data,
+                    isHavePlus = data.name == "plus"
+                )
+            }
 
             //Merch
             RowSlider(
                 modifier = Modifier
                     .padding(),
-                config = sliderConfig
+                config = merchConfig
             ) { item ->
                 ShopCard(data = item)
             }

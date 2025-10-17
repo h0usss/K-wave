@@ -8,7 +8,7 @@ data class ShopCardItem(
     val id: Int = 0,
     val price: Int = 9999,
     val name: String = "Aboba",
-    val currency: Char = '$',
+    val currency: Currency = Currency.RUB,
     val imageResId: Int = R.drawable.ic_launcher_background,
 ): SliderItem
 

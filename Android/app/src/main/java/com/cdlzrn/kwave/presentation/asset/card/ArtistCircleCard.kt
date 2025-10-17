@@ -39,7 +39,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gray8
 fun ArtistCircleCard(
     modifier: Modifier = Modifier,
     isHavePlus: Boolean = false,
-    data: ArtistCardItem,
+    data: ArtistCardItem = ArtistCardItem(),
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally
@@ -100,7 +100,7 @@ fun ArtistCircleCard(
             }
             else if (isHavePlus) {
                 Image(
-                    painter = painterResource(R.drawable.plus),
+                    painter = painterResource(R.drawable.plus_gradient),
                     contentDescription = "addNewArtist"
                 )
             }
@@ -123,13 +123,10 @@ fun ArtistCircleCard(
 private fun Preview() {
     Row {
         ArtistCircleCard(
-            data = ArtistCardItem(),
             isHavePlus = true
         )
 
-        ArtistCircleCard(
-            data = ArtistCardItem(),
-        )
+        ArtistCircleCard()
 
         ArtistCircleCard(
             data = ArtistCardItem(

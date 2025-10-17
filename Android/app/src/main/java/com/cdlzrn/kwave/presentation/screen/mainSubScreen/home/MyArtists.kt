@@ -92,7 +92,7 @@ fun MyArtists(
                 ) {
                     if (index == 0) {
                         Image(
-                            painter = painterResource(R.drawable.plus),
+                            painter = painterResource(R.drawable.plus_gradient),
                             contentDescription = "addNewArtist"
                         )
                     }

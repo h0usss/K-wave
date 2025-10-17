@@ -15,9 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.paint
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -38,6 +36,7 @@ fun GradientButton(
     fontWeight: FontWeight = FontWeight.SemiBold,
     fontSize: Int = 16,
     roundSize: Dp = 30.dp,
+    height: Dp = 44.dp,
     onClick: () -> Unit,
     isHaveArrow: Boolean = false
 ) {
@@ -45,20 +44,13 @@ fun GradientButton(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .fillMaxWidth()
-            .height(44.dp)
+            .height(height)
             .clip(RoundedCornerShape(roundSize))
             .clickable(onClick = onClick)
-            .paint(
-                painter = painterResource(id = R.drawable.gradient),
-                contentScale = ContentScale.FillBounds
-            )
+            .background(getGradientBrush())
             .then(
                 if (!fill) {
                     Modifier
-                        .paint(
-                            painter = painterResource(id = R.drawable.gradient),
-                            contentScale = ContentScale.FillBounds
-                        )
                         .padding(1.dp)
                         .clip(RoundedCornerShape(roundSize))
                         .background(Color.White)

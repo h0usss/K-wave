@@ -1,12 +1,18 @@
 package com.cdlzrn.kwave.presentation.screen
 
+import android.annotation.SuppressLint
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -15,6 +21,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.domain.model.BottomNavBarItem
+import com.cdlzrn.kwave.domain.model.Screen
 import com.cdlzrn.kwave.presentation.asset.BottomNavBar
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.chat.ChatScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.home.HomeScreen
@@ -22,18 +29,10 @@ import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.search.SearchScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.ShopScreen
 
-sealed class Screen(val route: String) {
-    data object Main : Screen("main")
-    data object Search : Screen("search")
-    data object Chat : Screen("chat")
-    data object Shop : Screen("shop")
-    data object Profile : Screen("profile")
-}
-
+@SuppressLint("AutoboxingStateCreation")
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun Main(modifier: Modifier = Modifier) {
-    val navController = rememberNavController()
 
     val items: List<BottomNavBarItem> = listOf(
         BottomNavBarItem(
@@ -68,6 +67,9 @@ fun Main(modifier: Modifier = Modifier) {
         ),
     )
 
+    val navController = rememberNavController()
+    var isBottomNavBarShow by remember { mutableStateOf( true ) }
+
     Column(
         modifier = modifier.fillMaxSize()
     ){
@@ -84,15 +86,23 @@ fun Main(modifier: Modifier = Modifier) {
                 composable(Screen.Main.route)   { HomeScreen() }
                 composable(Screen.Search.route) { SearchScreen() }
                 composable(Screen.Chat.route)   { ChatScreen()}
-                composable(Screen.Shop.route)   { ShopScreen()}
+                composable(Screen.Shop.route)   {
+                    ShopScreen(
+                        setBottomNavBarShow = {bool -> isBottomNavBarShow = bool }
+                    )
+                }
                 composable(Screen.Profile.route){ ProfileScreen()}
             }
         }
 
-        BottomNavBar(
-            navController = navController,
-            items = items
-        )
+        AnimatedVisibility(
+            visible = isBottomNavBarShow
+        ) {
+            BottomNavBar(
+                navController = navController,
+                items = items
+            )
+        }
     }
 }
 

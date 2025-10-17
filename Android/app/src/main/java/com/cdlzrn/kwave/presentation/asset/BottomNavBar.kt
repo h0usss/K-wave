@@ -1,6 +1,7 @@
 package com.cdlzrn.kwave.presentation.asset
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.NavigationBar
@@ -37,7 +38,8 @@ fun BottomNavBar(
         modifier = modifier
             .fillMaxWidth()
             .shadow(50.dp, shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp ))
-            .clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp )),
+            .clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp ))
+            .background(Color.White),
         containerColor = Color.White,
         contentColor = Color.White,
         tonalElevation = 7.dp

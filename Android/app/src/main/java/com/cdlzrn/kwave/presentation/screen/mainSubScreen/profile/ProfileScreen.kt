@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.domain.model.ArtistCardItem
+import com.cdlzrn.kwave.domain.model.Author
+import com.cdlzrn.kwave.domain.model.Currency
 import com.cdlzrn.kwave.domain.model.PostCartItem
 import com.cdlzrn.kwave.domain.model.ShopCardItem
 import com.cdlzrn.kwave.domain.model.SliderConfig
@@ -62,8 +64,8 @@ fun ProfileScreen(
     )
 
     val shopItems: List<ShopCardItem> = listOf(
-        ShopCardItem(id = 0, price = 1000, name = "Портрет Тэхёна BTS", currency = '₽', imageResId = R.drawable.merch_0),
-        ShopCardItem(id = 1, price = 1200, name = "TXT Портрет Ёнджуна", currency = '₽', imageResId = R.drawable.merch_1,),
+        ShopCardItem(id = 0, price = 1000, name = "Портрет Тэхёна BTS", currency = Currency.RUB, imageResId = R.drawable.merch_0),
+        ShopCardItem(id = 1, price = 1200, name = "TXT Портрет Ёнджуна", currency = Currency.RUB, imageResId = R.drawable.merch_1,),
     )
 
     val artistsConfig: SliderConfig<ArtistCardItem> = SliderConfig(
@@ -119,6 +121,7 @@ fun ProfileScreen(
         PostCart(
             modifier = Modifier.padding(bottom = 20.dp),
             data = PostCartItem(
+                Author(avatar = R.drawable.bts, name = "BTS | 방탕소년단"),
                 time = LocalDateTime.now(),
                 image = R.drawable.post_1,
                 countLike = 10, countComment = 20, countRepost = 100,

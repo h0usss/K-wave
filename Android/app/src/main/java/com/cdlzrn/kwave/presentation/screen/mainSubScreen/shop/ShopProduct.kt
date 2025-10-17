@@ -1,25 +1,356 @@
 package com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop
 
+import android.os.Build
+import androidx.annotation.RequiresApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.cdlzrn.kwave.R
+import com.cdlzrn.kwave.domain.model.ArtistCardItem
+import com.cdlzrn.kwave.domain.model.Comment
+import com.cdlzrn.kwave.domain.model.Currency
+import com.cdlzrn.kwave.domain.model.ProductItem
+import com.cdlzrn.kwave.domain.model.Seller
+import com.cdlzrn.kwave.domain.model.User
+import com.cdlzrn.kwave.presentation.asset.GradientButton
+import com.cdlzrn.kwave.presentation.asset.Tag
+import com.cdlzrn.kwave.presentation.asset.card.ArtistRoundedCard
+import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
+import com.cdlzrn.kwave.presentation.theme.ui.Gray100
+import com.cdlzrn.kwave.presentation.theme.ui.Gray8
+import com.cdlzrn.kwave.presentation.utils.GetEndingOfAWord
+import java.time.LocalDateTime
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun ShopProduct(
     modifier: Modifier = Modifier,
+    navToHome: () -> Unit,
+    navToCart: () -> Unit,
     productID: Long = 0
 ) {
-    Box(
+    val product = ProductItem(
+        id = productID, image = R.drawable.merch_0, price = 1000, currency = Currency.RUB,
+        name = "Портрет Тэхёна BTS", description = "Портрет Тэхёна BTS маслом. Размер 25х30",
+        tags = listOf("BTS", "Art"),
+        seller = Seller( id = 0, name = "BTS", image = R.drawable.bts, rate = 4.9f),
+        comments = listOf(
+            Comment(id = 0, rate = 5, text = "Гуд", images = listOf(),
+                user = User(
+                    id = 0,
+                    name = "Катя",
+                    dateOfBirth = LocalDateTime.now(),
+                    mail = "ughy@gmail.com",
+                    phone = "+79999999999"))
+        )
+    )
+
+    val scrollState = rememberScrollState()
+
+    Column(
         modifier = modifier
+            .background(Color.White)
+            .verticalScroll(scrollState),
     ){
-        Text(text = productID.toString())
+        Header(
+            navToHome = navToHome,
+            navToCart = navToCart
+        )
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(332.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(Gray8),
+            contentAlignment = Alignment.Center
+        ){
+            Image(
+                modifier = Modifier
+                    .height(250.dp)
+                    .shadow(
+                        elevation = 5.dp,
+                        shape = RoundedCornerShape(20.dp),
+                    )
+                    .clip(RoundedCornerShape(20.dp))
+                ,
+                painter = painterResource(product.image),
+                contentDescription = product.name
+            )
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.TopEnd
+            ){
+                Image(
+                    modifier = Modifier.padding(top = 13.dp, end = 24.dp),
+                    painter = painterResource(R.drawable.bookmark),
+                    contentDescription = "Bookmark"
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp)
+        ){
+            Row(
+                modifier = Modifier.padding(top = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Start
+            ){
+                product.tags.forEach{ tag ->
+                    Tag(
+                        modifier = Modifier.padding(end = 4.dp),
+                        text = tag
+                    )
+                }
+            }
+
+            Text(
+                modifier = Modifier.padding(top = 12.dp),
+                text = product.price.toString() + product.currency.symbol,
+                color = Gray100,
+                fontSize = 20.sp,
+                fontFamily = Gilroy,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                modifier = Modifier.padding(top = 8.dp),
+                text = product.name,
+                color = Gray100,
+                fontSize = 14.sp,
+                fontFamily = Gilroy,
+                fontWeight = FontWeight.SemiBold
+            )
+
+            ArtistRoundedCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 17.dp)
+                ,
+                data = ArtistCardItem(
+                    name = product.seller.name,
+                    imageResId = product.seller.image
+                )
+            )
+
+            Row(
+                modifier = Modifier
+                    .padding(top = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ){
+                Column(
+                    modifier = Modifier
+                        .height(38.dp)
+                        .weight(1f)
+                        .padding(end = 8.dp)
+                        .shadow(
+                            elevation = 2.dp,
+                            shape = RoundedCornerShape(15.dp)
+                        )
+                        .clip(RoundedCornerShape(15.dp))
+                        .background(Gray8)
+                            ,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ){
+                    Row(
+                        modifier = Modifier,
+                        horizontalArrangement = Arrangement.Center,
+                    ){
+                        Image(
+                            modifier = Modifier.padding(end = 8.dp),
+                            painter = painterResource(R.drawable.star),
+                            contentDescription = "Star"
+                        )
+                        Text(
+                            modifier = Modifier.padding(top = 2.dp),
+                            text = product.seller.rate.toString(),
+                            color = Gray100,
+                            fontSize = 16.sp,
+                            fontFamily = Gilroy,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                    Text(
+                        modifier = Modifier.padding(horizontal = 7.dp),
+                        text = "Рейтинг продавца",
+                        color = Gray100,
+                        fontSize = 8.sp,
+                        fontFamily = Gilroy,
+                        fontWeight = FontWeight.Light
+                    )
+                }
+
+                Row(
+                    modifier = Modifier
+                        .height(38.dp)
+                        .weight(1f)
+                        .padding(end = 8.dp)
+                        .shadow(
+                            elevation = 2.dp,
+                            shape = RoundedCornerShape(15.dp)
+                        )
+                        .clip(RoundedCornerShape(15.dp))
+                        .background(Gray8),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ){
+                    Image(
+                        modifier = Modifier.padding(end = 4.dp),
+                        painter = painterResource(R.drawable.comment),
+                        contentDescription = "Comment"
+                    )
+                    Text(
+                        modifier = Modifier.padding(top = 3.dp, end = 4.dp),
+                        text = product.comments.size.toString(),
+                        color = Gray100,
+                        fontSize = 16.sp,
+                        fontFamily = Gilroy,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        modifier = Modifier.padding(top = 3.dp, end = 8.dp),
+                        text = "Отзыв${GetEndingOfAWord(num = product.comments.size)}",
+                        color = Gray100,
+                        fontSize = 10.sp,
+                        fontFamily = Gilroy,
+                        fontWeight = FontWeight.Light
+                    )
+                }
+
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(38.dp)
+                        .shadow(
+                            elevation = 2.dp,
+                            shape = RoundedCornerShape(15.dp)
+                        )
+                        .clip(RoundedCornerShape(15.dp))
+                        .background(Gray8)
+                    ,
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ){
+                    Image(
+                        modifier = Modifier.padding(end = 4.dp),
+                        painter = painterResource(R.drawable.chat),
+                        contentDescription = "Comment"
+                    )
+                    Text(
+                        modifier = Modifier.padding(top = 3.dp, end = 8.dp),
+                        text = "Связаться",
+                        color = Gray100,
+                        fontSize = 10.sp,
+                        fontFamily = Gilroy,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+
+            Text(
+                modifier = Modifier.padding(top = 16.dp),
+                text = "Описание",
+                color = Gray100,
+                fontSize = 20.sp,
+                fontFamily = Gilroy,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                modifier = Modifier.padding(top = 5.dp),
+                text = product.description,
+                color = Gray100,
+                fontSize = 14.sp,
+                fontFamily = Gilroy,
+                fontWeight = FontWeight.Light
+            )
+        }
+
+        GradientButton(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            fill = true,
+            text = "Купить сейчас",
+            roundSize = 12.dp,
+            onClick = {}
+        )
     }
 }
 
+@Composable
+private fun Header(
+    modifier: Modifier = Modifier,
+    navToHome: () -> Unit,
+    navToCart: () -> Unit
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(top = 20.dp, bottom = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ){
+        Image(
+            modifier = Modifier
+                .padding(start = 16.dp)
+                .clickable{
+                    navToHome()
+                }
+            ,
+            painter = painterResource(R.drawable.back_arrow),
+            contentDescription = "Back"
+        )
+        Image(
+            modifier = Modifier,
+            painter = painterResource(R.drawable.shop),
+            contentDescription = "Shop"
+        )
+        Box(
+            modifier = Modifier.padding(end = 16.dp),
+            contentAlignment = Alignment.TopEnd
+        ){
+            Image(
+                modifier = Modifier
+                    .clickable{
+                        navToCart()
+                    },
+                painter = painterResource(R.drawable.cart),
+                contentDescription = "Cart"
+            )
+        }
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
 @Preview
 @Composable
 private fun Preview() {
-    ShopProduct()
+    ShopProduct(
+        navToHome = {},
+        navToCart = {},
+    )
 }

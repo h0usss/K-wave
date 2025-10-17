@@ -1,76 +1,66 @@
 package com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.cdlzrn.kwave.R
-import com.cdlzrn.kwave.presentation.asset.GradientButton
-import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
-import com.cdlzrn.kwave.presentation.theme.ui.Gray100
-import com.cdlzrn.kwave.presentation.theme.ui.Gray70
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.cdlzrn.kwave.domain.model.Screen
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.EmptyCart
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.Payment
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.PaymentSuccess
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.ProductsScreen
 
 @Composable
 fun ShopCart(
     modifier: Modifier = Modifier,
-    navToShopHome: () -> Unit
+    navToShopHome: () -> Unit,
+    setBottomNavBarShow: (Boolean) -> Unit
 ){
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(Color.White)
-            .padding(horizontal = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+    val navController = rememberNavController()
+
+    NavHost(
+        modifier = modifier,
+        navController = navController,
+        startDestination = Screen.ShopCartPayment.route
     ){
-        Text(
-            modifier = Modifier.fillMaxWidth(),
-            text = "Корзина",
-            color = Gray100,
-            fontSize = 20.sp,
-            fontFamily = Gilroy,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Start
-        )
-        Image(
-            modifier = Modifier
-                .width(186.dp)
-                .height(160.dp)
-                .padding(top = 54.dp),
-            painter = painterResource(R.drawable.empty_cart),
-            contentDescription = "Empty cart"
-        )
-        Text(
-            modifier = Modifier.padding(top = 54.dp),
-            text = "В вашей корзине\nпока ничего нет",
-            color = Gray70,
-            fontSize = 16.sp,
-            fontFamily = Gilroy,
-            fontWeight = FontWeight.Medium,
-            textAlign = TextAlign.Center
-        )
-        GradientButton(
-            modifier = Modifier.padding(top = 18.dp),
-            fill = true,
-            text = "За покупками",
-            roundSize = 10.dp,
-            onClick = {
-                navToShopHome()
+        composable(route = Screen.ShopCartCheckCart.route) {
+            if (true){ // cart.isEmpty
+                EmptyCart(
+                    navToShopHome = navToShopHome
+                )
             }
-        )
+            else{
+                ProductsScreen(
+                    navToShopHome = navToShopHome,
+                    navToPayment = { navController.navigate(route = Screen.ShopCartPayment.route) }
+                )
+            }
+        }
+
+        composable(route = Screen.ShopCartPayment.route) {
+
+            DisposableEffect(Unit) {
+                setBottomNavBarShow(false)
+
+                onDispose {
+                    setBottomNavBarShow(true)
+                }
+            }
+
+            Payment(
+                navToThanks = { navController.navigate(route = Screen.ShopCartThanks.route) { popUpTo(route = Screen.ShopCartThanks.route) {inclusive = true} } },
+                navToCart = { navController.navigate(route = Screen.ShopCartCheckCart.route) { popUpTo(route = Screen.ShopCartCheckCart.route) {inclusive = true} } }
+            )
+        }
+
+        composable(route = Screen.ShopCartThanks.route) {
+            PaymentSuccess(
+                navToShopHome = navToShopHome
+            )
+        }
     }
 }
 
@@ -78,6 +68,7 @@ fun ShopCart(
 @Composable
 private fun Preview() {
     ShopCart(
-        navToShopHome = {}
+        navToShopHome = {},
+        setBottomNavBarShow = {}
     )
 }

@@ -5,14 +5,14 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
   <path
-      android:pathData="M12.455,0C13.559,0 14.455,0.895 14.455,2V10H22C23.105,10 24,10.895 24,12C24,13.105 23.105,14 22,14H14.455V22C14.455,23.105 13.559,24 12.455,24C11.35,24 10.455,23.105 10.455,22V14H2C0.895,14 0,13.105 0,12C0,10.895 0.895,10 2,10H10.455V2C10.455,0.895 11.35,0 12.455,0Z"
+      android:pathData="M12.379,2C13.299,2 14.045,2.746 14.045,3.667V10.333H20.333C21.254,10.333 22,11.08 22,12C22,12.92 21.254,13.667 20.333,13.667H14.045V20.333C14.045,21.254 13.299,22 12.379,22C11.458,22 10.712,21.254 10.712,20.333V13.667H3.667C2.746,13.667 2,12.92 2,12C2,11.08 2.746,10.333 3.667,10.333H10.712V3.667C10.712,2.746 11.458,2 12.379,2Z"
       android:fillType="evenOdd">
     <aapt:attr name="android:fillColor">
       <gradient
-          android:startX="22.015"
-          android:startY="0.254"
-          android:endX="0.804"
-          android:endY="23.378"
+          android:startX="20.346"
+          android:startY="2.211"
+          android:endX="2.67"
+          android:endY="21.482"
           android:type="linear">
         <item android:offset="0" android:color="#FF2FE9DE"/>
         <item android:offset="1" android:color="#FF972FE9"/>
