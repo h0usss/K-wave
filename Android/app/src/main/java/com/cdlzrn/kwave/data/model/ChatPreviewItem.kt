@@ -1,4 +1,4 @@
-package com.cdlzrn.kwave.domain.model
+package com.cdlzrn.kwave.data.model
 
 //TODO: Со временем разобраться
 data class ChatPreviewItem(

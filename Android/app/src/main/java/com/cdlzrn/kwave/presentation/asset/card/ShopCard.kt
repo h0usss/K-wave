@@ -22,8 +22,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.R
-import com.cdlzrn.kwave.domain.model.Currency
-import com.cdlzrn.kwave.domain.model.ShopCardItem
+import com.cdlzrn.kwave.data.enums.Currency
+import com.cdlzrn.kwave.data.model.ShopCardItem
 import com.cdlzrn.kwave.presentation.asset.GradientButton
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Gray100

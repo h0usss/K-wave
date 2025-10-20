@@ -30,12 +30,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.R
-import com.cdlzrn.kwave.domain.model.ArtistCardItem
-import com.cdlzrn.kwave.domain.model.Comment
-import com.cdlzrn.kwave.domain.model.Currency
-import com.cdlzrn.kwave.domain.model.ProductItem
-import com.cdlzrn.kwave.domain.model.Seller
-import com.cdlzrn.kwave.domain.model.User
+import com.cdlzrn.kwave.data.model.ArtistCardItem
+import com.cdlzrn.kwave.data.model.Comment
+import com.cdlzrn.kwave.data.enums.Currency
+import com.cdlzrn.kwave.data.model.ProductItem
+import com.cdlzrn.kwave.data.model.Seller
+import com.cdlzrn.kwave.data.model.UserRegistrationData
 import com.cdlzrn.kwave.presentation.asset.GradientButton
 import com.cdlzrn.kwave.presentation.asset.Tag
 import com.cdlzrn.kwave.presentation.asset.card.ArtistRoundedCard
@@ -43,7 +43,6 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Gray100
 import com.cdlzrn.kwave.presentation.theme.ui.Gray8
 import com.cdlzrn.kwave.presentation.utils.GetEndingOfAWord
-import java.time.LocalDateTime
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -60,10 +59,9 @@ fun ShopProduct(
         seller = Seller( id = 0, name = "BTS", image = R.drawable.bts, rate = 4.9f),
         comments = listOf(
             Comment(id = 0, rate = 5, text = "Гуд", images = listOf(),
-                user = User(
-                    id = 0,
+                user = UserRegistrationData(
                     name = "Катя",
-                    dateOfBirth = LocalDateTime.now(),
+                    dateOfBirth = "adf",
                     mail = "ughy@gmail.com",
                     phone = "+79999999999"))
         )

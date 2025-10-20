@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Text
@@ -35,20 +36,21 @@ fun TextField(
     modifier: Modifier = Modifier,
     isNecessarily: Boolean = false,
     isError: Boolean = false,
-    inputTransformation: InputTransformation = InputTransformation,
+    inputTransformation: InputTransformation = InputTransformation{},
+    outputTransformation: OutputTransformation = OutputTransformation{},
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-
+    state: TextFieldState = remember { TextFieldState("") },
     placeHolder: String,
     )
 {
-    val state = remember { TextFieldState("") }
     BasicTextField(
         modifier = Modifier
             .fillMaxWidth(),
         state = state,
         keyboardOptions = keyboardOptions,
-        inputTransformation = inputTransformation,
+        outputTransformation = outputTransformation,
         lineLimits = TextFieldLineLimits.SingleLine,
+        inputTransformation = inputTransformation,
         textStyle = TextStyle(
             fontSize = 14.sp,
             fontFamily = Gilroy,

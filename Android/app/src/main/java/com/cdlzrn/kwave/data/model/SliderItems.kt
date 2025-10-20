@@ -1,6 +1,7 @@
-package com.cdlzrn.kwave.domain.model
+package com.cdlzrn.kwave.data.model
 
 import com.cdlzrn.kwave.R
+import com.cdlzrn.kwave.data.enums.Currency
 
 sealed interface SliderItem
 

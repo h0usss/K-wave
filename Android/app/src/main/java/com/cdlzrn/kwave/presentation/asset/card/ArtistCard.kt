@@ -25,7 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.R
-import com.cdlzrn.kwave.domain.model.ArtistCardItem
+import com.cdlzrn.kwave.data.model.ArtistCardItem
 import com.cdlzrn.kwave.presentation.asset.getGradientTextStyle
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 

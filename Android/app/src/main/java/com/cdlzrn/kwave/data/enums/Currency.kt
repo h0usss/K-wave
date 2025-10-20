@@ -1,4 +1,4 @@
-package com.cdlzrn.kwave.domain.model
+package com.cdlzrn.kwave.data.enums
 
 enum class Currency(val symbol: Char) {
 //    USD('$'),

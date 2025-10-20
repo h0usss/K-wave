@@ -7,7 +7,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.cdlzrn.kwave.domain.model.Screen
+import com.cdlzrn.kwave.data.model.Screen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.EmptyCart
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.Payment
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.PaymentSuccess

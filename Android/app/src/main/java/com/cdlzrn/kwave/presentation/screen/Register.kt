@@ -1,7 +1,12 @@
 package com.cdlzrn.kwave.presentation.screen
 
 import android.content.Intent
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,15 +18,24 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -40,33 +54,84 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.net.toUri
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.presentation.asset.CheckBox
 import com.cdlzrn.kwave.presentation.asset.GradientButton
 import com.cdlzrn.kwave.presentation.asset.ServiceRegisterButton
 import com.cdlzrn.kwave.presentation.asset.TextField
+import com.cdlzrn.kwave.presentation.theme.ui.Error
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Gradient
+import com.cdlzrn.kwave.presentation.theme.ui.Gray100
+import com.cdlzrn.kwave.presentation.theme.ui.Gray55
+import com.cdlzrn.kwave.presentation.utils.outputTransformation.passwordOutputTransformation
+import com.cdlzrn.kwave.presentation.utils.outputTransformation.phoneOutputTransformation
+import com.cdlzrn.kwave.presentation.utils.validator.DateValidator
+import com.cdlzrn.kwave.presentation.viewmodel.AuthEvent
+import com.cdlzrn.kwave.presentation.viewmodel.AuthViewModel
+import kotlinx.coroutines.flow.receiveAsFlow
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun Register(
     modifier: Modifier = Modifier,
     navigateToInterests: () -> Unit,
-    navigateToLogin: () -> Unit
+    navigateToLogin: () -> Unit,
+    viewModel: AuthViewModel = viewModel<AuthViewModel>()
 ) {
 
-    var isAgreeUserAgreement by remember { mutableStateOf(value = false) }
     val context = LocalContext.current
-    val google = remember {
-        Intent(Intent.ACTION_VIEW, "https://www.youtube.com/watch?v=dQw4w9WgXcQ".toUri())
+    val datePickerState = rememberDatePickerState(
+        selectableDates = DateValidator
+    )
+    var showDatePicker by remember { mutableStateOf(false) }
+
+    var isErrorNecessarily by remember { mutableStateOf(false) }
+    var isErrorShortPhone by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        viewModel.oneTimeEvent.receiveAsFlow().collect { event ->
+            when (event) {
+                is AuthEvent.LaunchAuthIntent -> {
+                    val intent = Intent(Intent.ACTION_VIEW, event.uri)
+                    context.startActivity(intent)
+                }
+
+                AuthEvent.NavigateToMain -> { }
+
+                AuthEvent.NavigateToInterest -> {
+                    navigateToInterests()
+                }
+            }
+        }
     }
-    val apple = remember {
-        Intent(Intent.ACTION_VIEW, "https://www.youtube.com/watch?v=dQw4w9WgXcQ".toUri())
+
+    LaunchedEffect(
+        viewModel.name.text,
+        viewModel.date,
+        viewModel.phone.text,
+        viewModel.registerPassword.text
+    ) {
+        if (isErrorNecessarily){
+            isErrorNecessarily = false
+            errorMessage = ""
+        }
     }
-    // TODO: Проверка  на правильность заполняемвых данных -----------------------------------------
-    // TODO: Пароль вводится точками, кнопка для просмотра -----------------------------------------
-    // TODO: Для полей правильные клавиатуры -------------------------------------------------------
+
+    LaunchedEffect( viewModel.isAgreeUserAgreement ) {
+        if (viewModel.isAgreeUserAgreement)
+            errorMessage = ""
+    }
+
+    LaunchedEffect(viewModel.phone.text) {
+        if (isErrorShortPhone){
+            isErrorShortPhone = false
+            errorMessage = ""
+        }
+    }
+
     Box(modifier = modifier.fillMaxSize()) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -98,7 +163,9 @@ fun Register(
             TextField(
                 modifier = Modifier.padding(bottom = 20.dp),
                 placeHolder = "Имя",
+                state = viewModel.name,
                 isNecessarily = true,
+                isError = isErrorNecessarily,
                 keyboardOptions = KeyboardOptions(
                     autoCorrectEnabled = false,
                     imeAction = ImeAction.Next,
@@ -107,21 +174,36 @@ fun Register(
                 )
             )
 
-            TextField(
-                modifier = Modifier.padding(bottom = 20.dp),
-                placeHolder = "Дата рождения",
-                isNecessarily = true,
-                keyboardOptions = KeyboardOptions(
-                    autoCorrectEnabled = false,
-                    imeAction = ImeAction.Next,
-                    keyboardType = KeyboardType.Number,
-                    capitalization = KeyboardCapitalization.Sentences,
+            Box(
+                modifier = modifier
+                    .padding(bottom = 20.dp)
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(30))
+                    .border(
+                        color = if (isErrorNecessarily) Error else Gray55,
+                        width = if (isErrorNecessarily) 3.dp else 1.dp,
+                        shape = RoundedCornerShape(30)
+                    )
+                    .background(Color.White)
+                    .clickable { showDatePicker = true }
+                    .padding(16.dp)
+                ,
+                contentAlignment = Alignment.BottomStart
+            ){
+                Text(
+                    text = viewModel.date,
+                    fontSize = 14.sp,
+                    fontFamily = Gilroy,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (viewModel.date == "Дата рождения*") Gray55 else Gray100
                 )
-            )
+            }
 
             TextField(
                 modifier = Modifier.padding(bottom = 20.dp),
                 placeHolder = "E-mail",
+                state = viewModel.mail,
                 keyboardOptions = KeyboardOptions(
                     autoCorrectEnabled = false,
                     imeAction = ImeAction.Next,
@@ -133,7 +215,11 @@ fun Register(
             TextField(
                 modifier = Modifier.padding(bottom = 20.dp),
                 placeHolder = "Номер телефона",
+                state = viewModel.phone,
                 isNecessarily = true,
+                isError = isErrorNecessarily || isErrorShortPhone,
+                inputTransformation = InputTransformation.maxLength(10),
+                outputTransformation = phoneOutputTransformation(),
                 keyboardOptions = KeyboardOptions(
                     autoCorrectEnabled = false,
                     imeAction = ImeAction.Next,
@@ -145,7 +231,10 @@ fun Register(
             TextField(
                 modifier = Modifier.padding(bottom = 20.dp),
                 placeHolder = "Пароль",
+                state = viewModel.registerPassword,
+                outputTransformation = passwordOutputTransformation(),
                 isNecessarily = true,
+                isError = isErrorNecessarily,
                 keyboardOptions = KeyboardOptions(
                     autoCorrectEnabled = false,
                     imeAction = ImeAction.Go,
@@ -157,29 +246,63 @@ fun Register(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 28.dp),
-                horizontalArrangement = Arrangement.End,
+                    .padding(bottom = 10.dp),
+                horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 CheckBox(
-                    checked = isAgreeUserAgreement,
-                    onCheckedChange = {
-                        isAgreeUserAgreement = !isAgreeUserAgreement
-                    },
                     modifier = Modifier
-                        .padding(end = 8.dp)
+                        .padding(start = 2.dp, end = 8.dp),
+                    checked = viewModel.isAgreeUserAgreement,
+                    onCheckedChange = {
+                        viewModel.changeAgreeUserAgreement(!viewModel.isAgreeUserAgreement)
+                    },
                 )
 
                 Text(
-                    text = buildAnnotatedString { userAgreement() }
+                    text = buildAnnotatedString { userAgreement(viewModel) }
                 )
             }
+
+            Text(
+                modifier = Modifier.padding(bottom = 28.dp),
+                text = errorMessage,
+                color = Error,
+                fontSize = 12.sp,
+                fontFamily = Gilroy,
+                fontWeight = FontWeight.Medium
+            )
+
             GradientButton(
                 modifier = Modifier
                     .padding(bottom = 16.dp),
                 fill = true,
                 text = "Создать аккаунт",
-                onClick = { navigateToInterests() }
+                onClick = {
+                    if (viewModel.name.text.trim() == ""
+                        || viewModel.date == ""
+                        || viewModel.phone.text.trim() == ""
+                        || viewModel.registerPassword.text.trim() == ""
+                    ){
+                        isErrorNecessarily = true
+                        errorMessage = "Заполните все обязательные поля!"
+                        return@GradientButton
+                    }
+
+                    if (viewModel.phone.text.length != 10){
+                        isErrorShortPhone = true
+                        errorMessage = "Некорректный номер телефона"
+                        return@GradientButton
+                    }
+
+                    if (!viewModel.isAgreeUserAgreement){
+                        errorMessage = "Нужно принять пользовательское соглашение"
+                        return@GradientButton
+                    }
+
+                    viewModel.createUser()
+                    navigateToInterests()
+                }
             )
             Text(
                 modifier = Modifier.padding(bottom = 13.dp),
@@ -192,18 +315,14 @@ fun Register(
                 ServiceRegisterButton(
                     painter = painterResource(R.drawable.google_logo),
                     contentDescription = "Auth by Google",
-                    onClick = {
-                        context.startActivity(google)
-                    }
+                    onClick = viewModel::onGoogleClick
                 )
                 Spacer(modifier = Modifier.width(36.dp))
                 ServiceRegisterButton(
                     painter = painterResource(R.drawable.apple),
                     contentDescription = "Auth by Apple",
                     imageModifier = Modifier.offset(y = (-2).dp),
-                    onClick = {
-                        context.startActivity(apple)
-                    }
+                    onClick = viewModel::onAppleClick
                 )
             }
 
@@ -216,9 +335,38 @@ fun Register(
             )
         }
     }
+
+    if (showDatePicker) {
+        DatePickerDialog(
+            onDismissRequest = {
+                showDatePicker = false
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let {
+                            viewModel.onDateSelected(it)
+                        }
+                        showDatePicker = false
+                    }
+                ) {
+                    Text("OK")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) {
+                    Text("Отмена")
+                }
+            }
+        ) {
+            DatePicker(
+                state = datePickerState
+            )
+        }
+    }
 }
 
-private fun AnnotatedString.Builder.userAgreement() {
+private fun AnnotatedString.Builder.userAgreement(viewmodel: AuthViewModel) {
     val style = SpanStyle(
         fontSize = 12.sp,
         fontFamily = Gilroy,
@@ -233,7 +381,7 @@ private fun AnnotatedString.Builder.userAgreement() {
 
         withLink(
             LinkAnnotation.Url(
-                url = "https://pornhub.com",
+                url = viewmodel.getUserAgreementUrl(),
                 styles = TextLinkStyles(
                     style = SpanStyle(
                         color = Gradient
@@ -281,6 +429,7 @@ private fun AnnotatedString.Builder.loginAnnotatedString(
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun PreviewRegister() {

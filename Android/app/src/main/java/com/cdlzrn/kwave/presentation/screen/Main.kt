@@ -20,8 +20,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.cdlzrn.kwave.R
-import com.cdlzrn.kwave.domain.model.BottomNavBarItem
-import com.cdlzrn.kwave.domain.model.Screen
+import com.cdlzrn.kwave.data.model.BottomNavBarItem
+import com.cdlzrn.kwave.data.model.Screen
 import com.cdlzrn.kwave.presentation.asset.BottomNavBar
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.chat.ChatScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.home.HomeScreen

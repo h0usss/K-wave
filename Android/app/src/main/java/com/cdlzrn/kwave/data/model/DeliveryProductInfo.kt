@@ -1,4 +1,6 @@
-package com.cdlzrn.kwave.domain.model
+package com.cdlzrn.kwave.data.model
+
+import com.cdlzrn.kwave.data.enums.Currency
 
 data class DeliveryProductInfo(
     val id: Long,

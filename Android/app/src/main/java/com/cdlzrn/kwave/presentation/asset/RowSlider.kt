@@ -22,9 +22,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.R
-import com.cdlzrn.kwave.domain.model.ShopCardItem
-import com.cdlzrn.kwave.domain.model.SliderConfig
-import com.cdlzrn.kwave.domain.model.SliderItem
+import com.cdlzrn.kwave.data.model.ShopCardItem
+import com.cdlzrn.kwave.data.model.SliderConfig
+import com.cdlzrn.kwave.data.model.SliderItem
 import com.cdlzrn.kwave.presentation.asset.card.ShopCard
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 
