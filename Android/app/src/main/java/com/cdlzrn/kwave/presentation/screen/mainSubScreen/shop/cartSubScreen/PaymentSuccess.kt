@@ -67,7 +67,7 @@ fun PaymentSuccess(
         )
         Text(
             modifier = Modifier.padding(top = 12.dp),
-            text = "В вашей корзине\nпока ничего нет",
+            text = "Оплата прошла успешно!\nСпасибо за покупку!",
             color = Gray70,
             fontSize = 16.sp,
             fontFamily = Gilroy,

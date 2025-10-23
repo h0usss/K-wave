@@ -24,10 +24,10 @@ fun ShopCart(
     NavHost(
         modifier = modifier,
         navController = navController,
-        startDestination = Screen.ShopCartPayment.route
+        startDestination = Screen.ShopCartCheckCart.route
     ){
         composable(route = Screen.ShopCartCheckCart.route) {
-            if (true){ // cart.isEmpty
+            if (false){ // cart.isEmpty
                 EmptyCart(
                     navToShopHome = navToShopHome
                 )

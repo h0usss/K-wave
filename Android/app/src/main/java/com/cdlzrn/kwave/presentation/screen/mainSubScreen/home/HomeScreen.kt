@@ -1,5 +1,7 @@
 package com.cdlzrn.kwave.presentation.screen.mainSubScreen.home
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,19 +13,19 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.R
-import com.cdlzrn.kwave.data.model.ArtistCardItem
 import com.cdlzrn.kwave.data.enums.Currency
+import com.cdlzrn.kwave.data.model.ArtistCardItem
 import com.cdlzrn.kwave.data.model.ShopCardItem
 import com.cdlzrn.kwave.data.model.SliderConfig
 import com.cdlzrn.kwave.presentation.asset.RowSlider
@@ -31,9 +33,23 @@ import com.cdlzrn.kwave.presentation.asset.card.ArtistCircleCard
 import com.cdlzrn.kwave.presentation.asset.card.ShopCard
 import com.cdlzrn.kwave.presentation.asset.getGradientTextStyle
 import com.cdlzrn.kwave.presentation.theme.ui.GochiHand
+import com.cdlzrn.kwave.presentation.viewmodel.HomeViewModel
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun HomeScreen(modifier: Modifier = Modifier) {
+fun HomeScreen(
+    modifier: Modifier = Modifier,
+    viewModel: HomeViewModel = viewModel<HomeViewModel>()
+) {
+
+    val allFollowArtistFlow = remember(viewModel, authUserIdLong) {
+        viewModel.finalArtistItemsFlow
+    }
+
+    val artistsItems: List<ArtistCardItem> by allFollowArtistFlow.collectAsStateWithLifecycle(
+        initialValue = emptyList()
+    )
+
     val merchItems: List<ShopCardItem> = remember {
         listOf(
             ShopCardItem(id = 0, imageResId = R.drawable.merch_0, price = 1000, currency = Currency.RUB, name = "Портрет Тэхёна BTS"),
@@ -44,33 +60,19 @@ fun HomeScreen(modifier: Modifier = Modifier) {
         )
     }
 
-    var artistsItems: List<ArtistCardItem> by remember {mutableStateOf(
-            listOf(
-                ArtistCardItem(
-                    id = 0,
-                    name = "BTS",
-                    imageResId = R.drawable.bts
-                )
-            )
-        )
-    }
-
-    artistsItems += ArtistCardItem(name = "plus")
-    repeat(3 - artistsItems.size){
-        artistsItems += ArtistCardItem()
-    }
-
     val merchConfig = SliderConfig(
         label = "Мерч",
         isHaveArrow = true,
         items = merchItems
     )
 
-    val artistsConfig = SliderConfig(
-        label = "Мои Артисты",
-        isHaveArrow = false,
-        items = artistsItems
-    )
+    val artistsConfig = remember(artistsItems){
+        SliderConfig(
+            label = "Мои Артисты",
+            isHaveArrow = false,
+            items = artistsItems
+        )
+    }
 
     Column(
         modifier = modifier
@@ -142,8 +144,8 @@ private fun Header(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun PreviewMainScreen() {
-    HomeScreen()
-}
+//@Preview(showBackground = true)
+//@Composable
+//fun PreviewMainScreen() {
+//    HomeScreen()
+//}

@@ -53,7 +53,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gray100
 import com.cdlzrn.kwave.presentation.viewmodel.AuthEvent
 import com.cdlzrn.kwave.presentation.viewmodel.AuthViewModel
 import kotlinx.coroutines.flow.receiveAsFlow
-
+//TODO: Сохранять номер телефона с +7
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun Login(
@@ -178,8 +178,7 @@ fun Login(
                                 )
                                 Text(
                                     modifier = Modifier
-                                        .padding(start = 2.dp, top = 1.dp)
-                                        .clickable { onClickForgotPassword() },
+                                        .padding(start = 2.dp, top = 1.dp),
                                     text = "Неправильный логин или пароль",
                                     style = TextStyle(
                                         color = Error,

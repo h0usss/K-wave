@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +56,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.cdlzrn.kwave.Graph.saveUserId
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.presentation.asset.CheckBox
 import com.cdlzrn.kwave.presentation.asset.GradientButton
@@ -71,6 +73,7 @@ import com.cdlzrn.kwave.presentation.utils.validator.DateValidator
 import com.cdlzrn.kwave.presentation.viewmodel.AuthEvent
 import com.cdlzrn.kwave.presentation.viewmodel.AuthViewModel
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -82,6 +85,7 @@ fun Register(
 ) {
 
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val datePickerState = rememberDatePickerState(
         selectableDates = DateValidator
     )
@@ -300,8 +304,12 @@ fun Register(
                         return@GradientButton
                     }
 
-                    viewModel.createUser()
-                    navigateToInterests()
+                    scope.launch {
+                        val userId = viewModel.createUser()
+
+                        saveUserId(userId)
+                        navigateToInterests()
+                    }
                 }
             )
             Text(
@@ -366,6 +374,7 @@ fun Register(
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 private fun AnnotatedString.Builder.userAgreement(viewmodel: AuthViewModel) {
     val style = SpanStyle(
         fontSize = 12.sp,

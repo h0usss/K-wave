@@ -1,5 +1,7 @@
 package com.cdlzrn.kwave.presentation.screen
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -19,22 +21,27 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.presentation.asset.GradientButton
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.GochiHand
 import com.cdlzrn.kwave.presentation.theme.ui.Gradient
+import com.cdlzrn.kwave.presentation.viewmodel.CreateOrLoginViewModel
+
 // TODO: Анимация появления
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun CreateOrLogin(
     modifier: Modifier = Modifier,
     navigateToCreate: () -> Unit,
     navigateToLogin: () -> Unit,
-    navigateToIncognito: () -> Unit
+    navigateToIncognito: () -> Unit,
+    viewModel: CreateOrLoginViewModel = viewModel<CreateOrLoginViewModel>()
 ) {
+    viewModel.fillDataBase()
     Column (
         modifier = modifier
     ){
@@ -99,14 +106,14 @@ fun CreateOrLogin(
 }
 
 
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-private fun PreviewScreen() {
-    CreateOrLogin(
-        navigateToCreate = {},
-        navigateToLogin = {},
-        navigateToIncognito = {}
-    )
-}
+//@Preview(showBackground = true, showSystemUi = true)
+//@Composable
+//private fun PreviewScreen() {
+//    CreateOrLogin(
+//        navigateToCreate = {},
+//        navigateToLogin = {},
+//        navigateToIncognito = {}
+//    )
+//}
 
 

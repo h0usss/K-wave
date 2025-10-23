@@ -2,6 +2,8 @@ package com.cdlzrn.kwave.presentation.screen
 
 import android.annotation.SuppressLint
 import android.graphics.BlurMaskFilter
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,8 +23,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,46 +47,21 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cdlzrn.kwave.R
-import com.cdlzrn.kwave.data.model.InterestItem
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
+import com.cdlzrn.kwave.presentation.viewmodel.InterestViewModel
 import kotlin.math.ceil
 
+@RequiresApi(Build.VERSION_CODES.O)
 @SuppressLint("CoroutineCreationDuringComposition")
 @Composable
 fun Interests(
     modifier: Modifier = Modifier,
-    navigateToMain: () -> Unit
+    navigateToMain: () -> Unit,
+    viewModel: InterestViewModel = viewModel<InterestViewModel>()
 ) {
-    val allArtistsImage:List<Int> = listOf(
-        R.drawable.interests_0, R.drawable.interests_1, R.drawable.interests_2,
-        R.drawable.interests_3, R.drawable.interests_4, R.drawable.interests_5,
-        R.drawable.interests_6, R.drawable.interests_7, R.drawable.interests_8,
-        R.drawable.interests_9, R.drawable.interests_10, R.drawable.interests_11,
-        R.drawable.interests_12, R.drawable.interests_13, R.drawable.interests_14,
-        R.drawable.interests_15, R.drawable.interests_16, R.drawable.interests_17,
-        R.drawable.interests_18, R.drawable.interests_19, R.drawable.interests_20,
-        R.drawable.interests_21)
-
-    val initialInterests = remember {
-        (allArtistsImage).mapIndexed  { id, image ->
-            InterestItem(
-                id = id,
-                name = "Artist $id",
-                imageResId = image,
-                isSelected = false
-            )
-        }.toMutableStateList()
-    }
-
-    val onInterestClick: (Int) -> Unit = { id ->
-        val index = initialInterests.indexOfFirst { it.id == id }
-        if (index != -1) {
-            initialInterests[index] = initialInterests[index].copy(
-                isSelected = !initialInterests[index].isSelected
-            )
-        }
-    }
+    val initialInterests by viewModel.selectableArtists.collectAsState()
 
     Column(
         modifier = modifier
@@ -143,7 +121,7 @@ fun Interests(
                                 painter = painterResource(id = item.imageResId),
                                 description = item.name,
                                 isSelected = item.isSelected,
-                                onClick = { onInterestClick(item.id)}
+                                onClick = { viewModel.onInterestClick(item.id) }
                             )
                         }
                     }
@@ -171,14 +149,16 @@ fun Interests(
             )
             Row(
                 modifier = Modifier
-                    .padding( end = 30.dp )
-                    .clickable{
-                        navigateToMain()
-                    },
+                    .padding( end = 30.dp ),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ){
                 Text(
+                    modifier = Modifier
+                        .clickable{
+                            viewModel.saveInterests()
+                            navigateToMain()
+                        },
                     textAlign = TextAlign.Start,
                     text = "Далее",
                     color = Color.White,
@@ -187,7 +167,11 @@ fun Interests(
                     fontWeight = FontWeight.SemiBold,
                 )
                 Icon(
-                    modifier = Modifier.size(13.dp),
+                    modifier = Modifier
+                        .size(13.dp)
+                        .clickable{
+                            navigateToMain()
+                        },
                     imageVector = ImageVector.vectorResource(R.drawable.ico_arrow_right),
                     contentDescription = "Next",
                     tint = Color.White
@@ -249,13 +233,13 @@ fun Artist(
     )
 }
 
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-private fun PreviewInterests() {
-    Interests(
-        navigateToMain = {}
-    )
-}
+//@Preview(showBackground = true, showSystemUi = true)
+//@Composable
+//private fun PreviewInterests() {
+//    Interests(
+//        navigateToMain = {}
+//    )
+//}
 
 @Preview(showBackground = true)
 @Composable

@@ -1,7 +1,7 @@
 package com.cdlzrn.kwave.data.model
 
 data class InterestItem(
-    val id: Int,
+    val id: Long,
     val name: String,
     val imageResId: Int,
     var isSelected: Boolean = false

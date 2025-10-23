@@ -53,6 +53,9 @@ dependencies {
 
     implementation(libs.android.jbcrupt)
 
+    implementation(libs.android.datastore)
+    implementation(libs.android.datastore.core)
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)

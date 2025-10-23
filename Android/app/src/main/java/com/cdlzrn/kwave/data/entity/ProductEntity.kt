@@ -19,10 +19,10 @@ data class ProductEntity(
     @ColumnInfo(name = "delivery_price") val deliveryPrice: Int,
     @ColumnInfo(name = "day_before_delivery") val dayBeforeDelivery: Int,
 
-    @ColumnInfo(name = "sellerId")      val sellerId: Long,
+    @ColumnInfo(name = "seller_id")      val sellerId: Long,
 )
 
 data class ProductWithAllData(
     @Embedded val product: ProductEntity,
-    @Relation(parentColumn = "sellerId", entityColumn = "id") val seller: UserEntity
+    @Relation(parentColumn = "seller_id", entityColumn = "id") val seller: UserEntity
 )

@@ -10,8 +10,10 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cdlzrn.kwave.Graph
+import com.cdlzrn.kwave.Graph.saveUserId
 import com.cdlzrn.kwave.data.model.UserRegistrationData
 import com.cdlzrn.kwave.data.repository.AuthRepository
+import com.cdlzrn.kwave.data.repository.UserRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -20,20 +22,21 @@ import java.util.Locale
 
 @RequiresApi(Build.VERSION_CODES.O)
 class AuthViewModel(
-    private val repository: AuthRepository = Graph.authRepository
+    private val authRepository: AuthRepository = Graph.authRepository,
+    private val userRepository: UserRepository = Graph.userRepository
 ): ViewModel() {
 
     var oneTimeEvent by mutableStateOf(Channel<AuthEvent>(Channel.BUFFERED))
         private set
     fun onGoogleClick(){
         viewModelScope.launch {
-            val authUri = repository.getGoogleAuthUri()
+            val authUri = authRepository.getGoogleAuthUri()
             oneTimeEvent.send(AuthEvent.LaunchAuthIntent(authUri))
         }
     }
     fun onAppleClick(){
         viewModelScope.launch {
-            val authUri = repository.getAppleAuthUri()
+            val authUri = authRepository.getAppleAuthUri()
             oneTimeEvent.send(AuthEvent.LaunchAuthIntent(authUri))
         }
     }
@@ -43,12 +46,15 @@ class AuthViewModel(
     val password = TextFieldState("")
     fun onLoginClick(){
         viewModelScope.launch {
-            val isCorrect = repository.isCorrectUserData(
+            val userId = authRepository.isCorrectUserData(
                 login = login.text.toString(),
                 password = password.text.toString()
             )
 
-            if (isCorrect) oneTimeEvent.send(AuthEvent.NavigateToMain)
+            if (userId != -1L){
+                saveUserId(userId)
+                oneTimeEvent.send(AuthEvent.NavigateToMain)
+            }
             else changeErrorVisible(true)
         }
     }
@@ -74,21 +80,19 @@ class AuthViewModel(
         private set
     fun changeAgreeUserAgreement(value: Boolean) { isAgreeUserAgreement = value }
 
-    fun createUser() {
-        viewModelScope.launch {
-            val newUser = UserRegistrationData(
-                name = name.text.toString().trim(),
-                dateOfBirth = date,
-                mail = mail.text.toString().trim(),
-                phone = phone.text.toString(),
-                password = registerPassword.text.toString().trim()
-            )
+    suspend fun createUser(): Long {
+        val newUser = UserRegistrationData(
+            name = name.text.toString().trim(),
+            dateOfBirth = date,
+            mail = mail.text.toString().trim(),
+            phone = phone.text.toString(),
+            password = registerPassword.text.toString().trim()
+        )
 
-            repository.createUser(newUser)
-        }
+        return userRepository.createUser(newUser)
     }
 
-    fun getUserAgreementUrl(): String { return repository.getUserAgreementUrl() }
+    fun getUserAgreementUrl(): String { return authRepository.getUserAgreementUrl() }
 }
 
 sealed class AuthEvent {

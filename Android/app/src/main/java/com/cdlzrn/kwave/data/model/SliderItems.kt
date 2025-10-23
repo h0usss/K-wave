@@ -6,7 +6,7 @@ import com.cdlzrn.kwave.data.enums.Currency
 sealed interface SliderItem
 
 data class ShopCardItem(
-    val id: Int = 0,
+    val id: Long = 0L,
     val price: Int = 9999,
     val name: String = "Aboba",
     val currency: Currency = Currency.RUB,
@@ -14,7 +14,7 @@ data class ShopCardItem(
 ): SliderItem
 
 data class ArtistCardItem(
-    val id: Int = 0,
+    val id: Long = 0,
     val name: String = "",
     val imageResId: Int = -1,
 ): SliderItem

@@ -26,16 +26,17 @@ data class UserEntity(
     @ColumnInfo(name = "avatar")        val avatar: Int = R.drawable.new_user,
     @ColumnInfo(name = "mail")          val mail: String?,
     @ColumnInfo(name = "phone")         val phone: String,
-    @ColumnInfo(name = "nick_name")     val nickName: String?,
     @ColumnInfo(name = "rate")          val rate: Float = 0f,
-    @ColumnInfo(name = "date_of_birth") val dateOfBirth: LocalDate,
+    @ColumnInfo(name = "nick_name")     val nickName: String?,
     @ColumnInfo(name = "password_hash") val passwordHash: String,
+    @ColumnInfo(name = "date_of_birth") val dateOfBirth: LocalDate,
+    @ColumnInfo(name = "is_artist")     val isArtist: Boolean = false,
 )
 
 data class UserWithAllData(
     @Embedded val user: UserEntity,
-    @Relation(parentColumn = "id", entityColumn = "authorId") val posts: List<PostEntity>,
-    @Relation(parentColumn = "id", entityColumn = "sellerId") val products: List<ProductEntity>,
+    @Relation(parentColumn = "id", entityColumn = "author_id") val posts: List<PostEntity>,
+    @Relation(parentColumn = "id", entityColumn = "seller_id") val products: List<ProductEntity>,
     @Relation(
         entity = UserEntity::class,
         parentColumn = "id",

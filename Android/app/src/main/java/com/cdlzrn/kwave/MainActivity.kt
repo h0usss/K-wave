@@ -21,11 +21,11 @@ import com.cdlzrn.kwave.presentation.screen.Register
 import com.cdlzrn.kwave.presentation.screen.Splash
 
 
+@RequiresApi(Build.VERSION_CODES.O)
 class MainActivity : ComponentActivity() {
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Graph.provide(this)
         installSplashScreen()
         enableEdgeToEdge()
         setContent {

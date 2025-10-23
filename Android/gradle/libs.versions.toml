@@ -17,6 +17,7 @@ room = "2.8.2"
 ksp = "2.2.20-2.0.3"
 lifecycle = "2.9.4"
 jbcrypt = "0.4"
+datastore = "1.1.7"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -45,6 +46,9 @@ android-room-runtime = {group = "androidx.room", name = "room-runtime", version.
 android-room-compiler = {group = "androidx.room", name = "room-compiler", version.ref = "room"}
 
 android-jbcrupt = {group = "org.mindrot", name = "jbcrypt", version.ref = "jbcrypt"}
+
+android-datastore-core = {group = "androidx.datastore", name = "datastore-preferences-core", version.ref = "datastore"}
+android-datastore = {group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore"}
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

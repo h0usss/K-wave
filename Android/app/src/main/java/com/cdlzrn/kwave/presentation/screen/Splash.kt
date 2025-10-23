@@ -1,5 +1,7 @@
 package com.cdlzrn.kwave.presentation.screen
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -23,7 +25,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
@@ -32,6 +33,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.Splash
 import kotlinx.coroutines.delay
 
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun Splash(
     modifier: Modifier = Modifier,
@@ -112,13 +114,4 @@ fun Splash(
             }
         }
     }
-}
-
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun PreviewSplash() {
-    Splash(
-        navigateToNext = {}
-    )
 }
