@@ -6,14 +6,12 @@ import androidx.annotation.RequiresApi
 import com.cdlzrn.kwave.data.dataStore.SessionManager
 import com.cdlzrn.kwave.data.database.AppDataBase
 import com.cdlzrn.kwave.data.repository.AuthRepository
+import com.cdlzrn.kwave.data.repository.PostRepository
+import com.cdlzrn.kwave.data.repository.ProductRepository
 import com.cdlzrn.kwave.data.repository.UserRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 
 @RequiresApi(Build.VERSION_CODES.O)
 object Graph {
@@ -35,23 +33,22 @@ object Graph {
             followDao = db.followDao(),
         )
     }
+    val productRepository by lazy {
+        ProductRepository(
+            productDao = db.productDao()
+        )
+    }
+    val postRepository by lazy {
+        PostRepository(
+            postDao = db.postDao()
+        )
+    }
 
     var authUserIdFlow = MutableStateFlow(-1L)
         private set
 
     val authUserIdLong: Long
         get() = authUserIdFlow.value
-
-
-    private fun getAuthUserIdFlowInternal(): Flow<Long> {
-        return session.userId
-            .map { userIdValue ->
-                userIdValue?.toLongOrNull() ?: 0L
-            }
-            .onEach { id ->
-                authUserIdFlow.value = id
-            }
-    }
 
     suspend fun saveUserId(userId: Long) {
         if (!::session.isInitialized) {

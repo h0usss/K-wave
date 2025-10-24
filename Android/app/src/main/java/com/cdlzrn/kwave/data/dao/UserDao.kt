@@ -9,6 +9,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import com.cdlzrn.kwave.data.entity.UserEntity
 import com.cdlzrn.kwave.data.entity.UserWithAllData
+import com.cdlzrn.kwave.data.model.UserForProductData
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -18,7 +19,7 @@ interface UserDao {
     suspend fun create(user: UserEntity): Long
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertAll(users: List<UserEntity>)
+    suspend fun insertAll(users: List<UserEntity>): List<Long>
 
     @Update
     suspend fun update(user: UserEntity)
@@ -31,6 +32,17 @@ interface UserDao {
         FROM user
     """)
     fun getAllUsers(): Flow<List<UserEntity>>
+
+    @Query("""
+        SELECT
+            u.id AS id,
+            u.name AS name,
+            u.avatar AS avatar,
+            u.rate AS rate
+        FROM user AS u
+        WHERE id = :userId
+    """)
+    fun getFlowUserByIdForProduct(userId: Long): Flow<UserForProductData>
 
     @Query("""
         SELECT * 
@@ -66,6 +78,13 @@ interface UserDao {
         WHERE is_artist
     """)
     fun getArtists(): Flow<List<UserEntity>>
+
+    @Query("""
+        SELECT *
+        FROM user
+        WHERE id IN (:ids)
+    """)
+    fun getUserByIds(ids: List<Long>): List<UserEntity>
 
     @Transaction
     @Query("""

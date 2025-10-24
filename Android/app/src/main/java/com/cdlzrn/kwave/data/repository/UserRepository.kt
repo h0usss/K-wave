@@ -1,7 +1,6 @@
 package com.cdlzrn.kwave.data.repository
 
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
 import com.cdlzrn.kwave.Graph.applicationScope
 import com.cdlzrn.kwave.data.dao.UserDao
@@ -11,12 +10,12 @@ import com.cdlzrn.kwave.data.entity.UserWithAllData
 import com.cdlzrn.kwave.data.mapper.toUserData
 import com.cdlzrn.kwave.data.mapper.toUserEntity
 import com.cdlzrn.kwave.data.model.UserData
+import com.cdlzrn.kwave.data.model.UserForProductData
 import com.cdlzrn.kwave.data.model.UserRegistrationData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlin.collections.map
 
@@ -52,6 +51,10 @@ class UserRepository(
         return toUserData(user)
     }
 
+    fun getFlowUserByIdForProduct(userId: Long): Flow<UserForProductData>{
+        return userDao.getFlowUserByIdForProduct(userId)
+    }
+
     fun getAllArtists(): StateFlow<List<UserData>> {
         return userDao.getArtists()
             .map { entities ->
@@ -67,8 +70,7 @@ class UserRepository(
     fun getAllArtistsByUser(userId: Long): Flow<List<UserData>> {
         return followDao.getFollowed(userId).map { flowList ->
             flowList.map{ entity -> toUserData(entity) }
-        }.onEach {data ->
-            Log.e("KwaveDB", "Data collected: $data")  }
+        }
     }
 
     suspend fun getUserByIdWithAllData(id: Long): UserWithAllData? {

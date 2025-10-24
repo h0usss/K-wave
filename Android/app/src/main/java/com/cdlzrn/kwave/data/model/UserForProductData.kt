@@ -1,8 +1,8 @@
 package com.cdlzrn.kwave.data.model
 
-data class Seller(
+data class UserForProductData(
     val id: Long,
     val name: String,
-    val image: Int,
-    val rate: Float
+    val avatar: Int,
+    val rate: Float,
 )

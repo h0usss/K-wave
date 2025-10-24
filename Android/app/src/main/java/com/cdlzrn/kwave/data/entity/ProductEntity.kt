@@ -13,6 +13,7 @@ data class ProductEntity(
     @ColumnInfo(name = "id")            val id: Long = 0L,
 
     @ColumnInfo(name = "name")          val name: String,
+    @ColumnInfo(name = "image")         val image: Int,
     @ColumnInfo(name = "price")         val price: Int,
     @ColumnInfo(name = "currency")      val currency: Currency,
     @ColumnInfo(name = "description")   val description: String,

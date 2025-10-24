@@ -4,11 +4,10 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.cdlzrn.kwave.Graph
 import com.cdlzrn.kwave.Graph.authUserIdLong
+import com.cdlzrn.kwave.Graph.userRepository
 import com.cdlzrn.kwave.data.model.InterestItem
 import com.cdlzrn.kwave.data.model.UserData
-import com.cdlzrn.kwave.data.repository.UserRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -18,9 +17,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @RequiresApi(Build.VERSION_CODES.O)
-class InterestViewModel(
-    private val userRepository: UserRepository = Graph.userRepository
-): ViewModel() {
+class InterestViewModel: ViewModel() {
 
     val allArtists: StateFlow<List<UserData>> = userRepository.getAllArtists()
         .stateIn(

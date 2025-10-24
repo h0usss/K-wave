@@ -83,7 +83,11 @@ fun Main(modifier: Modifier = Modifier) {
                 navController = navController,
                 startDestination = Screen.Main.route
             ){
-                composable(Screen.Main.route)   { HomeScreen() }
+                composable(Screen.Main.route)   {
+                    HomeScreen(
+                        navToShop = { navController.navigate(route = Screen.Shop.route){ popUpTo(route = Screen.Main.route) {inclusive = true} } }
+                    )
+                }
                 composable(Screen.Search.route) { SearchScreen() }
                 composable(Screen.Chat.route)   { ChatScreen()}
                 composable(Screen.Shop.route)   {

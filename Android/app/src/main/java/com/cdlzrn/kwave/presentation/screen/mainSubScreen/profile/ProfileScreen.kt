@@ -33,21 +33,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.R
-import com.cdlzrn.kwave.data.model.ArtistCardItem
-import com.cdlzrn.kwave.data.model.Author
 import com.cdlzrn.kwave.data.enums.Currency
-import com.cdlzrn.kwave.data.model.PostCartItem
+import com.cdlzrn.kwave.data.model.ArtistCardItem
 import com.cdlzrn.kwave.data.model.ShopCardItem
 import com.cdlzrn.kwave.data.model.SliderConfig
 import com.cdlzrn.kwave.presentation.asset.RowSlider
 import com.cdlzrn.kwave.presentation.asset.card.ArtistCircleCard
-import com.cdlzrn.kwave.presentation.asset.card.PostCart
 import com.cdlzrn.kwave.presentation.asset.card.ShopCard
 import com.cdlzrn.kwave.presentation.asset.getGradientTextStyle
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.GochiHandCyrillic
 import com.cdlzrn.kwave.presentation.theme.ui.Gray42
-import java.time.LocalDateTime
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -118,16 +114,16 @@ fun ProfileScreen(
             thickness = 1.dp, color = Gray42
         )
 
-        PostCart(
-            modifier = Modifier.padding(bottom = 20.dp),
-            data = PostCartItem(
-                Author(avatar = R.drawable.bts, name = "BTS | 방탕소년단"),
-                time = LocalDateTime.now(),
-                image = R.drawable.post_1,
-                countLike = 10, countComment = 20, countRepost = 100,
-                text = "Обновление Instagram Bazaar Korea:\n\nДжин в интервью -\n\nОн рисует букву \"V\" своими длинными пальцами и улыбается, как мальчик, но когда съемки начинаются всерьез, он возвращается к лицу красивого взрослого мужчины, как будто этого никогда раньше не случалось. Между игривостью и серьезностью. Когда-то я думал, что истинное сердце Джина находится где-то между этими двумя. Эта мысль была ошибочной. Оба были Джинами.\n\nГлавный герой сентябрьского номера Bazaar, наполненное душой интервью и фото Джина находятся в сентябрьском номере.",
-            )
-        )
+//        PostCard(
+//            modifier = Modifier.padding(bottom = 20.dp),
+//            data = PostData(
+//                Author(avatar = R.drawable.bts, name = "BTS | 방탕소년단"),
+//                time = LocalDateTime.now(),
+//                image = R.drawable.post_0,
+//                countLike = 10, countComment = 20, countRepost = 100,
+//                description = "Обновление Instagram Bazaar Korea:\n\nДжин в интервью -\n\nОн рисует букву \"V\" своими длинными пальцами и улыбается, как мальчик, но когда съемки начинаются всерьез, он возвращается к лицу красивого взрослого мужчины, как будто этого никогда раньше не случалось. Между игривостью и серьезностью. Когда-то я думал, что истинное сердце Джина находится где-то между этими двумя. Эта мысль была ошибочной. Оба были Джинами.\n\nГлавный герой сентябрьского номера Bazaar, наполненное душой интервью и фото Джина находятся в сентябрьском номере.",
+//            )
+//        )
 
     }
 }

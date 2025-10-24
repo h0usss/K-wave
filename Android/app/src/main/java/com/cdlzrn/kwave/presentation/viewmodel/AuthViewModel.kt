@@ -9,11 +9,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.cdlzrn.kwave.Graph
+import com.cdlzrn.kwave.Graph.authRepository
 import com.cdlzrn.kwave.Graph.saveUserId
+import com.cdlzrn.kwave.Graph.userRepository
 import com.cdlzrn.kwave.data.model.UserRegistrationData
-import com.cdlzrn.kwave.data.repository.AuthRepository
-import com.cdlzrn.kwave.data.repository.UserRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -21,10 +20,7 @@ import java.util.Date
 import java.util.Locale
 
 @RequiresApi(Build.VERSION_CODES.O)
-class AuthViewModel(
-    private val authRepository: AuthRepository = Graph.authRepository,
-    private val userRepository: UserRepository = Graph.userRepository
-): ViewModel() {
+class AuthViewModel: ViewModel() {
 
     var oneTimeEvent by mutableStateOf(Channel<AuthEvent>(Channel.BUFFERED))
         private set

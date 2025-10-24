@@ -39,8 +39,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.R
-import com.cdlzrn.kwave.data.model.Author
-import com.cdlzrn.kwave.data.model.PostCartItem
+import com.cdlzrn.kwave.data.model.PostData
 import com.cdlzrn.kwave.presentation.asset.getGradientTextStyle
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Gray100
@@ -48,9 +47,9 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gray70
 import java.time.LocalDateTime
 
 @Composable
-fun PostCart(
+fun PostCard(
     modifier: Modifier = Modifier,
-    data: PostCartItem
+    data: PostData,
 ) {
 
     var isTextHide by remember { mutableStateOf(true) }
@@ -73,19 +72,19 @@ fun PostCart(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 24.dp)
-                .animateContentSize( animationSpec = contentSizeAnimate ),
+                .animateContentSize(animationSpec = contentSizeAnimate),
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start
         ){
             Header(
                 modifier = Modifier.padding(bottom = 14.dp),
-                author = data.author
+                data = data
             )
             Text(
                 modifier = Modifier
                     .padding(bottom = 4.dp)
-                    .animateContentSize( animationSpec = contentSizeAnimate ),
-                text = data.text,
+                    .animateContentSize(animationSpec = contentSizeAnimate),
+                text = data.description,
                 color = Gray100,
                 fontSize = 12.sp,
                 fontFamily = Gilroy,
@@ -96,7 +95,7 @@ fun PostCart(
             )
             Text(
                 modifier = Modifier
-                    .clickable{
+                    .clickable {
                         isTextHide = !isTextHide
                     }
                     .padding(bottom = 14.dp),
@@ -108,11 +107,11 @@ fun PostCart(
             )
             Image(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .height(444.dp)
                     .padding(bottom = 14.dp),
                 painter = painterResource(data.image),
                 contentDescription = null,
-                contentScale = ContentScale.FillWidth
+                contentScale = ContentScale.Crop
             )
             Footer(
                 modifier = Modifier
@@ -128,7 +127,7 @@ fun PostCart(
 @Composable
 private fun Header(
     modifier: Modifier = Modifier,
-    author: Author
+    data: PostData
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -139,8 +138,8 @@ private fun Header(
             modifier = Modifier
                 .size(50.dp)
                 .clip(CircleShape),
-            painter = painterResource(author.avatar),
-            contentDescription = author.name,
+            painter = painterResource(data.authorImage),
+            contentDescription = data.authorName,
             contentScale = ContentScale.Crop,
         )
         Column(
@@ -150,7 +149,7 @@ private fun Header(
             horizontalAlignment = Alignment.Start
         ){
             Text(
-                text = author.name,
+                text = data.authorName,
                 color = Gray100,
                 fontSize = 14.sp,
                 fontFamily = Gilroy,
@@ -236,12 +235,13 @@ private fun Footer(
 @Preview(showSystemUi = true)
 @Composable
 private fun Preview() {
-    PostCart(
-        data = PostCartItem(
-            author = Author(avatar = R.drawable.bts, name = "BTS | 방탕소년단"),
+    PostCard(
+        data = PostData(
+            authorName = "BTS or 방탕소년단",
+            authorImage = R.drawable.bts,
             time = LocalDateTime.of(2024, 12, 1, 6,0, 0),
-            text = "Обновление Instagram Bazaar Korea:\n\nДжин в интервью -\n\nОн рисует букву \"V\" своими длинными пальцами и улыбается, как мальчик, но когда съемки начинаются всерьез, он возвращается к лицу красивого взрослого мужчины, как будто этого никогда раньше не случалось. Между игривостью и серьезностью. Когда-то я думал, что истинное сердце Джина находится где-то между этими двумя. Эта мысль была ошибочной. Оба были Джинами.\n\nГлавный герой сентябрьского номера Bazaar, наполненное душой интервью и фото Джина находятся в сентябрьском номере.",
-            image = R.drawable.post_1
+            description = "Обновление Instagram Bazaar Korea:\n\nДжин в интервью -\n\nОн рисует букву \"V\" своими длинными пальцами и улыбается, как мальчик, но когда съемки начинаются всерьез, он возвращается к лицу красивого взрослого мужчины, как будто этого никогда раньше не случалось. Между игривостью и серьезностью. Когда-то я думал, что истинное сердце Джина находится где-то между этими двумя. Эта мысль была ошибочной. Оба были Джинами.\n\nГлавный герой сентябрьского номера Bazaar, наполненное душой интервью и фото Джина находятся в сентябрьском номере.",
+            image = R.drawable.post_0
         )
     )
 }

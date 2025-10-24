@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,46 +26,33 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.R
-import com.cdlzrn.kwave.data.enums.Currency
 import com.cdlzrn.kwave.data.model.ArtistCardItem
+import com.cdlzrn.kwave.data.model.PostData
 import com.cdlzrn.kwave.data.model.ShopCardItem
 import com.cdlzrn.kwave.data.model.SliderConfig
 import com.cdlzrn.kwave.presentation.asset.RowSlider
 import com.cdlzrn.kwave.presentation.asset.card.ArtistCircleCard
+import com.cdlzrn.kwave.presentation.asset.card.PostCard
 import com.cdlzrn.kwave.presentation.asset.card.ShopCard
 import com.cdlzrn.kwave.presentation.asset.getGradientTextStyle
 import com.cdlzrn.kwave.presentation.theme.ui.GochiHand
+import com.cdlzrn.kwave.presentation.theme.ui.Gray25
 import com.cdlzrn.kwave.presentation.viewmodel.HomeViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
+    navToShop: () -> Unit,
     viewModel: HomeViewModel = viewModel<HomeViewModel>()
 ) {
 
     val allFollowArtistFlow = remember(viewModel, authUserIdLong) {
-        viewModel.finalArtistItemsFlow
+        viewModel.artistItemsFlow
     }
 
     val artistsItems: List<ArtistCardItem> by allFollowArtistFlow.collectAsStateWithLifecycle(
         initialValue = emptyList()
-    )
-
-    val merchItems: List<ShopCardItem> = remember {
-        listOf(
-            ShopCardItem(id = 0, imageResId = R.drawable.merch_0, price = 1000, currency = Currency.RUB, name = "Портрет Тэхёна BTS"),
-            ShopCardItem(id = 1, imageResId = R.drawable.merch_1, price = 1200, currency = Currency.RUB, name = "TXT Портрет Ёнджуна"),
-            ShopCardItem(id = 2, imageResId = R.drawable.merch_2, price = 1000, currency = Currency.RUB, name = "Ateez брелок"),
-            ShopCardItem(id = 3, imageResId = R.drawable.merch_3, price = 1500, currency = Currency.RUB, name = "XG шоппер"),
-            ShopCardItem(id = 4, imageResId = R.drawable.merch_4, price = 1250, currency = Currency.RUB, name = "Брелок Тэхён BTS"),
-        )
-    }
-
-    val merchConfig = SliderConfig(
-        label = "Мерч",
-        isHaveArrow = true,
-        items = merchItems
     )
 
     val artistsConfig = remember(artistsItems){
@@ -74,38 +63,70 @@ fun HomeScreen(
         )
     }
 
+
+    val rand5Merch = remember(viewModel, authUserIdLong) {
+        viewModel.merchItemsFlow
+    }
+
+    val merchItems: List<ShopCardItem> by rand5Merch.collectAsStateWithLifecycle(
+        initialValue = emptyList()
+    )
+
+    val merchConfig = SliderConfig(
+        label = "Мерч",
+        isHaveArrow = true,
+        items = merchItems,
+        onClickToArrow = { navToShop() }
+    )
+
+
+    val myFollowedPosts = remember(viewModel, authUserIdLong) {
+        viewModel.postItemsFlow(authUserIdLong)
+    }
+
+    val postsItems: List<PostData> by myFollowedPosts.collectAsStateWithLifecycle(
+        initialValue = emptyList()
+    )
+
     Column(
         modifier = modifier
     ){
         Header()
 
-        Column {
+        LazyColumn {
 
-            RowSlider(
-                modifier = Modifier.padding(bottom = 36.dp),
-                contentPadding = 32.dp,
-                config = artistsConfig
-            ) { index, data ->
-                ArtistCircleCard(
-                    data = data,
-                    isHavePlus = data.name == "plus"
+            item{
+                RowSlider(
+                    modifier = Modifier.padding(bottom = 36.dp),
+                    contentPadding = 32.dp,
+                    config = artistsConfig
+                ) { index, data ->
+                    ArtistCircleCard(
+                        data = data,
+                        isHavePlus = data.name == "plus"
+                    )
+                }
+
+                //Merch
+                RowSlider(
+                    modifier = Modifier.padding(bottom = 16.dp),
+                    config = merchConfig,
+                ) { item ->
+                    ShopCard(data = item)
+                }
+
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 15.dp, vertical = 16.dp),
+                    thickness = 1.dp,
+                    color = Gray25,
                 )
             }
 
-            //Merch
-            RowSlider(
-                modifier = Modifier
-                    .padding(),
-                config = merchConfig
-            ) { item ->
-                ShopCard(data = item)
-            }
-
-            //Posts
-            LazyColumn (
-
-            ){
-
+            items( postsItems ){ post ->
+                PostCard(
+                    modifier = Modifier.padding(bottom = 16.dp),
+                    data = post
+                )
             }
         }
     }
