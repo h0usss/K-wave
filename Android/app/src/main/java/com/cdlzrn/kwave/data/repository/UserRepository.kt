@@ -5,8 +5,7 @@ import androidx.annotation.RequiresApi
 import com.cdlzrn.kwave.Graph.applicationScope
 import com.cdlzrn.kwave.data.dao.UserDao
 import com.cdlzrn.kwave.data.dao.UserFollowDao
-import com.cdlzrn.kwave.data.entity.UserFollowStaging
-import com.cdlzrn.kwave.data.entity.UserWithAllData
+import com.cdlzrn.kwave.data.entity.UserFollowEntity
 import com.cdlzrn.kwave.data.mapper.toUserData
 import com.cdlzrn.kwave.data.mapper.toUserEntity
 import com.cdlzrn.kwave.data.model.UserData
@@ -38,7 +37,7 @@ class UserRepository(
 
         followDao.insertAllFollows(
             follow = followedIds.map { entity ->
-                UserFollowStaging(
+                UserFollowEntity(
                     followerId = user.id,
                     followedId = entity
                 )
@@ -49,6 +48,10 @@ class UserRepository(
     suspend fun getUserById(userId: Long): UserData?{
         val user = userDao.getUserById(userId) ?: return null
         return toUserData(user)
+    }
+
+    fun getUserDataById(userId: Long): Flow<UserData>{
+        return userDao.getUserDataById(userId)
     }
 
     fun getFlowUserByIdForProduct(userId: Long): Flow<UserForProductData>{
@@ -73,7 +76,8 @@ class UserRepository(
         }
     }
 
-    suspend fun getUserByIdWithAllData(id: Long): UserWithAllData? {
-        return userDao.getUserWithAllData(id)
+    fun getFriendUserById(userId: Long): Flow<List<UserData>>{
+        return userDao.getFriendUserById(userId)
     }
+
 }

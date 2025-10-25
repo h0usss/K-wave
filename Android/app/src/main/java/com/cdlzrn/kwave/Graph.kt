@@ -6,6 +6,7 @@ import androidx.annotation.RequiresApi
 import com.cdlzrn.kwave.data.dataStore.SessionManager
 import com.cdlzrn.kwave.data.database.AppDataBase
 import com.cdlzrn.kwave.data.repository.AuthRepository
+import com.cdlzrn.kwave.data.repository.CartRepository
 import com.cdlzrn.kwave.data.repository.PostRepository
 import com.cdlzrn.kwave.data.repository.ProductRepository
 import com.cdlzrn.kwave.data.repository.UserRepository
@@ -21,6 +22,7 @@ object Graph {
         private set
     lateinit var session: SessionManager
         private set
+
 
     val authRepository by lazy {
         AuthRepository(
@@ -38,11 +40,17 @@ object Graph {
             productDao = db.productDao()
         )
     }
+    val cartRepository by lazy {
+        CartRepository(
+            cartDao = db.cartDao()
+        )
+    }
     val postRepository by lazy {
         PostRepository(
             postDao = db.postDao()
         )
     }
+
 
     var authUserIdFlow = MutableStateFlow(-1L)
         private set

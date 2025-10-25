@@ -83,11 +83,13 @@ fun <T : SliderItem> RowSlider(
 fun <T : SliderItem> RowSlider(
     modifier: Modifier = Modifier,
     config: SliderConfig<T>,
+    contentPadding: Dp = 12.dp,
     cardContent: @Composable (data: T) -> Unit,
 ) {
     RowSlider(
         modifier = modifier,
         config = config,
+        contentPadding = contentPadding,
         cardContent = { _, data -> cardContent(data) }
     )
 }

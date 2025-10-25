@@ -41,7 +41,7 @@ fun ShopHome(
     modifier: Modifier = Modifier,
     navToProduct: (Long) -> Unit,
     navToCart: () -> Unit,
-    viewModel: ShopHomeViewModel = viewModel<ShopHomeViewModel>()
+    viewModel: ShopHomeViewModel = viewModel<ShopHomeViewModel>(),
 ) {
 
     val myArtistItemsFlow = remember(viewModel, authUserIdLong) {

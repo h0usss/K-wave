@@ -1,10 +1,8 @@
 package com.cdlzrn.kwave.data.entity
 
 import androidx.room.ColumnInfo
-import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import androidx.room.Relation
 import com.cdlzrn.kwave.data.enums.CommentTarget
 import java.time.LocalDateTime
 
@@ -22,7 +20,7 @@ data class CommentEntity(
     @ColumnInfo(name = "comment_target_type") val targetType: CommentTarget,
 )
 
-data class CommentWithAllData(
-    @Embedded val comment: CommentEntity,
-    @Relation(parentColumn = "author_id", entityColumn = "id") val author: UserEntity
-)
+//data class CommentWithAllData(
+//    @Embedded val comment: CommentEntity,
+//    @Relation(parentColumn = "author_id", entityColumn = "id") val author: UserEntity
+//)

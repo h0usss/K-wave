@@ -50,4 +50,18 @@ interface ProductDao {
     """)
     fun getAllProductsForShop(): Flow<List<ProductForShopData>>
 
+    @Query("""
+        SELECT 
+            p.id AS id,
+            p.image AS image,
+            p.price AS price,
+            p.name AS name,
+            u.name AS sellerName,
+            p.currency AS currency
+        FROM product AS p
+        INNER JOIN user AS u ON p.seller_id = u.id
+        WHERE u.id = :userId
+    """)
+    fun getProductsForShopByUser(userId: Long): Flow<List<ProductForShopData>>
+
 }

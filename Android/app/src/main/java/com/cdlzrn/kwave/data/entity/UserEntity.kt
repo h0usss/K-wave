@@ -1,12 +1,9 @@
 package com.cdlzrn.kwave.data.entity
 
 import androidx.room.ColumnInfo
-import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.Index
-import androidx.room.Junction
 import androidx.room.PrimaryKey
-import androidx.room.Relation
 import com.cdlzrn.kwave.R
 import java.time.LocalDate
 
@@ -33,19 +30,19 @@ data class UserEntity(
     @ColumnInfo(name = "is_artist")     val isArtist: Boolean = false,
 )
 
-data class UserWithAllData(
-    @Embedded val user: UserEntity,
-    @Relation(parentColumn = "id", entityColumn = "author_id") val posts: List<PostEntity>,
-    @Relation(parentColumn = "id", entityColumn = "seller_id") val products: List<ProductEntity>,
-    @Relation(
-        entity = UserEntity::class,
-        parentColumn = "id",
-        entityColumn = "id",
-        associateBy = Junction(
-            value = UserFollowStaging::class,
-            parentColumn = "followerId",
-            entityColumn = "followedId"
-        )
-    )
-    val followed: List<UserEntity>,
-)
+//data class UserWithAllData(
+//    @Embedded val user: UserEntity,
+//    @Relation(parentColumn = "id", entityColumn = "author_id") val posts: List<PostEntity>,
+//    @Relation(parentColumn = "id", entityColumn = "seller_id") val products: List<ProductEntity>,
+//    @Relation(
+//        entity = UserEntity::class,
+//        parentColumn = "id",
+//        entityColumn = "id",
+//        associateBy = Junction(
+//            value = UserFollowEntity::class,
+//            parentColumn = "followerId",
+//            entityColumn = "followedId"
+//        )
+//    )
+//    val followed: List<UserEntity>,
+//)

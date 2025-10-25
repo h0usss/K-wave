@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.ksp)
+    alias(libs.plugins.kotlin.serialasion)
 }
 
 android {
@@ -44,6 +45,7 @@ dependencies {
 
     implementation(libs.android.splash.screen)
     implementation(libs.android.navigation)
+    implementation(libs.kotlin.serialasion.json)
     implementation(libs.android.compose.foundation)
     implementation(libs.android.lifecycle)
 

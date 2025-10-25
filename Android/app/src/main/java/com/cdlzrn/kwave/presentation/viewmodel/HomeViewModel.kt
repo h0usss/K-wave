@@ -28,7 +28,7 @@ class HomeViewModel: ViewModel() {
     }
 
     fun postItemsFlow(userId: Long): Flow<List<PostData>> {
-        return postRepository.getAllPostsForFollowedUser(userId)
+        return postRepository.getFollowedAndUserPosts(userId)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

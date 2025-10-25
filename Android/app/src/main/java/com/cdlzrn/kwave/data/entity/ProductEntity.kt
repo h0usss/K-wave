@@ -1,10 +1,8 @@
 package com.cdlzrn.kwave.data.entity
 
 import androidx.room.ColumnInfo
-import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import androidx.room.Relation
 import com.cdlzrn.kwave.data.enums.Currency
 
 @Entity(tableName = "product")
@@ -23,7 +21,7 @@ data class ProductEntity(
     @ColumnInfo(name = "seller_id")      val sellerId: Long,
 )
 
-data class ProductWithAllData(
-    @Embedded val product: ProductEntity,
-    @Relation(parentColumn = "seller_id", entityColumn = "id") val seller: UserEntity
-)
+//data class ProductWithAllData(
+//    @Embedded val product: ProductEntity,
+//    @Relation(parentColumn = "seller_id", entityColumn = "id") val seller: UserEntity
+//)

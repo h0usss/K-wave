@@ -44,6 +44,7 @@ import com.cdlzrn.kwave.presentation.viewmodel.HomeViewModel
 fun HomeScreen(
     modifier: Modifier = Modifier,
     navToShop: () -> Unit,
+    navToProduct: (Long) -> Unit,
     viewModel: HomeViewModel = viewModel<HomeViewModel>()
 ) {
 
@@ -101,10 +102,7 @@ fun HomeScreen(
                     contentPadding = 32.dp,
                     config = artistsConfig
                 ) { index, data ->
-                    ArtistCircleCard(
-                        data = data,
-                        isHavePlus = data.name == "plus"
-                    )
+                    ArtistCircleCard( data = data )
                 }
 
                 //Merch
@@ -112,7 +110,10 @@ fun HomeScreen(
                     modifier = Modifier.padding(bottom = 16.dp),
                     config = merchConfig,
                 ) { item ->
-                    ShopCard(data = item)
+                    ShopCard(
+                        data = item,
+                        onCardClick = { navToProduct(item.id) }
+                    )
                 }
 
                 HorizontalDivider(

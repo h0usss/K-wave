@@ -15,6 +15,10 @@ class ProductRepository(
         return productDao.getAllProductsForShop()
     }
 
+    fun getProductsForShopByUser(userId: Long): Flow<List<ProductForShopData>>{
+        return productDao.getProductsForShopByUser(userId)
+    }
+
     fun getRandomProduct(count: Int): Flow<List<ProductData>> {
         return productDao.getRandomProducts(count).map { flowList ->
             flowList.map{ entity -> toProductData(entity) }

@@ -34,18 +34,29 @@ fun BottomNavBar(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
+
     NavigationBar (
         modifier = modifier
             .fillMaxWidth()
-            .shadow(50.dp, shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp ))
-            .clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp ))
+            .shadow(50.dp, shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp))
+            .clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp))
             .background(Color.White),
         containerColor = Color.White,
         contentColor = Color.White,
         tonalElevation = 7.dp
     ){
         items.forEach { item ->
-            val isSelected = currentRoute == item.route
+            val isSelected = currentRoute?.let { route ->
+                item.selectedRoutes.any { routeClass ->
+
+                    val qualifiedName = routeClass.qualifiedName
+
+                    if (qualifiedName != null) {
+                        route.startsWith(qualifiedName)
+                    } else false
+                }
+            } ?: false
+
             NavigationBarItem(
                 colors = NavigationBarItemColors(
                     selectedIconColor = Color.White,

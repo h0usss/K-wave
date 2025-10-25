@@ -1,10 +1,8 @@
 package com.cdlzrn.kwave.data.entity
 
 import androidx.room.ColumnInfo
-import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import androidx.room.Relation
 import java.time.LocalDateTime
 
 @Entity(tableName = "post")
@@ -21,7 +19,7 @@ data class PostEntity(
     @ColumnInfo(name = "author_id")         val authorId: Long,
 )
 
-data class PostWithAllData(
-    @Embedded val post: PostEntity,
-    @Relation(parentColumn = "author_id", entityColumn = "id") val author: UserEntity
-)
+//data class PostWithAllData(
+//    @Embedded val post: PostEntity,
+//    @Relation(parentColumn = "author_id", entityColumn = "id") val author: UserEntity
+//)

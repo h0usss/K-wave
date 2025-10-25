@@ -14,15 +14,17 @@ import com.cdlzrn.kwave.data.converter.CommentTargetConverter
 import com.cdlzrn.kwave.data.converter.CurrencyConverter
 import com.cdlzrn.kwave.data.converter.LocalDateConverter
 import com.cdlzrn.kwave.data.converter.LocalDateTimeConverter
+import com.cdlzrn.kwave.data.dao.CartDao
 import com.cdlzrn.kwave.data.dao.PostDao
 import com.cdlzrn.kwave.data.dao.ProductDao
 import com.cdlzrn.kwave.data.dao.UserDao
 import com.cdlzrn.kwave.data.dao.UserFollowDao
+import com.cdlzrn.kwave.data.entity.CartEntity
 import com.cdlzrn.kwave.data.entity.CommentEntity
 import com.cdlzrn.kwave.data.entity.PostEntity
 import com.cdlzrn.kwave.data.entity.ProductEntity
 import com.cdlzrn.kwave.data.entity.UserEntity
-import com.cdlzrn.kwave.data.entity.UserFollowStaging
+import com.cdlzrn.kwave.data.entity.UserFollowEntity
 import com.cdlzrn.kwave.data.enums.Currency
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -40,15 +42,17 @@ import java.time.LocalDateTime
     entities = [
         UserEntity::class,
         PostEntity::class,
+        CartEntity::class,
         ProductEntity::class,
         CommentEntity::class,
-        UserFollowStaging::class],
-    version = 1,
+        UserFollowEntity::class],
+    version = 2,
     exportSchema = false
 )
 abstract class AppDataBase: RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun postDao(): PostDao
+    abstract fun cartDao(): CartDao
     abstract fun productDao(): ProductDao
     abstract fun followDao(): UserFollowDao
 
@@ -86,7 +90,7 @@ abstract class AppDataBase: RoomDatabase() {
                     populateDatabase(
                         database.userDao(),
                         database.postDao(),
-                        database.productDao(),
+                        database.productDao()
                     )
                 } ?: Log.e("KwaveDB", "Fatal: AppDataBase INSTANCE was null after creation.")
             }
@@ -101,7 +105,6 @@ suspend fun populateDatabase(
     productDao: ProductDao
 ) {
     val usersIds: List<Long> = fillUsers(userDao)
-    Log.e("KwaveDB", "$usersIds")
     fillProducts(productDao, usersIds)
     fillPosts(postDao, usersIds)
 }

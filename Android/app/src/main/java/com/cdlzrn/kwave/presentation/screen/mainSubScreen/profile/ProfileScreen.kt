@@ -3,6 +3,7 @@ package com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,11 +14,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,202 +34,217 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cdlzrn.kwave.R
-import com.cdlzrn.kwave.data.enums.Currency
 import com.cdlzrn.kwave.data.model.ArtistCardItem
+import com.cdlzrn.kwave.data.model.PostData
 import com.cdlzrn.kwave.data.model.ShopCardItem
 import com.cdlzrn.kwave.data.model.SliderConfig
+import com.cdlzrn.kwave.data.model.UserData
 import com.cdlzrn.kwave.presentation.asset.RowSlider
 import com.cdlzrn.kwave.presentation.asset.card.ArtistCircleCard
+import com.cdlzrn.kwave.presentation.asset.card.PostCard
 import com.cdlzrn.kwave.presentation.asset.card.ShopCard
 import com.cdlzrn.kwave.presentation.asset.getGradientTextStyle
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.GochiHandCyrillic
+import com.cdlzrn.kwave.presentation.theme.ui.Gray25
 import com.cdlzrn.kwave.presentation.theme.ui.Gray42
+import com.cdlzrn.kwave.presentation.viewmodel.ProfileViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun ProfileScreen(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    viewModel: ProfileViewModel = viewModel<ProfileViewModel>()
 ) {
 
-    val artistsItems: List<ArtistCardItem> = listOf(
-        ArtistCardItem(id = 0, name = "THEBOYZ", imageResId = R.drawable.interests_0),
-        ArtistCardItem(id = 1, name = "aespa", imageResId = R.drawable.interests_1),
-        ArtistCardItem(id = 2, name = "DAY6", imageResId = R.drawable.interests_2),
-        ArtistCardItem(id = 3, name = "TREASURE", imageResId = R.drawable.interests_3),
-        ArtistCardItem(id = 4, name = "kep1er", imageResId = R.drawable.interests_4),
-    )
+    val artistsConfigState: SliderConfig<ArtistCardItem>? by viewModel.artistsConfigState.collectAsStateWithLifecycle()
+    val shopConfigState: SliderConfig<ShopCardItem>? by viewModel.shopConfigState.collectAsStateWithLifecycle()
+    val allPostState: List<PostData> by viewModel.allPostState.collectAsStateWithLifecycle()
+    val artistsConfig = artistsConfigState
+    val shopConfig = shopConfigState
+    val allPost = allPostState
 
-    val shopItems: List<ShopCardItem> = listOf(
-        ShopCardItem(id = 0, price = 1000, name = "Портрет Тэхёна BTS", currency = Currency.RUB, imageResId = R.drawable.merch_0),
-        ShopCardItem(id = 1, price = 1200, name = "TXT Портрет Ёнджуна", currency = Currency.RUB, imageResId = R.drawable.merch_1,),
-    )
-
-    val artistsConfig: SliderConfig<ArtistCardItem> = SliderConfig(
-        label = "Мои фандомы",
-        isHaveArrow = true,
-        items = artistsItems
-    )
-
-    val shopConfig: SliderConfig<ShopCardItem> = SliderConfig(
-        label = "Мои товары",
-        isHaveArrow = true,
-        items = shopItems
-    )
-
-    val scrollState = rememberScrollState()
-
-    Column(
+    LazyColumn(
         modifier = modifier
-            .verticalScroll(scrollState),
-    ) {
-        Header()
+    )
+    {
+        item{
+            Header(
+                countPost = allPost.size,
+                countProduct = shopConfig?.items?.size ?: 0,
+                countFollowed = artistsConfig?.items?.size ?: 0,
+                viewModel = viewModel
+            )
 
-        RowSlider(
-            modifier = Modifier
-                .padding(top = 22.dp, bottom = 43.dp),
-            config = artistsConfig
-        ){ item ->
-            ArtistCircleCard(data = item)
+            if (artistsConfig != null){
+                if (!artistsConfig.items.isEmpty()){
+                    RowSlider(
+                        modifier = Modifier.padding(top = 24.dp, bottom = 19.dp),
+                        contentPadding = 32.dp,
+                        config = artistsConfig
+                    ){ item ->
+                        ArtistCircleCard( data = item )
+                    }
+                }
+            }
+
+            if (shopConfig != null){
+                if (!shopConfig.items.isEmpty()){
+                    RowSlider(
+                        modifier = Modifier
+                            .padding(top = 24.dp),
+                        config = shopConfig
+                    ) { item ->
+                        ShopCard(data = item)
+                    }
+                }
+            }
+
+            if (!allPost.isEmpty()){
+                Text(
+                    modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 12.dp),
+                    text = "Мои публикации",
+                    style = getGradientTextStyle(),
+                    fontSize = 16.sp,
+                    fontFamily = Gilroy,
+                    fontWeight = FontWeight.SemiBold
+                )
+                HorizontalDivider(
+                    modifier = Modifier
+                        .padding(start = 16.dp, end = 16.dp, bottom = 18.dp),
+                    thickness = 1.dp, color = Gray42
+                )
+            }
         }
 
-        RowSlider(
-            modifier = Modifier
-                .padding(bottom = 24.dp),
-            config = shopConfig
-        ){ item ->
-            ShopCard(data = item)
+        items(allPost){ post ->
+            PostCard(
+                modifier = Modifier.padding(bottom = 20.dp),
+                data = post
+            )
         }
-
-        Text(
-            modifier = Modifier.padding(start = 16.dp, bottom = 12.dp),
-            text = "Мои публикации",
-            style = getGradientTextStyle(),
-            fontSize = 16.sp,
-            fontFamily = Gilroy,
-            fontWeight = FontWeight.SemiBold
-        )
-        HorizontalDivider(
-            modifier = Modifier
-                .padding(start = 16.dp, end = 16.dp, bottom = 18.dp),
-            thickness = 1.dp, color = Gray42
-        )
-
-//        PostCard(
-//            modifier = Modifier.padding(bottom = 20.dp),
-//            data = PostData(
-//                Author(avatar = R.drawable.bts, name = "BTS | 방탕소년단"),
-//                time = LocalDateTime.now(),
-//                image = R.drawable.post_0,
-//                countLike = 10, countComment = 20, countRepost = 100,
-//                description = "Обновление Instagram Bazaar Korea:\n\nДжин в интервью -\n\nОн рисует букву \"V\" своими длинными пальцами и улыбается, как мальчик, но когда съемки начинаются всерьез, он возвращается к лицу красивого взрослого мужчины, как будто этого никогда раньше не случалось. Между игривостью и серьезностью. Когда-то я думал, что истинное сердце Джина находится где-то между этими двумя. Эта мысль была ошибочной. Оба были Джинами.\n\nГлавный герой сентябрьского номера Bazaar, наполненное душой интервью и фото Джина находятся в сентябрьском номере.",
-//            )
-//        )
 
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun Header(modifier: Modifier = Modifier) {
+fun Header(
+    modifier: Modifier = Modifier,
+    countPost: Int,
+    countProduct: Int,
+    countFollowed: Int,
+    viewModel: ProfileViewModel
+) {
+    val userState: UserData?    by viewModel.userState.collectAsStateWithLifecycle()
+    val countFriendState: Int?   by viewModel.countFriendState.collectAsStateWithLifecycle()
+    val user = userState
+    val countFriend = countFriendState
+
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(495.dp),
+            .height(495.dp)
+            .background(Gray25),
         contentAlignment = Alignment.TopStart
     ) {
-        Image(
-            modifier = Modifier.fillMaxSize(),
-            painter = painterResource(R.drawable.profile_avatar),
-            contentDescription = "Avatar",
-            contentScale = ContentScale.Crop
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 48.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.qr),
-                    contentDescription = "QR"
-                )
-                Text(
-                    text = "Профиль",
-                    style = getGradientTextStyle(),
-                    fontSize = 36.sp,
-                    fontFamily = GochiHandCyrillic,
-                    fontWeight = FontWeight.Normal
-                )
-                Image(
-                    painter = painterResource(R.drawable.menu_dot),
-                    contentDescription = "Menu dot"
-                )
-            }
+        if (user != null){
+            Image(
+                modifier = Modifier.fillMaxSize(),
+                painter = painterResource(user.avatar),
+                contentDescription = "Avatar",
+                contentScale = ContentScale.Crop
+            )
             Column(
                 modifier = Modifier
-                    .fillMaxWidth(),
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 19.dp),
-                    verticalArrangement = Arrangement.SpaceBetween,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ){
-                    Text(
-                        modifier = Modifier.padding(bottom = 3.dp),
-                        text = "Мария",
-                        color = Color.White,
-                        fontSize = 20.sp,
-                        fontFamily = Gilroy,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        text = "@maria_05",
-                        color = Color.White,
-                        fontSize = 14.sp,
-                        fontFamily = Gilroy,
-                        fontWeight = FontWeight.Light
-                    )
-                }
                 Row(
                     modifier = Modifier
-                        .fillMaxWidth(),
+                        .fillMaxWidth()
+                        .padding(top = 48.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        modifier = Modifier.width(79.dp),
-                        text = counterText("3", "поста"),
-                        textAlign = TextAlign.Center
+                    Image(
+                        painter = painterResource(R.drawable.qr),
+                        contentDescription = "QR"
                     )
                     Text(
-                        modifier = Modifier.width(79.dp),
-                        text = counterText("20", "друзей"),
-                        textAlign = TextAlign.Center
+                        text = "Профиль",
+                        style = getGradientTextStyle(),
+                        fontSize = 36.sp,
+                        fontFamily = GochiHandCyrillic,
+                        fontWeight = FontWeight.Normal
                     )
-                    Text(
-                        modifier = Modifier.width(79.dp),
-                        text = counterText("20", "товаров"),
-                        textAlign = TextAlign.Center
+                    Image(
+                        painter = painterResource(R.drawable.menu_dot),
+                        contentDescription = "Menu dot"
                     )
-                    Text(
-                        modifier = Modifier.width(79.dp),
-                        text = counterText("5", "фандомов"),
-                        textAlign = TextAlign.Center
-                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.SpaceBetween,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 19.dp),
+                        verticalArrangement = Arrangement.SpaceBetween,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ){
+                        Text(
+                            modifier = Modifier.padding(bottom = 3.dp),
+                            text = user.name,
+                            color = Color.White,
+                            fontSize = 20.sp,
+                            fontFamily = Gilroy,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = "@${user.nickName ?: user.id}",
+                            color = Color.White,
+                            fontSize = 14.sp,
+                            fontFamily = Gilroy,
+                            fontWeight = FontWeight.Light
+                        )
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            modifier = Modifier.width(79.dp),
+                            text = counterText("$countPost", "поста"), //TODO: склонения сделать
+                            textAlign = TextAlign.Center
+                        )
+                        Text(
+                            modifier = Modifier.width(79.dp),
+                            text = counterText("$countFriend", "друзей"),
+                            textAlign = TextAlign.Center
+                        )
+                        Text(
+                            modifier = Modifier.width(79.dp),
+                            text = counterText("$countProduct", "товаров"),
+                            textAlign = TextAlign.Center
+                        )
+                        Text(
+                            modifier = Modifier.width(79.dp),
+                            text = counterText("$countFollowed", "фандомов"),
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
             }
         }

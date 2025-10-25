@@ -5,10 +5,9 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Transaction
 import androidx.room.Update
 import com.cdlzrn.kwave.data.entity.UserEntity
-import com.cdlzrn.kwave.data.entity.UserWithAllData
+import com.cdlzrn.kwave.data.model.UserData
 import com.cdlzrn.kwave.data.model.UserForProductData
 import kotlinx.coroutines.flow.Flow
 
@@ -52,6 +51,21 @@ interface UserDao {
     suspend fun getUserById(id: Long): UserEntity?
 
     @Query("""
+        SELECT
+            u.id AS id,
+            u.name AS name,
+            u.avatar AS avatar,
+            u.mail AS mail,
+            u.phone AS phone,
+            u.nick_name AS nickName,
+            u.rate AS rate,
+            u.date_of_birth AS dateOfBirth
+        FROM user AS u
+        WHERE u.id = :id
+    """)
+    fun getUserDataById(id: Long): Flow<UserData>
+
+    @Query("""
         SELECT * 
         FROM user 
         WHERE user.mail = :mail
@@ -86,11 +100,23 @@ interface UserDao {
     """)
     fun getUserByIds(ids: List<Long>): List<UserEntity>
 
-    @Transaction
     @Query("""
-        SELECT *
-        FROM user
-        WHERE id = :userId
+        SELECT 
+            u.id, 
+            u.name, 
+            u.avatar, 
+            u.mail, 
+            u.phone, 
+            u.nick_name AS nickName, 
+            u.rate, 
+            u.date_of_birth AS dateOfBirth
+            
+        FROM user_follow AS f1
+        INNER JOIN user_follow AS f2 ON f1.followed_id = f2.follower_id
+        INNER JOIN user AS u ON u.id = f1.followed_id
+        
+        WHERE f1.follower_id = :userId 
+            AND f2.followed_id = :userId
     """)
-    suspend fun getUserWithAllData(userId: Long): UserWithAllData?
+    fun getFriendUserById(userId: Long): Flow<List<UserData>>
 }

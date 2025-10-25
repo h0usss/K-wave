@@ -11,6 +11,4 @@ data class UserData(
     val nickName: String?,
     val rate: Float,
     val dateOfBirth: LocalDate,
-    val passwordHash: String,
-    val followed: List<UserData>,
 )

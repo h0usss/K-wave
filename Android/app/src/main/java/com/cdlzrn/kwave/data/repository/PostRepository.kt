@@ -8,8 +8,12 @@ class PostRepository (
     private val postDao: PostDao
 ){
 
-    fun getAllPostsForFollowedUser(userId: Long): Flow<List<PostData>>{
-        return postDao.getAllPostsForFollowedUserWithAuthor(userId)
+    fun getFollowedAndUserPosts(userId: Long): Flow<List<PostData>>{
+        return postDao.getFollowedAndUserPostWithAuthor(userId)
+    }
+
+    fun getPostsByUser(userId: Long): Flow<List<PostData>>{
+        return postDao.getPostsByUser(userId)
     }
 
 }

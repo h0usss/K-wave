@@ -38,9 +38,9 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gray8
 @Composable
 fun ArtistCircleCard(
     modifier: Modifier = Modifier,
-    isHavePlus: Boolean = false,
     data: ArtistCardItem = ArtistCardItem(),
 ) {
+    val isHavePlus = data.name == "plus"
     Column(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -123,7 +123,9 @@ fun ArtistCircleCard(
 private fun Preview() {
     Row {
         ArtistCircleCard(
-            isHavePlus = true
+            data = ArtistCardItem(
+                name = "plus"
+            )
         )
 
         ArtistCircleCard()
