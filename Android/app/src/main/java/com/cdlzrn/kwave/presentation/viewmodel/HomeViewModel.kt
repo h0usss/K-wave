@@ -1,7 +1,6 @@
 package com.cdlzrn.kwave.presentation.viewmodel
 
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -81,7 +80,6 @@ class HomeViewModel: ViewModel() {
                     resultList.add(ArtistCardItem())
                 }
                 resultList.toList()
-                Log.e("KwaveDB", "$resultList")
 
                 SliderConfig(
                     label = "Мои фандомы",

@@ -246,9 +246,6 @@ private suspend fun fillProducts(
         userIds[24], userIds[24],userIds[24], userIds[24], userIds[24],
     )
 
-
-    Log.e("KwaveDB", "sellers $sellerId")
-
     val initialProducts: List<ProductEntity> = buildList {
         for (i in 0..image.size - 1) {
             add(

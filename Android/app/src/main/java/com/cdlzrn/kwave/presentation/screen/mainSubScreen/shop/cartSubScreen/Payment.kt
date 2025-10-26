@@ -55,7 +55,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gray25
 import com.cdlzrn.kwave.presentation.theme.ui.Gray55
 import com.cdlzrn.kwave.presentation.theme.ui.Price
 import com.cdlzrn.kwave.presentation.utils.GetDeclensionOfAWord
-import com.cdlzrn.kwave.presentation.utils.GetDeliveryDate
+import com.cdlzrn.kwave.presentation.utils.getDeliveryDate
 import com.cdlzrn.kwave.presentation.viewmodel.PaymentViewModel
 
 enum class DeliveryType {
@@ -151,7 +151,6 @@ fun Payment(
         }
 
         Total(
-            currency = Currency.RUB, //TODO: Спросить
             totalPrice = totalPrice ?: 0,
             toPay = {
                 viewModel.deleteAllSelectedProduct()
@@ -422,6 +421,7 @@ fun PaymentMethod(
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun ProductDeliveryInfo(
     modifier: Modifier = Modifier,
@@ -474,7 +474,7 @@ fun ProductDeliveryInfo(
             )
             Text(
                 modifier = Modifier.padding(top = 2.dp),
-                text = "${GetDeliveryDate(product.dayBeforeDelivery)}, ${product.deliveryPrice}${product.currency.symbol}",
+                text = "${getDeliveryDate(product.dayBeforeDelivery)}, ${product.deliveryPrice}${product.currency.symbol}",
                 color = Gray100,
                 fontSize = 14.sp,
                 fontFamily = Gilroy,
@@ -499,7 +499,7 @@ fun Total(
     totalProductCount: Int,
     totalPrice: Int,
     totalDeliveryPrice: Int,
-    currency: Currency,
+    currency: Currency = Currency.RUB,
     selectedMethodId: Long
 ) {
     val textStyle10dp = TextStyle(

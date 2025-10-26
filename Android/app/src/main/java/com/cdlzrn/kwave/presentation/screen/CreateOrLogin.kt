@@ -1,7 +1,6 @@
 package com.cdlzrn.kwave.presentation.screen
 
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,7 +24,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.presentation.asset.GradientButton
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
@@ -44,7 +42,7 @@ fun CreateOrLogin(
     viewModel: CreateOrLoginViewModel = viewModel<CreateOrLoginViewModel>()
 ) {
     viewModel.fillDataBase()
-    Log.e("KwaveDB", "$authUserIdLong")
+
     Column (
         modifier = modifier
     ){

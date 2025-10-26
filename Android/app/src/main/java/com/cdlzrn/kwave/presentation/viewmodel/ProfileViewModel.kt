@@ -1,7 +1,6 @@
 package com.cdlzrn.kwave.presentation.viewmodel
 
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -90,7 +89,6 @@ class ProfileViewModel: ViewModel() {
                     resultList.add(ArtistCardItem())
                 }
                 resultList.toList()
-                Log.e("KwaveDB", "$resultList")
 
                 SliderConfig(
                     label = "Мои фандомы",

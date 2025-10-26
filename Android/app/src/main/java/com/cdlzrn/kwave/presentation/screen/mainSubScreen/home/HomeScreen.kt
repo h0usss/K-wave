@@ -1,7 +1,6 @@
 package com.cdlzrn.kwave.presentation.screen.mainSubScreen.home
 
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -79,7 +78,6 @@ fun HomeScreen(
                     }
                 }
 
-                Log.e("KwaveDB", "$merchConfig $productIdInCart")
                 if (merchConfig != null && productIdInCart != null){
                     RowSlider(
                         modifier = Modifier.padding(bottom = 16.dp),

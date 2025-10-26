@@ -1,7 +1,6 @@
 package com.cdlzrn.kwave.presentation.screen
 
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -72,7 +71,7 @@ fun Splash(
     }
 
     LaunchedEffect(isAnimationFinished, authUserIdLong) {
-        Log.e("KwaveDB", "$authUserIdLong")
+
         if (isAnimationFinished)
             if (authUserIdLong != -1L) navToHome()
             else navToNext()
