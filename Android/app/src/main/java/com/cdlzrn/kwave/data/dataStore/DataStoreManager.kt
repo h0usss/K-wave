@@ -39,6 +39,12 @@ class SessionManager {
         }
     }
 
+    suspend fun deleteUserId() {
+        dataStore.edit { preferences ->
+            preferences[USER_ID_KEY] = (-1L).toString()
+        }
+    }
+
     val userId: Flow<String?>
         get() = dataStore.data
             .catch { exception ->

@@ -13,6 +13,8 @@ import com.cdlzrn.kwave.data.repository.UserRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.launch
 
 @RequiresApi(Build.VERSION_CODES.O)
 object Graph {
@@ -66,8 +68,21 @@ object Graph {
         authUserIdFlow.value = userId
     }
 
+    suspend fun deleteUserId() {
+        if (!::session.isInitialized) {
+            throw IllegalStateException("Graph must be initialized via provide() before calling saveUserId.")
+        }
+        session.deleteUserId()
+        authUserIdFlow.value = -1L
+    }
+
     fun provide(context: Context){
         db = AppDataBase.getDataBase(context, applicationScope)
         session = SessionManager().init(context.applicationContext)
+
+        applicationScope.launch {
+            val savedId = session.userId.firstOrNull()?.toLongOrNull() ?: -1L
+            authUserIdFlow.value = savedId
+        }
     }
 }

@@ -1,6 +1,7 @@
 package com.cdlzrn.kwave.presentation.screen
 
 import android.os.Build
+import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -16,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -26,6 +28,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.GochiHand
@@ -37,8 +40,10 @@ import kotlinx.coroutines.delay
 @Composable
 fun Splash(
     modifier: Modifier = Modifier,
-    navigateToNext: () -> Unit
+    navToNext: () -> Unit,
+    navToHome: () -> Unit,
 ) {
+    var isAnimationFinished by remember { mutableStateOf(false) }
     var currentStep by remember { mutableIntStateOf(1) }
     val imageAlpha by animateFloatAsState(
         targetValue = if (currentStep >= 2) 1f else 0f,
@@ -61,9 +66,16 @@ fun Splash(
             }
             4 -> { // Sub text
                 delay(2000)
-                navigateToNext()
+                isAnimationFinished = true
             }
         }
+    }
+
+    LaunchedEffect(isAnimationFinished, authUserIdLong) {
+        Log.e("KwaveDB", "$authUserIdLong")
+        if (isAnimationFinished)
+            if (authUserIdLong != -1L) navToHome()
+            else navToNext()
     }
 
     Box(

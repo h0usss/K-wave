@@ -31,9 +31,9 @@ import com.cdlzrn.kwave.presentation.screen.mainSubScreen.search.SearchScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.ShopHome
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.ShopProduct
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.EmptyCart
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.FillCart
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.Payment
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.PaymentSuccess
-import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.FillCart
 
 @SuppressLint("AutoboxingStateCreation")
 @RequiresApi(Build.VERSION_CODES.O)
@@ -102,9 +102,10 @@ fun Navigation( modifier: Modifier = Modifier ) {
                 ){
                     composable<Splash>{
                         Splash(
-                            navigateToNext = {
+                            navToNext = {
                                 navController.navigate(CreateOrLogin){ popUpTo(Splash) { inclusive = true } }
-                            }
+                            },
+                            navToHome = { navController.navigate(Home) { popUpTo(AuthActivities) { inclusive = true } } }
                         )
                     }
                     composable<CreateOrLogin> {
@@ -122,14 +123,14 @@ fun Navigation( modifier: Modifier = Modifier ) {
                     }
                     composable<Login>{
                         Login(
-                            navigateToRegister = { navController.navigate(Register) { popUpTo(CreateOrLogin) }},
-                            navigateToMain = { navController.navigate(Home) { popUpTo(AuthActivities) { inclusive = true } }},
+                            navigateToRegister = { navController.navigate(Register) { popUpTo(CreateOrLogin) } },
+                            navigateToMain = { navController.navigate(Home) { popUpTo(AuthActivities) { inclusive = true } } },
                             onClickForgotPassword = {},
                         )
                     }
                     composable<Interests>{
                         Interests(
-                            navigateToMain = { navController.navigate(Home) { popUpTo(AuthActivities) { inclusive = true } }}
+                            navigateToMain = { navController.navigate(Home) { popUpTo(AuthActivities) { inclusive = true } } }
                         )
                     }
                 }
@@ -149,7 +150,10 @@ fun Navigation( modifier: Modifier = Modifier ) {
                     }
                     composable<Search> { SearchScreen() }
                     composable<Chat> { ChatScreen() }
-                    composable<Profile> { ProfileScreen() }
+                    composable<Profile> { ProfileScreen(
+                        navToCreateOrLogin = { navController.navigate(CreateOrLogin) {popUpTo(AuthActivities) { inclusive = true } } },
+                        setVisibleBottomBar = { isBottomNavBarShow = it }
+                    ) }
 
                     navigation<ShopActivities>(
                         startDestination = ShopHome
