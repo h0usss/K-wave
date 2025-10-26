@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.ArtistCardItem
 import com.cdlzrn.kwave.data.model.ProductData
@@ -52,6 +53,7 @@ fun ShopProduct(
     navToEmptyCart: () -> Unit,
     navToFillCart: () -> Unit,
     productID: Long = 0,
+    setShowOops: (Boolean) -> Unit,
     viewModel: ShopProductViewModel = viewModel<ShopProductViewModel>()
 ) {
 
@@ -85,6 +87,7 @@ fun ShopProduct(
             navToHome = navToHome,
             navToEmptyCart = navToEmptyCart,
             navToFillCart = navToFillCart,
+            setShowOops = setShowOops
         )
 
         LazyColumn(
@@ -314,16 +317,20 @@ fun ShopProduct(
             text = if (inCart) "В корзине" else "Купить сейчас",
             roundSize = 12.dp,
             onClick = {
-                if (inCart) viewModel.deleteProductFromCart(productID)
-                else{
-                    viewModel.addProductToCart(productID)
-                    navToFillCart()
+                if (authUserIdLong == -1L) setShowOops(true)
+                else {
+                    if (inCart) viewModel.deleteProductFromCart(productID)
+                    else {
+                        viewModel.addProductToCart(productID)
+                        navToFillCart()
+                    }
                 }
             }
         )
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 private fun Header(
     modifier: Modifier = Modifier,
@@ -331,6 +338,7 @@ private fun Header(
     navToHome: () -> Unit,
     navToEmptyCart: () -> Unit,
     navToFillCart: () -> Unit,
+    setShowOops: (Boolean) -> Unit,
 ) {
     Row(
         modifier = modifier
@@ -362,8 +370,11 @@ private fun Header(
             Image(
                 modifier = Modifier
                     .clickable{
-                        if (countProductInCart == 0) navToEmptyCart()
-                        else navToFillCart()
+                        if (authUserIdLong == -1L) setShowOops(true)
+                        else {
+                            if (countProductInCart == 0) navToEmptyCart()
+                            else navToFillCart()
+                        }
                     },
                 painter = painterResource(R.drawable.cart),
                 contentDescription = "Cart"
@@ -385,5 +396,6 @@ private fun Preview() {
         navToHome = {},
         navToFillCart = {},
         navToEmptyCart = {},
+        setShowOops = {}
     )
 }

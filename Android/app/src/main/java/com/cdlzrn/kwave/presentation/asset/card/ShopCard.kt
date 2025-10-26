@@ -37,7 +37,7 @@ fun ShopCard(
     modifier: Modifier = Modifier,
     inCart: Boolean,
     onCardClick: () -> Unit = {},
-    onBuyClick: (Long, Boolean) -> Unit,
+    onBuyClick: (Long, Boolean) -> Boolean,
     data: ShopCardItem
 ) {
 
@@ -109,8 +109,8 @@ fun ShopCard(
             fontSize = 12,
             roundSize = 8.dp,
             onClick = {
-                onBuyClick(data.id, buttonFill)
-                buttonFill = !buttonFill
+                if (onBuyClick(data.id, buttonFill))
+                    buttonFill = !buttonFill
             }
         )
     }
@@ -125,6 +125,6 @@ private fun Preview() {
         1, 9999, "Abobus", Currency.RUB, R.drawable.ic_launcher_background,
         ),
         inCart = true,
-        onBuyClick = {d, b -> }
+        onBuyClick = {d, b -> true}
     )
 }

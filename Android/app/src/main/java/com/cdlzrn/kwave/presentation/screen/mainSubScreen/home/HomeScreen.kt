@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.ArtistCardItem
 import com.cdlzrn.kwave.data.model.PostData
@@ -43,6 +44,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     navToShop: () -> Unit,
     navToProduct: (Long) -> Unit,
+    setShowOops: (Boolean) -> Unit,
     viewModel: HomeViewModel = viewModel<HomeViewModel>()
 ) {
 
@@ -60,25 +62,26 @@ fun HomeScreen(
     val productIdInCartState: List<Long>? by viewModel.productIdInCartState.collectAsStateWithLifecycle()
     val productIdInCart = productIdInCartState
 
+
     Column(
         modifier = modifier
-    ){
+    ) {
         Header()
 
         LazyColumn {
 
-            item{
-                if (artistsConfig != null){
+            item {
+                if (artistsConfig != null) {
                     RowSlider(
                         modifier = Modifier.padding(bottom = 36.dp),
                         contentPadding = 32.dp,
                         config = artistsConfig
                     ) { index, data ->
-                        ArtistCircleCard( data = data )
+                        ArtistCircleCard(data = data)
                     }
                 }
 
-                if (merchConfig != null && productIdInCart != null){
+                if (merchConfig != null && productIdInCart != null) {
                     RowSlider(
                         modifier = Modifier.padding(bottom = 16.dp),
                         config = merchConfig,
@@ -86,8 +89,15 @@ fun HomeScreen(
                         ShopCard(
                             data = item,
                             onBuyClick = { productId, isAdd ->
-                                if (isAdd) viewModel.addProductToCart(productId = productId)
-                                else viewModel.deleteProductFromCart(productId = productId)
+                                if (authUserIdLong == -1L){
+                                    setShowOops(true)
+                                    false
+                                }
+                                else {
+                                    if (isAdd) viewModel.addProductToCart(productId = productId)
+                                    else viewModel.deleteProductFromCart(productId = productId)
+                                    true
+                                }
                             },
                             inCart = item.id in productIdInCart,
                             onCardClick = { navToProduct(item.id) }

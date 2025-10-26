@@ -4,6 +4,11 @@ import android.annotation.SuppressLint
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,8 +19,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.zIndex
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
@@ -24,6 +32,7 @@ import androidx.navigation.toRoute
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.BottomNavBarItem
 import com.cdlzrn.kwave.presentation.asset.BottomNavBar
+import com.cdlzrn.kwave.presentation.asset.Oops
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.chat.ChatScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.home.HomeScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileScreen
@@ -34,6 +43,7 @@ import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.Emp
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.FillCart
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.Payment
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.PaymentSuccess
+import com.cdlzrn.kwave.presentation.theme.ui.Gray100
 
 @SuppressLint("AutoboxingStateCreation")
 @RequiresApi(Build.VERSION_CODES.O)
@@ -84,154 +94,294 @@ fun Navigation( modifier: Modifier = Modifier ) {
     val navController = rememberNavController()
     var isBottomNavBarShow by remember { mutableStateOf( false ) }
 
-    Column(
+    var isShowOops by remember { mutableStateOf(false) }
+    val setShowOops: (Boolean) -> Unit = { show ->
+        isShowOops = show
+    }
+
+    Box(
         modifier = modifier.fillMaxSize()
-    ){
-
+    ) {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-        ){
-            NavHost(
-                navController = navController,
-                startDestination = AuthActivities
-            ){
-                navigation<AuthActivities>(
-                    startDestination = Splash
-                ){
-                    composable<Splash>{
-                        Splash(
-                            navToNext = {
-                                navController.navigate(CreateOrLogin){ popUpTo(Splash) { inclusive = true } }
-                            },
-                            navToHome = { navController.navigate(Home) { popUpTo(AuthActivities) { inclusive = true } } }
-                        )
-                    }
-                    composable<CreateOrLogin> {
-                        CreateOrLogin(
-                            navigateToLogin = { navController.navigate(Login) },
-                            navigateToCreate = { navController.navigate(Register) },
-                            navigateToIncognito = { navController.navigate(Home){ popUpTo(AuthActivities) { inclusive = true } } }
-                        )
-                    }
-                    composable<Register>{
-                        Register(
-                            navigateToInterests = { navController.navigate(Interests){ popUpTo(Register) } },
-                            navigateToLogin = { navController.navigate(Login){ popUpTo(CreateOrLogin) } }
-                        )
-                    }
-                    composable<Login>{
-                        Login(
-                            navigateToRegister = { navController.navigate(Register) { popUpTo(CreateOrLogin) } },
-                            navigateToMain = { navController.navigate(Home) { popUpTo(AuthActivities) { inclusive = true } } },
-                            onClickForgotPassword = {},
-                        )
-                    }
-                    composable<Interests>{
-                        Interests(
-                            navigateToMain = { navController.navigate(Home) { popUpTo(AuthActivities) { inclusive = true } } }
-                        )
-                    }
-                }
+            modifier = Modifier.zIndex(1f),
+            contentAlignment = Alignment.Center
+        ) {
+            AnimatedVisibility(
+                visible = isShowOops,
+                enter = fadeIn(animationSpec = tween(300)),
+                exit = fadeOut(animationSpec = tween(300))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Gray100.copy(alpha = 0.5f))
+                        .pointerInput(Unit) {
+                            detectTapGestures {
+                                isShowOops = false
+                            }
+                        }
+                )
+            }
 
-                navigation<MainActivities>(
-                    startDestination = Home
-                ){
+            AnimatedVisibility(
+                visible = isShowOops,
+                enter = fadeIn(animationSpec = tween(300)),
+                exit = fadeOut(animationSpec = tween(300))
+            ) {
+                Oops(
+                    navToRegister = {
+                        isShowOops = false
+                        navController.navigate(Register){
+                            popUpTo(CreateOrLogin)
+                        }
+                    },
+                    navToLogin = {
+                        isShowOops = false
+                        navController.navigate(Login){
+                            popUpTo(CreateOrLogin)
+                        }
+                    },
+                    clickOnClose = { isShowOops = false }
+                )
+            }
+        }
 
-                    composable<Home> {
-                        isBottomNavBarShow = true
-                        HomeScreen(
-                            navToShop = { navController.navigate(ShopHome){ popUpTo(Home) {inclusive = true} } },
-                            navToProduct = { productId ->
-                                    navController.navigate(ShopProduct( productId = productId ) )
-                                }
-                            )
-                    }
-                    composable<Search> { SearchScreen() }
-                    composable<Chat> { ChatScreen() }
-                    composable<Profile> { ProfileScreen(
-                        navToCreateOrLogin = { navController.navigate(CreateOrLogin) {popUpTo(AuthActivities) { inclusive = true } } },
-                        setVisibleBottomBar = { isBottomNavBarShow = it }
-                    ) }
-
-                    navigation<ShopActivities>(
-                        startDestination = ShopHome
-                    ){
-                        composable<ShopHome> {
-                            ShopHome(
-                                navToEmptyCart = { navController.navigate(ShopEmptyCart) },
-                                navToFillCart = { navController.navigate(ShopFillCart) },
-                                navToProduct = { productId ->
-                                    navController.navigate(ShopProduct( productId = productId ))
+        Column{
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
+                NavHost(
+                    navController = navController,
+                    startDestination = AuthActivities
+                ) {
+                    navigation<AuthActivities>(
+                        startDestination = Splash
+                    ) {
+                        composable<Splash> {
+                            Splash(
+                                navToNext = {
+                                    navController.navigate(CreateOrLogin) {
+                                        popUpTo(Splash) {
+                                            inclusive = true
+                                        }
+                                    }
                                 },
-                            )
-                        }
-
-                        composable<ShopProduct>{
-                            val productId = it.toRoute<ShopProduct>().productId
-                            ShopProduct(
-                                productID = productId,
-                                navToHome = { navController.popBackStack() },
-                                navToEmptyCart = { navController.navigate(ShopEmptyCart) },
-                                navToFillCart = { navController.navigate(ShopFillCart) },
-                            )
-                        }
-
-                        navigation<CartActivities>(
-                            startDestination = ShopEmptyCart
-                        ){
-                            composable<ShopEmptyCart> {
-                                EmptyCart(
-                                    navToShopHome = { navController.navigate(ShopHome) { popUpTo(ShopHome ) { inclusive = true } } }
-                                )
-                            }
-
-                            composable<ShopFillCart> {
-                                FillCart(
-                                    navToShopHome = { navController.navigate(ShopHome) { popUpTo(ShopHome ) { inclusive = true } } },
-                                    navToPayment = { navController.navigate(ShopCartPayment) },
-                                    navToEmptyCart = { navController.navigate(ShopEmptyCart) { popUpTo(ShopHome ) { inclusive = true } } },
-                                    navToProduct = { productId ->
-                                        navController.navigate(ShopProduct(productId))
-                                    },
-                                )
-                            }
-
-                            composable<ShopCartPayment> {
-
-                                DisposableEffect(Unit) {
-                                    isBottomNavBarShow = false
-
-                                    onDispose {
-                                        isBottomNavBarShow = true
+                                navToHome = {
+                                    navController.navigate(Home) {
+                                        popUpTo(AuthActivities) {
+                                            inclusive = true
+                                        }
                                     }
                                 }
+                            )
+                        }
+                        composable<CreateOrLogin> {
+                            CreateOrLogin(
+                                navigateToLogin = { navController.navigate(Login) },
+                                navigateToCreate = { navController.navigate(Register) },
+                                navigateToIncognito = { navController.navigate(Home) }
+                            )
+                        }
+                        composable<Register> {
+                            isBottomNavBarShow = false
+                            Register(
+                                navigateToInterests = {
+                                    navController.navigate(Interests) {
+                                        popUpTo(
+                                            Register
+                                        )
+                                    }
+                                },
+                                navigateToLogin = {
+                                    navController.navigate(Login) {
+                                        popUpTo(
+                                            CreateOrLogin
+                                        )
+                                    }
+                                }
+                            )
+                        }
+                        composable<Login> {
+                            isBottomNavBarShow = false
+                            Login(
+                                navigateToRegister = {
+                                    navController.navigate(Register) {
+                                        popUpTo(
+                                            CreateOrLogin
+                                        )
+                                    }
+                                },
+                                navigateToMain = {
+                                    navController.navigate(Home) {
+                                        popUpTo(
+                                            AuthActivities
+                                        ) { inclusive = true }
+                                    }
+                                },
+                                onClickForgotPassword = {},
+                            )
+                        }
+                        composable<Interests> {
+                            Interests(
+                                navigateToMain = {
+                                    navController.navigate(Home) {
+                                        popUpTo(
+                                            AuthActivities
+                                        ) { inclusive = true }
+                                    }
+                                }
+                            )
+                        }
+                    }
 
-                                Payment(
-                                    navToThanks = { navController.navigate(ShopCartThanks) { popUpTo(ShopCartThanks) {inclusive = true} } },
-                                    navToBack = { navController.popBackStack() },
+                    navigation<MainActivities>(
+                        startDestination = Home
+                    ) {
+
+                        composable<Home> {
+                            isBottomNavBarShow = true
+                            HomeScreen(
+                                navToShop = {
+                                    navController.navigate(ShopHome) {
+                                        popUpTo(Home) {
+                                            inclusive = true
+                                        }
+                                    }
+                                },
+                                navToProduct = { productId ->
+                                    navController.navigate(ShopProduct(productId = productId))
+                                },
+                                setShowOops = setShowOops
+                            )
+                        }
+                        composable<Search> { SearchScreen() }
+                        composable<Chat> { ChatScreen() }
+                        composable<Profile> {
+                            ProfileScreen(
+                                navToCreateOrLogin = {
+                                    navController.navigate(CreateOrLogin) {
+                                        popUpTo(
+                                            AuthActivities
+                                        ) { inclusive = true }
+                                    }
+                                },
+                                setVisibleBottomBar = { isBottomNavBarShow = it }
+                            )
+                        }
+
+                        navigation<ShopActivities>(
+                            startDestination = ShopHome
+                        ) {
+                            composable<ShopHome> {
+                                ShopHome(
+                                    navToEmptyCart = { navController.navigate(ShopEmptyCart) },
+                                    navToFillCart = { navController.navigate(ShopFillCart) },
+                                    navToProduct = { productId ->
+                                        navController.navigate(ShopProduct(productId = productId))
+                                    },
+                                    setShowOops = setShowOops
                                 )
                             }
 
-                            composable<ShopCartThanks> {
-                                PaymentSuccess(
-                                    navToShopHome = { navController.navigate(ShopHome) { popUpTo(ShopHome ) { inclusive = true } } }
+                            composable<ShopProduct> {
+                                val productId = it.toRoute<ShopProduct>().productId
+                                ShopProduct(
+                                    productID = productId,
+                                    navToHome = { navController.popBackStack() },
+                                    navToEmptyCart = { navController.navigate(ShopEmptyCart) },
+                                    navToFillCart = { navController.navigate(ShopFillCart) },
+                                    setShowOops = setShowOops
                                 )
+                            }
+
+                            navigation<CartActivities>(
+                                startDestination = ShopEmptyCart
+                            ) {
+                                composable<ShopEmptyCart> {
+                                    EmptyCart(
+                                        navToShopHome = {
+                                            navController.navigate(ShopHome) {
+                                                popUpTo(
+                                                    ShopHome
+                                                ) { inclusive = true }
+                                            }
+                                        }
+                                    )
+                                }
+
+                                composable<ShopFillCart> {
+                                    FillCart(
+                                        navToShopHome = {
+                                            navController.navigate(ShopHome) {
+                                                popUpTo(
+                                                    ShopHome
+                                                ) { inclusive = true }
+                                            }
+                                        },
+                                        navToPayment = { navController.navigate(ShopCartPayment) },
+                                        navToEmptyCart = {
+                                            navController.navigate(ShopEmptyCart) {
+                                                popUpTo(
+                                                    ShopHome
+                                                ) { inclusive = true }
+                                            }
+                                        },
+                                        navToProduct = { productId ->
+                                            navController.navigate(ShopProduct(productId))
+                                        },
+                                    )
+                                }
+
+                                composable<ShopCartPayment> {
+
+                                    DisposableEffect(Unit) {
+                                        isBottomNavBarShow = false
+
+                                        onDispose {
+                                            isBottomNavBarShow = true
+                                        }
+                                    }
+
+                                    Payment(
+                                        navToThanks = {
+                                            navController.navigate(ShopCartThanks) {
+                                                popUpTo(
+                                                    ShopCartThanks
+                                                ) { inclusive = true }
+                                            }
+                                        },
+                                        navToBack = { navController.popBackStack() },
+                                    )
+                                }
+
+                                composable<ShopCartThanks> {
+                                    PaymentSuccess(
+                                        navToShopHome = {
+                                            navController.navigate(ShopHome) {
+                                                popUpTo(
+                                                    ShopHome
+                                                ) { inclusive = true }
+                                            }
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
-        }
 
-        AnimatedVisibility(
-            visible = isBottomNavBarShow
-        ) {
-            BottomNavBar(
-                navController = navController,
-                items = items
-            )
+            AnimatedVisibility(
+                visible = isBottomNavBarShow
+            ) {
+                BottomNavBar(
+                    navController = navController,
+                    items = items,
+                    setShowOops = setShowOops
+                )
+            }
         }
     }
 }

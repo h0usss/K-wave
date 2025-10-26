@@ -111,7 +111,7 @@ private fun Preview() {
         ShopCard(
             data = item,
             inCart = false,
-            onBuyClick = {d, f ->}
+            onBuyClick = {d, f -> true}
         )
     }
 }

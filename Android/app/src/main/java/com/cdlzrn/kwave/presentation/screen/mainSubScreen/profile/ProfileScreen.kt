@@ -67,6 +67,7 @@ import com.cdlzrn.kwave.presentation.asset.card.ShopCard
 import com.cdlzrn.kwave.presentation.asset.getGradientTextStyle
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.GochiHandCyrillic
+import com.cdlzrn.kwave.presentation.theme.ui.Gray100
 import com.cdlzrn.kwave.presentation.theme.ui.Gray25
 import com.cdlzrn.kwave.presentation.theme.ui.Gray42
 import com.cdlzrn.kwave.presentation.utils.GetDeclensionOfAWord
@@ -111,7 +112,7 @@ fun ProfileScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.5f))
+                        .background(Gray100.copy(alpha = 0.5f))
                         .pointerInput(Unit) {
                             detectTapGestures {
                                 isBottomSheetVisible = false
@@ -181,6 +182,7 @@ fun ProfileScreen(
                                 onBuyClick = { productId, isAdd ->
                                     if (isAdd) viewModel.addProductToCart(productId = productId)
                                     else viewModel.deleteProductFromCart(productId = productId)
+                                    true
                                 },
                                 inCart = item.id in productIdInCart,
                                 onCardClick = { navToProduct(item.id) }

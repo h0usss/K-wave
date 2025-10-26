@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.cdlzrn.kwave.data.model.BottomNavBarItem
+import com.cdlzrn.kwave.presentation.screen.Chat
+import com.cdlzrn.kwave.presentation.screen.Profile
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Gray70
 
@@ -29,6 +31,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gray70
 fun BottomNavBar(
     modifier: Modifier = Modifier,
     navController: NavHostController,
+    setShowOops: (Boolean) -> Unit,
     items: List<BottomNavBarItem>
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -85,13 +88,16 @@ fun BottomNavBar(
                 },
                 selected = isSelected,
                 onClick = {
-                    navController.navigate(item.route) {
-                        popUpTo(navController.graph.startDestinationId) {
-                            saveState = true
+                    if (item.route !in listOf(Chat, Profile)) {
+                        navController.navigate(item.route) {
+                            popUpTo(navController.graph.startDestinationId) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
                         }
-                        launchSingleTop = true
-                        restoreState = true
                     }
+                    else setShowOops(true)
                 }
             )
         }

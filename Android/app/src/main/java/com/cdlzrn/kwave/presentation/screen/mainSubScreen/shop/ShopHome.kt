@@ -22,6 +22,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.ArtistCardItem
 import com.cdlzrn.kwave.data.model.ShopCardItem
@@ -39,6 +40,7 @@ fun ShopHome(
     navToProduct: (Long) -> Unit,
     navToEmptyCart: () -> Unit,
     navToFillCart: () -> Unit,
+    setShowOops: (Boolean) -> Unit,
     viewModel: ShopHomeViewModel = viewModel<ShopHomeViewModel>(),
 ) {
     val artistsConfigState: SliderConfig<ArtistCardItem>? by viewModel.artistsConfigState.collectAsStateWithLifecycle()
@@ -62,7 +64,7 @@ fun ShopHome(
                 countProductInCart = productCountInCart ?: 0,
                 navToEmptyCart = navToEmptyCart,
                 navToFillCart = navToFillCart,
-
+                setShowOops = setShowOops
             )
 
             if (artistsConfig != null) {
@@ -86,8 +88,15 @@ fun ShopHome(
                     ShopCard(
                         data = item,
                         onBuyClick = { productId, isAdd ->
-                            if (isAdd) viewModel.addProductToCart(productId = productId)
-                            else viewModel.deleteProductFromCart(productId = productId)
+                            if (authUserIdLong == -1L) {
+                                setShowOops(true)
+                                false
+                            }
+                            else {
+                                if (isAdd) viewModel.addProductToCart(productId = productId)
+                                else viewModel.deleteProductFromCart(productId = productId)
+                                true
+                            }
                         },
                         inCart = item.id in productIdInCart,
                         onCardClick = { navToProduct(item.id) }
@@ -107,12 +116,14 @@ fun ShopHome(
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 private fun Header(
     modifier: Modifier = Modifier,
     countProductInCart: Int,
     navToEmptyCart: () -> Unit,
     navToFillCart: () -> Unit,
+    setShowOops: (Boolean) -> Unit
 ) {
     Row(
         modifier = modifier
@@ -139,8 +150,11 @@ private fun Header(
             Image(
                 modifier = Modifier
                     .clickable{
-                        if (countProductInCart == 0) navToEmptyCart()
-                        else navToFillCart()
+                        if (authUserIdLong == -1L) setShowOops(true)
+                        else {
+                            if (countProductInCart == 0) navToEmptyCart()
+                            else navToFillCart()
+                        }
                     },
                 painter = painterResource(R.drawable.cart),
                 contentDescription = "Cart"
