@@ -1,6 +1,7 @@
 package com.cdlzrn.kwave.presentation.screen.mainSubScreen.home
 
 import android.os.Build
+import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +16,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.ArtistCardItem
 import com.cdlzrn.kwave.data.model.PostData
@@ -48,46 +47,19 @@ fun HomeScreen(
     viewModel: HomeViewModel = viewModel<HomeViewModel>()
 ) {
 
-    val allFollowArtistFlow = remember(viewModel, authUserIdLong) {
-        viewModel.artistItemsFlow
-    }
+    viewModel.setNavToShopAction(navToShop)
 
-    val artistsItems: List<ArtistCardItem> by allFollowArtistFlow.collectAsStateWithLifecycle(
-        initialValue = emptyList()
-    )
+    val artistsConfigState: SliderConfig<ArtistCardItem>? by viewModel.artistsConfigState.collectAsStateWithLifecycle()
+    val artistsConfig = artistsConfigState
 
-    val artistsConfig = remember(artistsItems){
-        SliderConfig(
-            label = "Мои Артисты",
-            isHaveArrow = false,
-            items = artistsItems
-        )
-    }
+    val merchConfigState: SliderConfig<ShopCardItem>? by viewModel.merchConfigState.collectAsStateWithLifecycle()
+    val merchConfig = merchConfigState
 
+    val postsItemsState: List<PostData>? by viewModel.postsState.collectAsStateWithLifecycle()
+    val postsItems = postsItemsState
 
-    val rand5Merch = remember(viewModel, authUserIdLong) {
-        viewModel.merchItemsFlow
-    }
-
-    val merchItems: List<ShopCardItem> by rand5Merch.collectAsStateWithLifecycle(
-        initialValue = emptyList()
-    )
-
-    val merchConfig = SliderConfig(
-        label = "Мерч",
-        isHaveArrow = true,
-        items = merchItems,
-        onClickToArrow = { navToShop() }
-    )
-
-
-    val myFollowedPosts = remember(viewModel, authUserIdLong) {
-        viewModel.postItemsFlow(authUserIdLong)
-    }
-
-    val postsItems: List<PostData> by myFollowedPosts.collectAsStateWithLifecycle(
-        initialValue = emptyList()
-    )
+    val productIdInCartState: List<Long>? by viewModel.productIdInCartState.collectAsStateWithLifecycle()
+    val productIdInCart = productIdInCartState
 
     Column(
         modifier = modifier
@@ -97,23 +69,32 @@ fun HomeScreen(
         LazyColumn {
 
             item{
-                RowSlider(
-                    modifier = Modifier.padding(bottom = 36.dp),
-                    contentPadding = 32.dp,
-                    config = artistsConfig
-                ) { index, data ->
-                    ArtistCircleCard( data = data )
+                if (artistsConfig != null){
+                    RowSlider(
+                        modifier = Modifier.padding(bottom = 36.dp),
+                        contentPadding = 32.dp,
+                        config = artistsConfig
+                    ) { index, data ->
+                        ArtistCircleCard( data = data )
+                    }
                 }
 
-                //Merch
-                RowSlider(
-                    modifier = Modifier.padding(bottom = 16.dp),
-                    config = merchConfig,
-                ) { item ->
-                    ShopCard(
-                        data = item,
-                        onCardClick = { navToProduct(item.id) }
-                    )
+                Log.e("KwaveDB", "$merchConfig $productIdInCart")
+                if (merchConfig != null && productIdInCart != null){
+                    RowSlider(
+                        modifier = Modifier.padding(bottom = 16.dp),
+                        config = merchConfig,
+                    ) { item ->
+                        ShopCard(
+                            data = item,
+                            onBuyClick = { productId, isAdd ->
+                                if (isAdd) viewModel.addProductToCart(productId = productId)
+                                else viewModel.deleteProductFromCart(productId = productId)
+                            },
+                            inCart = item.id in productIdInCart,
+                            onCardClick = { navToProduct(item.id) }
+                        )
+                    }
                 }
 
                 HorizontalDivider(
@@ -123,11 +104,13 @@ fun HomeScreen(
                 )
             }
 
-            items( postsItems ){ post ->
-                PostCard(
-                    modifier = Modifier.padding(bottom = 16.dp),
-                    data = post
-                )
+            if (postsItems != null) {
+                items(postsItems) { post ->
+                    PostCard(
+                        modifier = Modifier.padding(bottom = 16.dp),
+                        data = post
+                    )
+                }
             }
         }
     }

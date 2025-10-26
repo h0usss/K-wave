@@ -46,7 +46,9 @@ data class ShopProduct(
 @Serializable
 object CartActivities:ScreensRoutes
 @Serializable
-object ShopCartCheckCart:ScreensRoutes
+object ShopEmptyCart:ScreensRoutes
+@Serializable
+object ShopFillCart:ScreensRoutes
 @Serializable
 object ShopCartPayment:ScreensRoutes
 @Serializable

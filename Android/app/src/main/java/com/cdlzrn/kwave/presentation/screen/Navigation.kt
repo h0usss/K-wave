@@ -33,12 +33,12 @@ import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.ShopProduct
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.EmptyCart
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.Payment
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.PaymentSuccess
-import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.ProductsScreen
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.FillCart
 
 @SuppressLint("AutoboxingStateCreation")
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun Navigation(modifier: Modifier = Modifier) {
+fun Navigation( modifier: Modifier = Modifier ) {
 
     val items: List<BottomNavBarItem> = listOf(
         BottomNavBarItem(
@@ -68,7 +68,7 @@ fun Navigation(modifier: Modifier = Modifier) {
             label = "Магазин",
             route = ShopHome,
             selectedRoutes = listOf(
-                ShopHome::class, CartActivities::class, ShopCartCheckCart::class,
+                ShopHome::class, CartActivities::class, ShopEmptyCart::class, ShopFillCart::class,
                 ShopCartPayment::class, ShopCartThanks::class, ShopProduct::class
             )
         ),
@@ -156,10 +156,11 @@ fun Navigation(modifier: Modifier = Modifier) {
                     ){
                         composable<ShopHome> {
                             ShopHome(
-                                navToCart = { navController.navigate(ShopCartCheckCart) },
+                                navToEmptyCart = { navController.navigate(ShopEmptyCart) },
+                                navToFillCart = { navController.navigate(ShopFillCart) },
                                 navToProduct = { productId ->
                                     navController.navigate(ShopProduct( productId = productId ))
-                                }
+                                },
                             )
                         }
 
@@ -168,25 +169,29 @@ fun Navigation(modifier: Modifier = Modifier) {
                             ShopProduct(
                                 productID = productId,
                                 navToHome = { navController.popBackStack() },
-                                navToCart = { navController.navigate(ShopCartCheckCart) },
+                                navToEmptyCart = { navController.navigate(ShopEmptyCart) },
+                                navToFillCart = { navController.navigate(ShopFillCart) },
                             )
                         }
 
                         navigation<CartActivities>(
-                            startDestination = ShopCartCheckCart
+                            startDestination = ShopEmptyCart
                         ){
-                            composable<ShopCartCheckCart> {
-                                if (false){ // cart.isEmpty
-                                    EmptyCart(
-                                        navToShopHome = { navController.navigate(ShopHome) { popUpTo(ShopHome ) { inclusive = true } } }
-                                    )
-                                }
-                                else{
-                                    ProductsScreen(
-                                        navToShopHome = { navController.navigate(ShopHome) { popUpTo(ShopHome ) { inclusive = true } } },
-                                        navToPayment = { navController.navigate(ShopCartPayment) }
-                                    )
-                                }
+                            composable<ShopEmptyCart> {
+                                EmptyCart(
+                                    navToShopHome = { navController.navigate(ShopHome) { popUpTo(ShopHome ) { inclusive = true } } }
+                                )
+                            }
+
+                            composable<ShopFillCart> {
+                                FillCart(
+                                    navToShopHome = { navController.navigate(ShopHome) { popUpTo(ShopHome ) { inclusive = true } } },
+                                    navToPayment = { navController.navigate(ShopCartPayment) },
+                                    navToEmptyCart = { navController.navigate(ShopEmptyCart) { popUpTo(ShopHome ) { inclusive = true } } },
+                                    navToProduct = { productId ->
+                                        navController.navigate(ShopProduct(productId))
+                                    },
+                                )
                             }
 
                             composable<ShopCartPayment> {
@@ -201,7 +206,7 @@ fun Navigation(modifier: Modifier = Modifier) {
 
                                 Payment(
                                     navToThanks = { navController.navigate(ShopCartThanks) { popUpTo(ShopCartThanks) {inclusive = true} } },
-                                    navToCart = { navController.navigate(ShopCartCheckCart) { popUpTo(ShopCartCheckCart) {inclusive = true} } }
+                                    navToBack = { navController.popBackStack() },
                                 )
                             }
 

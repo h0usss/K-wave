@@ -3,13 +3,18 @@ package com.cdlzrn.kwave.presentation.viewmodel
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cdlzrn.kwave.Graph.authUserIdLong
+import com.cdlzrn.kwave.Graph.cartRepository
 import com.cdlzrn.kwave.Graph.postRepository
 import com.cdlzrn.kwave.Graph.productRepository
 import com.cdlzrn.kwave.Graph.userRepository
 import com.cdlzrn.kwave.data.model.ArtistCardItem
+import com.cdlzrn.kwave.data.model.CartData
 import com.cdlzrn.kwave.data.model.PostData
 import com.cdlzrn.kwave.data.model.ProductForShopData
 import com.cdlzrn.kwave.data.model.ShopCardItem
@@ -21,10 +26,15 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfileViewModel: ViewModel() {
+
+    var followSize by mutableIntStateOf(0)
+        private set
+
     fun getAllFollowed(userId: Long): Flow<List<UserData>> {
         return userRepository.getAllArtistsByUser(userId = userId)
     }
@@ -45,6 +55,22 @@ class ProfileViewModel: ViewModel() {
         return userRepository.getFriendUserById(userId).map { list -> list.size }
     }
 
+    fun getAllProductInCartByUser(userId: Long): Flow<List<CartData>> {
+        return cartRepository.getAllCartDataByUser(userId)
+    }
+
+    fun addProductToCart(productId: Long){
+        viewModelScope.launch {
+            cartRepository.addProductToCart(productId, authUserIdLong)
+        }
+    }
+
+    fun deleteProductFromCart(productId: Long){
+        viewModelScope.launch {
+            cartRepository.deleteProductFromCart(productId, authUserIdLong)
+        }
+    }
+
 
     val sliderConfigArtistItemsFlow: Flow<SliderConfig<ArtistCardItem>> =
         getAllFollowed(authUserIdLong)
@@ -56,11 +82,11 @@ class ProfileViewModel: ViewModel() {
                         imageResId = artist.avatar
                     )
                 }.toMutableList()
-                val size = resultList.size
+                followSize = resultList.size
 
                 resultList.add(ArtistCardItem(name = "plus"))
 
-                repeat(2 - size) {
+                repeat(2 - followSize) {
                     resultList.add(ArtistCardItem())
                 }
                 resultList.toList()
@@ -91,6 +117,9 @@ class ProfileViewModel: ViewModel() {
                 )
             }
 
+    val productIdInCartFlow: Flow<List<Long>> =
+        getAllProductInCartByUser(authUserIdLong)
+            .map { productList -> productList.map { product -> product.productId } }
 
     val artistsConfigState: StateFlow<SliderConfig<ArtistCardItem>?> = sliderConfigArtistItemsFlow
         .stateIn(
@@ -125,4 +154,11 @@ class ProfileViewModel: ViewModel() {
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = null
         )
+    val productIdInCartState: StateFlow<List<Long>> =
+        productIdInCartFlow
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = emptyList()
+            )
 }

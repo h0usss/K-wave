@@ -11,6 +11,6 @@ fun toProductData(product: ProductEntity): ProductData{
         name = product.name,
         sellerId = product.sellerId,
         currency = product.currency,
-        description = product.description
+        description = product.description,
     )
 }

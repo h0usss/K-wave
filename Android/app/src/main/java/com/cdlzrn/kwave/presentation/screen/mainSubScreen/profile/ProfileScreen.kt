@@ -57,15 +57,21 @@ import com.cdlzrn.kwave.presentation.viewmodel.ProfileViewModel
 @Composable
 fun ProfileScreen(
     modifier: Modifier = Modifier,
+    navToProduct: (Long) -> Unit = {},
     viewModel: ProfileViewModel = viewModel<ProfileViewModel>()
 ) {
 
     val artistsConfigState: SliderConfig<ArtistCardItem>? by viewModel.artistsConfigState.collectAsStateWithLifecycle()
-    val shopConfigState: SliderConfig<ShopCardItem>? by viewModel.shopConfigState.collectAsStateWithLifecycle()
-    val allPostState: List<PostData> by viewModel.allPostState.collectAsStateWithLifecycle()
     val artistsConfig = artistsConfigState
+
+    val shopConfigState: SliderConfig<ShopCardItem>? by viewModel.shopConfigState.collectAsStateWithLifecycle()
     val shopConfig = shopConfigState
+
+    val allPostState: List<PostData> by viewModel.allPostState.collectAsStateWithLifecycle()
     val allPost = allPostState
+
+    val productIdInCartState: List<Long>? by viewModel.productIdInCartState.collectAsStateWithLifecycle()
+    val productIdInCart = productIdInCartState
 
     LazyColumn(
         modifier = modifier
@@ -75,7 +81,7 @@ fun ProfileScreen(
             Header(
                 countPost = allPost.size,
                 countProduct = shopConfig?.items?.size ?: 0,
-                countFollowed = artistsConfig?.items?.size ?: 0,
+                countFollowed = viewModel.followSize,
                 viewModel = viewModel
             )
 
@@ -91,14 +97,22 @@ fun ProfileScreen(
                 }
             }
 
-            if (shopConfig != null){
+            if (shopConfig != null && productIdInCart != null){
                 if (!shopConfig.items.isEmpty()){
                     RowSlider(
                         modifier = Modifier
                             .padding(top = 24.dp),
                         config = shopConfig
                     ) { item ->
-                        ShopCard(data = item)
+                        ShopCard(
+                            data = item,
+                            onBuyClick = { productId, isAdd ->
+                                if (isAdd) viewModel.addProductToCart(productId = productId)
+                                else viewModel.deleteProductFromCart(productId = productId)
+                            },
+                            inCart = item.id in productIdInCart,
+                            onCardClick = { navToProduct(item.id) }
+                        )
                     }
                 }
             }

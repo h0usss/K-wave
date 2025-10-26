@@ -46,7 +46,7 @@ import java.time.LocalDateTime
         ProductEntity::class,
         CommentEntity::class,
         UserFollowEntity::class],
-    version = 2,
+    version = 1,
     exportSchema = false
 )
 abstract class AppDataBase: RoomDatabase() {

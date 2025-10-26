@@ -1,5 +1,7 @@
 package com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,16 +17,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,13 +38,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.enums.Currency
-import com.cdlzrn.kwave.data.model.DeliveryProductInfo
 import com.cdlzrn.kwave.data.model.PaymentMethod
+import com.cdlzrn.kwave.data.model.ProductInCartData
 import com.cdlzrn.kwave.presentation.asset.GradientButton
 import com.cdlzrn.kwave.presentation.asset.getGradientBrush
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
@@ -53,28 +56,22 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gray55
 import com.cdlzrn.kwave.presentation.theme.ui.Price
 import com.cdlzrn.kwave.presentation.utils.GetDeliveryDate
 import com.cdlzrn.kwave.presentation.utils.GetEndingOfAWord
+import com.cdlzrn.kwave.presentation.viewmodel.PaymentViewModel
 
 enum class DeliveryType {
     PICKUP, COURIER
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun Payment(
     modifier: Modifier = Modifier,
-    navToCart: () -> Unit,
-    navToThanks: () -> Unit
+    navToBack: () -> Unit,
+    navToThanks: () -> Unit,
+    viewModel: PaymentViewModel = viewModel<PaymentViewModel>()
 ) {
-    val products: List<DeliveryProductInfo> = listOf(
-        DeliveryProductInfo(
-            id = 0,
-            name = "Портрет Тэхёна BTS",
-            imageResID = R.drawable.merch_0,
-            productPrice = 1000,
-            deliveryPrice = 500,
-            currency = Currency.RUB,
-            dayForDelivery = 0
-        ),
-    )
+    val productsState: List<ProductInCartData>? by viewModel.selectedProductState.collectAsStateWithLifecycle()
+    val products = productsState
     
     val methods: List<PaymentMethod> = listOf(
         PaymentMethod(id = 0, imageResID = R.drawable.sber, name = ""),
@@ -82,12 +79,25 @@ fun Payment(
         PaymentMethod(id = 2, imageResID = R.drawable.new_card, name = "")
     )
     
-    val totalProductCount: Int = products.size
-    val totalPrice: Int = products.sumOf { product -> product.productPrice }
-    val totalDeliveryPrice: Int = products.sumOf { product -> product.deliveryPrice }
+    val totalProductCount: Int? by remember(productsState?.size) {
+        mutableStateOf(
+            products?.sumOf { it.countInCart }
+        )
+    }
+    val totalDeliveryPrice: Int? by remember(productsState?.size) {
+        mutableStateOf(
+            products?.sumOf { it.deliveryPrice }
+        )
+    }
+    val totalPrice: Int? by remember(productsState?.size) {
+        mutableStateOf(
+            products?.sumOf { it.price * it.countInCart }
+        )
+    }
 
     var deliveryType by remember { mutableStateOf(DeliveryType.PICKUP ) }
-    val scrollState = rememberScrollState()
+
+    var selectedMethodId by remember { mutableLongStateOf(-1L) }
 
     Column(
         modifier = modifier
@@ -95,53 +105,61 @@ fun Payment(
             .background(Color.White),
         verticalArrangement = Arrangement.SpaceBetween
     ){
-        Column(
+        Header(
+            modifier = Modifier
+                .padding(bottom = 16.dp)
+            ,
+            navToCart = navToBack
+        )
+
+        LazyColumn(
             modifier = modifier
-                .verticalScroll(scrollState)
                 .weight(1f)
         ){
-            Header(
-                modifier = Modifier
-                    .padding(bottom = 16.dp)
-                ,
-                navToCart = navToCart
-            )
+            item{
+                Text(
+                    modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 13.dp),
+                    text = "Доставка",
+                    color = Gray100,
+                    fontSize = 20.sp,
+                    fontFamily = Gilroy,
+                    fontWeight = FontWeight.SemiBold
+                )
 
-            Text(
-                modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 13.dp),
-                text = "Доставка",
-                color = Gray100,
-                fontSize = 20.sp,
-                fontFamily = Gilroy,
-                fontWeight = FontWeight.SemiBold
-            )
-
-            ReceiveProducts(
-                modifier = Modifier.padding(bottom = 12.dp),
-                deliveryType = deliveryType,
-                changeDeliveryType = { type -> deliveryType = type }
-            )
-
-            PaymentMethod(
-                modifier = Modifier.padding(bottom = 12.dp),
-                methods = methods
-            )
-
-            products.forEach{ product ->
-                ProductDeliveryInfo(
+                ReceiveProducts(
                     modifier = Modifier.padding(bottom = 12.dp),
-                    product = product,
-                    deliveryType = deliveryType
+                    deliveryType = deliveryType,
+                    changeDeliveryType = { type -> deliveryType = type }
+                )
+
+                PaymentMethod(
+                    modifier = Modifier.padding(bottom = 12.dp),
+                    methods = methods,
+                    setSelectedMethod = { id -> selectedMethodId = id},
+                    selectedMethodId = selectedMethodId
                 )
             }
+
+            if (products != null)
+                items(products) { product ->
+                    ProductDeliveryInfo(
+                        modifier = Modifier.padding(bottom = 12.dp),
+                        product = product,
+                        deliveryType = deliveryType
+                    )
+                }
         }
 
         Total(
-            currency = products[0].currency,
-            totalPrice = totalPrice,
-            navToThanks = navToThanks,
-            totalProductCount = totalProductCount,
-            totalDeliveryPrice = totalDeliveryPrice,
+            currency = Currency.RUB, //TODO: Спросить
+            totalPrice = totalPrice ?: 0,
+            toPay = {
+                viewModel.deleteAllSelectedProduct()
+                navToThanks()
+            },
+            totalProductCount = totalProductCount ?: 0,
+            totalDeliveryPrice = totalDeliveryPrice ?: 0,
+            selectedMethodId = selectedMethodId
         )
     }
 }
@@ -335,10 +353,10 @@ fun DeliverType(
 @Composable
 fun PaymentMethod(
     modifier: Modifier = Modifier,
-    methods: List<PaymentMethod>
+    methods: List<PaymentMethod>,
+    setSelectedMethod: (Long) -> Unit,
+    selectedMethodId: Long
 ) {
-    val scrollState = rememberLazyListState()
-
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -360,24 +378,38 @@ fun PaymentMethod(
 
 
         LazyRow(
-            state = scrollState,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 16.dp),
-            contentPadding = PaddingValues(horizontal = 16.dp),
+            contentPadding = PaddingValues(horizontal = 32.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ){
             itemsIndexed(methods) {index, method ->
                 Box(
                     modifier = Modifier
                         .size(height = 68.dp, width = 116.dp)
-                        .border(
-                            width = 1.dp,
-                            color = Gray25,
-                            shape = RoundedCornerShape(5.dp)
-                        )
                         .background(Color.White)
                         .padding(2.dp)
+                        .clickable {
+                            setSelectedMethod(method.id)
+                        }
+                        .then(
+                            if (selectedMethodId == method.id) {
+                                Modifier
+                                    .border(
+                                        width = 2.dp,
+                                        brush = getGradientBrush(),
+                                        shape = RoundedCornerShape(5.dp)
+                                    )
+                            } else {
+                                Modifier
+                                    .border(
+                                        width = 1.dp,
+                                        color = Gray25,
+                                        shape = RoundedCornerShape(5.dp)
+                                    )
+                            }
+                        )
                 ){
                     Image(
                         modifier = Modifier.clip(RoundedCornerShape(5.dp)),
@@ -393,7 +425,7 @@ fun PaymentMethod(
 @Composable
 fun ProductDeliveryInfo(
     modifier: Modifier = Modifier,
-    product: DeliveryProductInfo,
+    product: ProductInCartData,
     deliveryType: DeliveryType
 ) {
     val deliveryTo = if (deliveryType == DeliveryType.COURIER) "Курьером" else "в Пункт Выдачи"
@@ -417,12 +449,12 @@ fun ProductDeliveryInfo(
                     .height(80.dp)
                     .clip(RoundedCornerShape(12.dp))
                 ,
-                painter = painterResource(product.imageResID),
+                painter = painterResource(product.image),
                 contentDescription = product.name
             )
             Text(
                 modifier = Modifier.padding(top = 4.dp),
-                text = product.productPrice.toString() + product.currency.symbol,
+                text = (product.price * product.countInCart).toString() + product.currency.symbol,
                 color = Gray100,
                 fontSize = 12.sp,
                 fontFamily = Gilroy,
@@ -442,7 +474,7 @@ fun ProductDeliveryInfo(
             )
             Text(
                 modifier = Modifier.padding(top = 2.dp),
-                text = "${GetDeliveryDate(product.dayForDelivery)}, ${product.deliveryPrice}${product.currency.symbol}",
+                text = "${GetDeliveryDate(product.dayBeforeDelivery)}, ${product.deliveryPrice}${product.currency.symbol}",
                 color = Gray100,
                 fontSize = 14.sp,
                 fontFamily = Gilroy,
@@ -463,11 +495,12 @@ fun ProductDeliveryInfo(
 @Composable
 fun Total(
     modifier: Modifier = Modifier,
-    navToThanks: () -> Unit,
+    toPay: () -> Unit,
     totalProductCount: Int,
     totalPrice: Int,
     totalDeliveryPrice: Int,
-    currency: Currency
+    currency: Currency,
+    selectedMethodId: Long
 ) {
     val textStyle10dp = TextStyle(
         color = Gray55,
@@ -492,7 +525,7 @@ fun Total(
         modifier = modifier
             .fillMaxWidth()
             .shadow(
-                elevation = 2.dp,
+                elevation = 3.dp,
                 shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
             )
             .background(Color.White)
@@ -580,17 +613,9 @@ fun Total(
             text = "Оплатить",
             roundSize = 12.dp,
             onClick = {
-                navToThanks()
+                if (selectedMethodId != -1L)
+                    toPay()
             },
         )
     }
-}
-
-@Preview
-@Composable
-private fun Preview() {
-    Payment(
-        navToCart = {},
-        navToThanks = {},
-    )
 }

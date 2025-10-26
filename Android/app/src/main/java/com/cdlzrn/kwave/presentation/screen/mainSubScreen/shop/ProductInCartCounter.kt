@@ -1,4 +1,4 @@
-package com.cdlzrn.kwave.presentation.screen.mainSubScreen.chat
+package com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -22,23 +22,23 @@ import com.cdlzrn.kwave.presentation.asset.getGradientBrush
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 
 @Composable
-fun NotificationsCount(
+fun ProductInCartCounter(
     modifier: Modifier = Modifier,
-    count: Int
+    count: Int,
 ) {
     Box(
         modifier = modifier
-            .height(16.dp)
-            .defaultMinSize(minWidth = 16.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .height(10.dp)
+            .defaultMinSize(minWidth = 10.dp)
+            .clip(RoundedCornerShape(10.dp))
             .background(brush = getGradientBrush()),
         contentAlignment = Alignment.Center
     ){
         Text(
-            modifier = Modifier.padding(top = 4.dp, bottom = 2.dp, start = 3.dp, end = 3.dp),
+            modifier = Modifier.padding(start = 2.5.dp, top = 1.dp, end = 2.5.dp),
             text = count.toString(),
             color = Color.White,
-            fontSize = 10.sp,
+            fontSize = 8.sp,
             fontFamily = Gilroy,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center
@@ -50,19 +50,19 @@ fun NotificationsCount(
 @Composable
 private fun Preview() {
     Row(){
-        NotificationsCount(
+        ProductInCartCounter(
             modifier = Modifier.padding(end = 5.dp),
             count = 9
         )
-        NotificationsCount(
+        ProductInCartCounter(
             modifier = Modifier.padding(end = 5.dp),
             count = 99
         )
-        NotificationsCount(
+        ProductInCartCounter(
             modifier = Modifier.padding(end = 5.dp),
             count = 999
         )
-        NotificationsCount(
+        ProductInCartCounter(
             count = 9999
         )
     }

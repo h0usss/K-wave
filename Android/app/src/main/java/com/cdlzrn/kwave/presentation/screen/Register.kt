@@ -74,7 +74,7 @@ import com.cdlzrn.kwave.presentation.viewmodel.AuthEvent
 import com.cdlzrn.kwave.presentation.viewmodel.AuthViewModel
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
-
+// TODO: Проверка на существование пользователя
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun Register(

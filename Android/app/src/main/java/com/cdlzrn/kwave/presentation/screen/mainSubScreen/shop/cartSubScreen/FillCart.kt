@@ -1,5 +1,7 @@
 package com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,6 +16,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -28,59 +33,54 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.enums.Currency
-import com.cdlzrn.kwave.data.model.ShopCardItem
+import com.cdlzrn.kwave.data.model.CartItem
 import com.cdlzrn.kwave.presentation.asset.CheckBoxCircle
 import com.cdlzrn.kwave.presentation.asset.GradientButton
 import com.cdlzrn.kwave.presentation.asset.getGradientBrush
 import com.cdlzrn.kwave.presentation.asset.getGradientTextStyle
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.ProductInCartCounter
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Gray100
 import com.cdlzrn.kwave.presentation.theme.ui.Gray25
 import com.cdlzrn.kwave.presentation.theme.ui.Gray55
 import com.cdlzrn.kwave.presentation.utils.GetEndingOfAWord
+import com.cdlzrn.kwave.presentation.viewmodel.FillCartViewModel
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun ProductsScreen(
+fun FillCart(
     modifier: Modifier = Modifier,
-    navToShopHome: () -> Unit,
     navToPayment: () -> Unit,
+    navToProduct: (Long) -> Unit,
+    navToShopHome: () -> Unit,
+    navToEmptyCart: () -> Unit,
+    viewModel: FillCartViewModel = viewModel<FillCartViewModel>()
 ) {
-    val products: List<ShopCardItem> = listOf(
-        ShopCardItem(
-            id = 1,
-            price = 1000,
-            name = "Портрет Тэхёна BTS",
-            currency = Currency.RUB,
-            imageResId = R.drawable.merch_0
-        ),
-        ShopCardItem(
-            id = 1,
-            price = 1000,
-            name = "Портрет Тэхёна BTS",
-            currency = Currency.RUB,
-            imageResId = R.drawable.merch_0
-        ),
-    )
+
+    val productInCartState: List<CartItem>? by viewModel.productInCartState.collectAsStateWithLifecycle()
+    val products = productInCartState
 
     val productsCheckbox = rememberSaveable(products) {
         mutableStateListOf<Boolean>().apply {
-            repeat(products.size) {
-                add(true)
+            products?.forEach { product ->
+                add(product.isSelected)
             }
         }
     }
 
     val productsCount = rememberSaveable(products) {
         mutableStateListOf<Int>().apply {
-            repeat(products.size) {
-                add(1)
+            products?.forEach { product ->
+                add(product.countInCart)
             }
         }
     }
@@ -102,26 +102,25 @@ fun ProductsScreen(
     val totalPrice by remember(productsCheckbox, productsCount) {
         derivedStateOf {
             productsCheckbox.indices.sumOf { index ->
-                if (productsCheckbox[index]) {
+                if (productsCheckbox[index] && products != null) {
                     products[index].price * productsCount[index]
                 } else 0
             }
         }
     }
 
-    Column(
+
+    LazyColumn(
         modifier = modifier
             .fillMaxSize()
+            .padding(top = 18.dp)
             .background(Color.White),
-        verticalArrangement = Arrangement.SpaceBetween
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 18.dp),
-            horizontalAlignment = Alignment.Start
-        ){
-            Header()
+        horizontalAlignment = Alignment.Start
+    ){
+        item{
+            Header(
+                countProductInCart = productsCount.sum()
+            )
 
             Text(
                 modifier = Modifier.padding(start = 16.dp),
@@ -135,12 +134,19 @@ fun ProductsScreen(
             Row(
                 modifier = Modifier.padding(start = 16.dp, top = 17.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
-            ){
+            ) {
                 CheckBoxCircle(
                     checked = allCheckbox,
                     onClick = {
                         val newValue = !allCheckbox
-                        productsCheckbox.replaceAll{ newValue }
+                        productsCheckbox.replaceAll { newValue }
+                        products?.forEach {
+                            viewModel.updateCartData(
+                                it.id,
+                                it.countInCart,
+                                newValue
+                            )
+                        }
                     }
                 )
                 Text(
@@ -152,45 +158,75 @@ fun ProductsScreen(
                     fontWeight = FontWeight.Medium
                 )
             }
+        }
 
-            products.forEachIndexed{ index, product ->
-                ProductCard(
-                    modifier = Modifier.padding(bottom = 6.dp),
-                    product = product,
-                    checked = productsCheckbox[index],
-                    onClickCheckbox = {
-                        productsCheckbox[index] = !productsCheckbox[index]
-                    },
-                    count = productsCount[index],
-                    onAddCount = { productsCount[index]++ },
-                    onSubCount = { productsCount[index]--.coerceAtLeast(0) }
-                )
-            }
+        itemsIndexed(
+            items = products ?: emptyList(),
+            key = { index, product -> product.id }
+        ) { index, product ->
+            ProductCard(
+                modifier = Modifier.padding(bottom = 6.dp),
+                product = product,
+                checked = product.isSelected,
+                count = productsCount[index],
+                onAddCount = {
+                    productsCount[index]++
+                    viewModel.updateCartData(
+                        product.id,
+                        productsCount[index],
+                        product.isSelected
+                    )
+                },
+                onSubCount = {
+                    productsCount[index]--.coerceAtLeast(0)
+                    viewModel.updateCartData(
+                        product.id,
+                        productsCount[index],
+                        product.isSelected
+                    )
+                },
+                onClickCheckbox = {
+                    viewModel.updateCartData(
+                        product.id,
+                        productsCount[index],
+                        !product.isSelected
+                    )
+                },
+                onClickTrashcan = {
+                    viewModel.deleteProductFromCart(product.id)
+                    if (productsCount.size - 1 == 0) navToEmptyCart()
+                },
+                onClickToProduct = {
+                    navToProduct(product.id)
+                }
+            )
+        }
 
+        item{
             Total(
                 modifier = Modifier.padding(top = 6.dp),
                 navToPayment = navToPayment,
                 countProductToBuy = totalItemCount,
-                currency = products[0].currency,
+                currency = Currency.RUB, //TODO: Спросить
                 totalPrice = totalPrice
             )
+            Image(
+                modifier = Modifier
+                    .padding(start = 26.dp, top = 30.dp, bottom = 19.dp)
+                    .clickable {
+                        navToShopHome()
+                    },
+                painter = painterResource(R.drawable.back_arrow_circle),
+                contentDescription = "Back arrow circle"
+            )
         }
-
-        Image(
-            modifier = Modifier
-                .padding(start = 26.dp, bottom = 19.dp)
-                .clickable {
-                    navToShopHome()
-                },
-            painter = painterResource(R.drawable.back_arrow_circle),
-            contentDescription = "Back arrow circle"
-        )
     }
 }
 
 @Composable
 private fun Header(
     modifier: Modifier = Modifier,
+    countProductInCart: Int
 ) {
     Row(
         modifier = modifier
@@ -217,6 +253,11 @@ private fun Header(
                 painter = painterResource(R.drawable.cart),
                 contentDescription = "Cart"
             )
+            if (countProductInCart != 0)
+                ProductInCartCounter(
+                    modifier = Modifier.padding(top = 8.dp, end = 21.dp),
+                    count = countProductInCart
+                )
         }
     }
 }
@@ -224,12 +265,14 @@ private fun Header(
 @Composable
 private fun ProductCard(
     modifier: Modifier = Modifier,
-    product: ShopCardItem,
+    product: CartItem,
     checked: Boolean,
-    onClickCheckbox: () -> Unit,
     count: Int,
     onAddCount: () -> Unit,
     onSubCount: () -> Unit,
+    onClickToProduct: () -> Unit,
+    onClickCheckbox: () -> Unit,
+    onClickTrashcan: () -> Unit,
 ) {
     Column(
         modifier = modifier
@@ -257,11 +300,16 @@ private fun ProductCard(
             Image(
                 modifier = Modifier
                     .height(80.dp)
+                    .width(71.dp)
                     .padding(start = 7.dp)
                     .clip(RoundedCornerShape(15.dp))
+                    .clickable{
+                        onClickToProduct()
+                    }
                 ,
                 painter = painterResource(product.imageResId),
-                contentDescription = product.name
+                contentDescription = product.name,
+                contentScale = ContentScale.FillBounds
             )
             Column(
                 modifier = Modifier.padding(start = 10.dp),
@@ -297,6 +345,11 @@ private fun ProductCard(
                     contentDescription = "Bookmark uncolor"
                 )
                 Image(
+                    modifier = Modifier
+                        .clickable{
+                            onClickTrashcan()
+                        }
+                    ,
                     painter = painterResource(R.drawable.trashcan),
                     contentDescription = "Trashcan"
                 )
@@ -495,13 +548,4 @@ private fun Total(
             }
         )
     }
-}
-
-@Preview
-@Composable
-private fun Preview() {
-    ProductsScreen(
-        navToShopHome = {},
-        navToPayment = {},
-    )
 }

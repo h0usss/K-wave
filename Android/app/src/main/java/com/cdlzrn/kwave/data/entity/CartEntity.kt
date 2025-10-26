@@ -15,5 +15,6 @@ import androidx.room.Index
 data class CartEntity(
     @ColumnInfo(name = "user_id")       val userId: Long,
     @ColumnInfo(name = "product_id")    val productId: Long,
-    @ColumnInfo(name = "product_count") val productCount: Int
+    @ColumnInfo(name = "product_count") val productCount: Int,
+    @ColumnInfo(name = "is_selected")   val isSelected: Boolean
 )

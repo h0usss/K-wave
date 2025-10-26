@@ -55,14 +55,16 @@ fun ArtistRoundedCard(
             modifier = Modifier.padding(top = 8.dp, bottom = 8.dp, start = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ){
-            Image(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape),
-                painter = painterResource(data.imageResId),
-                contentDescription = data.name,
-                contentScale = ContentScale.Crop
-            )
+            if (data.imageResId != -1) {
+                Image(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape),
+                    painter = painterResource(data.imageResId),
+                    contentDescription = data.name,
+                    contentScale = ContentScale.Crop
+                )
+            }
             Text(
                 modifier = Modifier.padding(start = 8.dp),
                 text = data.name,
@@ -76,7 +78,7 @@ fun ArtistRoundedCard(
         Image(
             modifier = Modifier
                 .padding(end = 15.dp)
-                .clickable{
+                .clickable {
                     onClickToArrow()
                 },
             painter = painterResource(R.drawable.arrow_gradient),

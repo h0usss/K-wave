@@ -108,6 +108,10 @@ private fun Preview() {
             )
         )
     ){ item ->
-        ShopCard(data = item)
+        ShopCard(
+            data = item,
+            inCart = false,
+            onBuyClick = {d, f ->}
+        )
     }
 }

@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,9 +35,20 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gray100
 @Composable
 fun ShopCard(
     modifier: Modifier = Modifier,
+    inCart: Boolean,
     onCardClick: () -> Unit = {},
+    onBuyClick: (Long, Boolean) -> Unit,
     data: ShopCardItem
 ) {
+
+    var buttonFill by remember { mutableStateOf(!inCart) }
+    var buttonText by remember(buttonFill) {
+        mutableStateOf(
+            if (buttonFill) "В корзину"
+            else "В корзине"
+        )
+    }
+
     Column(
         modifier = modifier
             .width(130.dp),
@@ -88,12 +103,15 @@ fun ShopCard(
             modifier = Modifier
                 .padding(top = 10.dp)
                 .height(24.dp),
-            fill = true,
-            text = "В корзину",
+            fill = buttonFill,
+            text = buttonText,
             fontWeight = FontWeight.Medium,
             fontSize = 12,
             roundSize = 8.dp,
-            onClick = {}
+            onClick = {
+                onBuyClick(data.id, buttonFill)
+                buttonFill = !buttonFill
+            }
         )
     }
 }
@@ -105,5 +123,8 @@ private fun Preview() {
         onCardClick = {},
         data = ShopCardItem(
         1, 9999, "Abobus", Currency.RUB, R.drawable.ic_launcher_background,
-    ))
+        ),
+        inCart = true,
+        onBuyClick = {d, b -> }
+    )
 }

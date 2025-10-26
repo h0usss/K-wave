@@ -7,16 +7,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,7 +22,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.ArtistCardItem
 import com.cdlzrn.kwave.data.model.ShopCardItem
@@ -40,71 +37,72 @@ import com.cdlzrn.kwave.presentation.viewmodel.ShopHomeViewModel
 fun ShopHome(
     modifier: Modifier = Modifier,
     navToProduct: (Long) -> Unit,
-    navToCart: () -> Unit,
+    navToEmptyCart: () -> Unit,
+    navToFillCart: () -> Unit,
     viewModel: ShopHomeViewModel = viewModel<ShopHomeViewModel>(),
 ) {
+    val artistsConfigState: SliderConfig<ArtistCardItem>? by viewModel.artistsConfigState.collectAsStateWithLifecycle()
+    val artistsConfig = artistsConfigState
 
-    val myArtistItemsFlow = remember(viewModel, authUserIdLong) {
-        viewModel.artistItemsFlow
-    }
+    val shopConfigsState: List<SliderConfig<ShopCardItem>>? by viewModel.allMerchState.collectAsStateWithLifecycle()
+    val shopConfigs = shopConfigsState
 
-    val myArtistItems: List<ArtistCardItem> by myArtistItemsFlow.collectAsStateWithLifecycle(
-        initialValue = emptyList()
-    )
+    val productIdInCartState: List<Long>? by viewModel.productIdInCartState.collectAsStateWithLifecycle()
+    val productIdInCart = productIdInCartState
 
-    val allMerchFlow = remember(viewModel, authUserIdLong) {
-        viewModel.allMerchFlow
-    }
+    val productCountInCartState: Int? by viewModel.productCountInCartState.collectAsStateWithLifecycle()
+    val productCountInCart = productCountInCartState
 
-    val shopConfigs: List<SliderConfig<ShopCardItem>> by allMerchFlow.collectAsStateWithLifecycle(
-        initialValue = emptyList()
-    )
-
-    val myArtistConfig: SliderConfig<ArtistCardItem> = SliderConfig(
-        label = "Мои артисты",
-        isHaveArrow = true,
-        items = myArtistItems,
-    )
-
-    val scrollState = rememberScrollState()
-
-    Column(
+    LazyColumn(
         modifier = modifier
             .background(Color.White)
-            .verticalScroll(scrollState)
     ){
-        Header(
-            navToCart = navToCart
-        )
+        item{
+            Header(
+                countProductInCart = productCountInCart ?: 0,
+                navToEmptyCart = navToEmptyCart,
+                navToFillCart = navToFillCart,
 
-        RowSlider(
-            modifier = Modifier
-                .padding(vertical = 24.dp),
-            config = myArtistConfig
-        ) { item ->
-            ArtistRoundedCard(
-                data = item
             )
+
+            if (artistsConfig != null) {
+                RowSlider(
+                    modifier = Modifier
+                        .padding(vertical = 24.dp),
+                    config = artistsConfig
+                ) { item ->
+                    ArtistRoundedCard(
+                        data = item
+                    )
+                }
+            }
         }
 
-        shopConfigs.forEach { config ->
-            RowSlider(
-                config = config
-            ) { item ->
-                ShopCard(
-                    data = item,
-                    onCardClick = { navToProduct(item.id) }
+        if (productIdInCart != null && shopConfigs != null) {
+            items(shopConfigs) { config ->
+                RowSlider(
+                    config = config
+                ) { item ->
+                    ShopCard(
+                        data = item,
+                        onBuyClick = { productId, isAdd ->
+                            if (isAdd) viewModel.addProductToCart(productId = productId)
+                            else viewModel.deleteProductFromCart(productId = productId)
+                        },
+                        inCart = item.id in productIdInCart,
+                        onCardClick = { navToProduct(item.id) }
+                    )
+                }
+                GradientButton(
+                    modifier = Modifier
+                        .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 24.dp),
+                    fill = false,
+                    text = "Посмотреть все",
+                    roundSize = 10.dp,
+                    isHaveArrow = true,
+                    onClick = {}
                 )
             }
-            GradientButton(
-                modifier = Modifier
-                    .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 24.dp),
-                fill = false,
-                text = "Посмотреть все",
-                roundSize = 10.dp,
-                isHaveArrow = true,
-                onClick = {}
-            )
         }
     }
 }
@@ -112,7 +110,9 @@ fun ShopHome(
 @Composable
 private fun Header(
     modifier: Modifier = Modifier,
-    navToCart: () -> Unit
+    countProductInCart: Int,
+    navToEmptyCart: () -> Unit,
+    navToFillCart: () -> Unit,
 ) {
     Row(
         modifier = modifier
@@ -139,20 +139,17 @@ private fun Header(
             Image(
                 modifier = Modifier
                     .clickable{
-                        navToCart()
+                        if (countProductInCart == 0) navToEmptyCart()
+                        else navToFillCart()
                     },
                 painter = painterResource(R.drawable.cart),
                 contentDescription = "Cart"
             )
+            if (countProductInCart != 0)
+                ProductInCartCounter(
+                    modifier = Modifier.padding(top = 8.dp, end = 5.dp),
+                    count = countProductInCart
+                )
         }
     }
 }
-
-//@Preview
-//@Composable
-//private fun Preview() {
-//    ShopHome(
-//        navToProduct = {},
-//        navToCart = {},
-//    )
-//}
