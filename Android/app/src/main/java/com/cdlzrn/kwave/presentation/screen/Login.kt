@@ -50,10 +50,11 @@ import com.cdlzrn.kwave.presentation.theme.ui.Error
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.GochiHand
 import com.cdlzrn.kwave.presentation.theme.ui.Gray100
+import com.cdlzrn.kwave.presentation.utils.inputTransformation.passwordInputTransformation
 import com.cdlzrn.kwave.presentation.viewmodel.AuthEvent
 import com.cdlzrn.kwave.presentation.viewmodel.AuthViewModel
 import kotlinx.coroutines.flow.receiveAsFlow
-//TODO: Сохранять номер телефона с +7
+
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun Login(
@@ -149,6 +150,7 @@ fun Login(
                         .padding(top = 22.dp)
                         .focusRequester(focusRequester = passwordFocus),
                     placeHolder = "Пароль",
+                    inputTransformation = passwordInputTransformation(),
                     outputTransformation = passwordOutputTransformation(),
                     isError = viewModel.errorVisible,
                     state = viewModel.password

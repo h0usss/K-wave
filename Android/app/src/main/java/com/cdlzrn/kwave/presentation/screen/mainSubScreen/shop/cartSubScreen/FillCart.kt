@@ -52,7 +52,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Gray100
 import com.cdlzrn.kwave.presentation.theme.ui.Gray25
 import com.cdlzrn.kwave.presentation.theme.ui.Gray55
-import com.cdlzrn.kwave.presentation.utils.GetEndingOfAWord
+import com.cdlzrn.kwave.presentation.utils.GetDeclensionOfAWord
 import com.cdlzrn.kwave.presentation.viewmodel.FillCartViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -207,7 +207,6 @@ fun FillCart(
                 modifier = Modifier.padding(top = 6.dp),
                 navToPayment = navToPayment,
                 countProductToBuy = totalItemCount,
-                currency = Currency.RUB, //TODO: Спросить
                 totalPrice = totalPrice
             )
             Image(
@@ -443,7 +442,7 @@ private fun Total(
     modifier: Modifier = Modifier,
     navToPayment: () -> Unit,
     countProductToBuy: Int,
-    currency: Currency,
+    currency: Currency = Currency.RUB,
     totalPrice: Int
 ) {
 
@@ -477,7 +476,12 @@ private fun Total(
             )
             Text(
                 modifier = Modifier,
-                text = "$countProductToBuy товар${GetEndingOfAWord(num = countProductToBuy)}",
+                text = "$countProductToBuy ${GetDeclensionOfAWord(
+                    num = countProductToBuy,
+                    one = "товар",
+                    two = "товара",
+                    five = "товаров"
+                )}",
                 color = Gray55,
                 fontSize = 10.sp,
                 fontFamily = Gilroy,

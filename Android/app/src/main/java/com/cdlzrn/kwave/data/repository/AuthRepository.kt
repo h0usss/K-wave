@@ -16,12 +16,16 @@ class AuthRepository(
     fun getAppleAuthUri(): Uri = "https://www.youtube.com/watch?v=dQw4w9WgXcQ".toUri()
     fun getUserAgreementUrl(): String = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
 
-    suspend fun isCorrectUserData(login: String, password: String): Long{
+    suspend fun getUserIdByLoginAndPassword(login: String, password: String): Long{
         val user =
             userDao.getUserByEmail(login)
             ?: userDao.getUserByPhone(login)
             ?: userDao.getUserByNickName(login)
         if (user == null || !BCrypt.checkpw(password, user.passwordHash)) return -1L
         return user.id
+    }
+
+    suspend fun isExistUserByLogin(login: String): Boolean{
+        return userDao.getUserByLogin(login) != null
     }
 }

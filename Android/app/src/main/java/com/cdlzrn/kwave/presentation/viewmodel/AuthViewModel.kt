@@ -22,8 +22,22 @@ import java.util.Locale
 @RequiresApi(Build.VERSION_CODES.O)
 class AuthViewModel: ViewModel() {
 
+    val login = TextFieldState("")
+    val password = TextFieldState("")
+    val name = TextFieldState("")
+    val mail = TextFieldState("")
+    val phone = TextFieldState("")
+    val registerPassword = TextFieldState("")
+    var date by mutableStateOf("Дата рождения*")
+        private set
     var oneTimeEvent by mutableStateOf(Channel<AuthEvent>(Channel.BUFFERED))
         private set
+    var errorVisible by mutableStateOf(false )
+        private set
+    var isAgreeUserAgreement by mutableStateOf(false)
+        private set
+
+
     fun onGoogleClick(){
         viewModelScope.launch {
             val authUri = authRepository.getGoogleAuthUri()
@@ -36,13 +50,22 @@ class AuthViewModel: ViewModel() {
             oneTimeEvent.send(AuthEvent.LaunchAuthIntent(authUri))
         }
     }
-
-
-    val login = TextFieldState("")
-    val password = TextFieldState("")
+    suspend fun getUserIdByLoginAndPassword(login: String, password: String): Long{
+        return authRepository.getUserIdByLoginAndPassword(login, password)
+    }
+    suspend fun getUserIdByLogin(login: String): Boolean{
+        return authRepository.isExistUserByLogin(login)
+    }
+    fun changeErrorVisible(value: Boolean) { errorVisible = value }
+    fun onDateSelected(millis: Long) {
+        val formatter = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
+        date = formatter.format(Date(millis))
+    }
+    fun changeAgreeUserAgreement(value: Boolean) { isAgreeUserAgreement = value }
+    fun getUserAgreementUrl(): String { return authRepository.getUserAgreementUrl() }
     fun onLoginClick(){
         viewModelScope.launch {
-            val userId = authRepository.isCorrectUserData(
+            val userId = getUserIdByLoginAndPassword(
                 login = login.text.toString(),
                 password = password.text.toString()
             )
@@ -54,41 +77,23 @@ class AuthViewModel: ViewModel() {
             else changeErrorVisible(true)
         }
     }
-
-    var errorVisible by mutableStateOf(false )
-        private set
-    fun changeErrorVisible(value: Boolean) { errorVisible = value }
-
-    val name = TextFieldState("")
-    var date by mutableStateOf("Дата рождения*")
-        private set
-
-    fun onDateSelected(millis: Long) {
-        val formatter = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
-        date = formatter.format(Date(millis))
-    }
-
-    val mail = TextFieldState("")
-    val phone = TextFieldState("")
-    val registerPassword = TextFieldState("")
-
-    var isAgreeUserAgreement by mutableStateOf(false)
-        private set
-    fun changeAgreeUserAgreement(value: Boolean) { isAgreeUserAgreement = value }
-
     suspend fun createUser(): Long {
         val newUser = UserRegistrationData(
             name = name.text.toString().trim(),
             dateOfBirth = date,
             mail = mail.text.toString().trim(),
-            phone = phone.text.toString(),
+            phone = "+7${phone.text}",
             password = registerPassword.text.toString().trim()
         )
 
         return userRepository.createUser(newUser)
     }
-
-    fun getUserAgreementUrl(): String { return authRepository.getUserAgreementUrl() }
+    suspend fun isExistUserMail(): Boolean{
+         return getUserIdByLogin(mail.text.toString())
+    }
+    suspend fun isExistUserPhone(): Boolean{
+         return getUserIdByLogin("+7${phone.text}")
+    }
 }
 
 sealed class AuthEvent {

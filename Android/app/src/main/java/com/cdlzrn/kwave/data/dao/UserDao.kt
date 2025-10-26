@@ -51,6 +51,13 @@ interface UserDao {
     suspend fun getUserById(id: Long): UserEntity?
 
     @Query("""
+        SELECT *
+        FROM user
+        WHERE phone = :login OR mail = :login
+    """)
+    suspend fun getUserByLogin(login: String): UserEntity?
+
+    @Query("""
         SELECT
             u.id AS id,
             u.name AS name,

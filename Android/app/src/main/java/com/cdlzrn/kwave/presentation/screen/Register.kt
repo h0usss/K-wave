@@ -20,8 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.Text
@@ -67,14 +65,17 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Gradient
 import com.cdlzrn.kwave.presentation.theme.ui.Gray100
 import com.cdlzrn.kwave.presentation.theme.ui.Gray55
+import com.cdlzrn.kwave.presentation.utils.inputTransformation.emailInputTransformation
+import com.cdlzrn.kwave.presentation.utils.inputTransformation.nameInputTransformation
+import com.cdlzrn.kwave.presentation.utils.inputTransformation.passwordInputTransformation
+import com.cdlzrn.kwave.presentation.utils.inputTransformation.phoneInputTransformation
 import com.cdlzrn.kwave.presentation.utils.outputTransformation.passwordOutputTransformation
-import com.cdlzrn.kwave.presentation.utils.outputTransformation.phoneOutputTransformation
 import com.cdlzrn.kwave.presentation.utils.validator.DateValidator
 import com.cdlzrn.kwave.presentation.viewmodel.AuthEvent
 import com.cdlzrn.kwave.presentation.viewmodel.AuthViewModel
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
-// TODO: Проверка на существование пользователя
+
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun Register(
@@ -92,7 +93,8 @@ fun Register(
     var showDatePicker by remember { mutableStateOf(false) }
 
     var isErrorNecessarily by remember { mutableStateOf(false) }
-    var isErrorShortPhone by remember { mutableStateOf(false) }
+    var isErrorMail by remember { mutableStateOf(false) }
+    var isErrorPhone by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
@@ -130,8 +132,15 @@ fun Register(
     }
 
     LaunchedEffect(viewModel.phone.text) {
-        if (isErrorShortPhone){
-            isErrorShortPhone = false
+        if (isErrorPhone){
+            isErrorPhone = false
+            errorMessage = ""
+        }
+    }
+
+    LaunchedEffect(viewModel.mail.text) {
+        if (isErrorMail){
+            isErrorMail = false
             errorMessage = ""
         }
     }
@@ -169,6 +178,7 @@ fun Register(
                 placeHolder = "Имя",
                 state = viewModel.name,
                 isNecessarily = true,
+                inputTransformation = nameInputTransformation(),
                 isError = isErrorNecessarily,
                 keyboardOptions = KeyboardOptions(
                     autoCorrectEnabled = false,
@@ -208,6 +218,8 @@ fun Register(
                 modifier = Modifier.padding(bottom = 20.dp),
                 placeHolder = "E-mail",
                 state = viewModel.mail,
+                isError = isErrorMail,
+                inputTransformation = emailInputTransformation(),
                 keyboardOptions = KeyboardOptions(
                     autoCorrectEnabled = false,
                     imeAction = ImeAction.Next,
@@ -221,9 +233,8 @@ fun Register(
                 placeHolder = "Номер телефона",
                 state = viewModel.phone,
                 isNecessarily = true,
-                isError = isErrorNecessarily || isErrorShortPhone,
-                inputTransformation = InputTransformation.maxLength(10),
-                outputTransformation = phoneOutputTransformation(),
+                isError = isErrorNecessarily || isErrorPhone,
+                inputTransformation = phoneInputTransformation(),
                 keyboardOptions = KeyboardOptions(
                     autoCorrectEnabled = false,
                     imeAction = ImeAction.Next,
@@ -236,6 +247,7 @@ fun Register(
                 modifier = Modifier.padding(bottom = 20.dp),
                 placeHolder = "Пароль",
                 state = viewModel.registerPassword,
+                inputTransformation = passwordInputTransformation(),
                 outputTransformation = passwordOutputTransformation(),
                 isNecessarily = true,
                 isError = isErrorNecessarily,
@@ -293,9 +305,16 @@ fun Register(
                         return@GradientButton
                     }
 
-                    if (viewModel.phone.text.length != 10){
-                        isErrorShortPhone = true
+                    if (viewModel.phone.text.length != 12){
+                        isErrorPhone = true
                         errorMessage = "Некорректный номер телефона"
+                        return@GradientButton
+                    }
+
+                    if (!viewModel.mail.text.matches(
+                            Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"))){
+                        isErrorMail = true
+                        errorMessage = "Некорректный адресс электронной почты"
                         return@GradientButton
                     }
 
@@ -305,6 +324,17 @@ fun Register(
                     }
 
                     scope.launch {
+                        if (viewModel.isExistUserMail()) {
+                            isErrorMail = true
+                            errorMessage = "Пользователь с такой почтой уже существует"
+                            return@launch
+                        }
+                        if (viewModel.isExistUserPhone()) {
+                            isErrorPhone = true
+                            errorMessage = "Пользователь с таким номером телефона уже существует"
+                            return@launch
+                        }
+
                         val userId = viewModel.createUser()
 
                         saveUserId(userId)

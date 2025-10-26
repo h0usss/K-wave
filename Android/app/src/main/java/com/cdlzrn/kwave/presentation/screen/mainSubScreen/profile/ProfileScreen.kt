@@ -69,6 +69,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.GochiHandCyrillic
 import com.cdlzrn.kwave.presentation.theme.ui.Gray25
 import com.cdlzrn.kwave.presentation.theme.ui.Gray42
+import com.cdlzrn.kwave.presentation.utils.GetDeclensionOfAWord
 import com.cdlzrn.kwave.presentation.viewmodel.ProfileViewModel
 import kotlinx.coroutines.launch
 
@@ -319,22 +320,42 @@ fun Header(
                     ) {
                         Text(
                             modifier = Modifier.width(79.dp),
-                            text = counterText("$countPost", "поста"), //TODO: склонения сделать
+                            text = counterText("$countPost", GetDeclensionOfAWord(
+                                num = countPost,
+                                one = "пост",
+                                two = "поста",
+                                five = "постов"
+                            )),
                             textAlign = TextAlign.Center
                         )
                         Text(
                             modifier = Modifier.width(79.dp),
-                            text = counterText("$countFriend", "друзей"),
+                            text = counterText("$countFriend", GetDeclensionOfAWord(
+                                num = countFriend ?: 0,
+                                one = "друг",
+                                two = "друга",
+                                five = "друзей"
+                            )),
                             textAlign = TextAlign.Center
                         )
                         Text(
                             modifier = Modifier.width(79.dp),
-                            text = counterText("$countProduct", "товаров"),
+                            text = counterText("$countProduct", GetDeclensionOfAWord(
+                                num = countProduct,
+                                one = "товар",
+                                two = "товара",
+                                five = "товаров"
+                            )),
                             textAlign = TextAlign.Center
                         )
                         Text(
                             modifier = Modifier.width(79.dp),
-                            text = counterText("$countFollowed", "фандомов"),
+                            text = counterText("$countFollowed", GetDeclensionOfAWord(
+                                num = countFollowed,
+                                one = "фандом",
+                                two = "фандома",
+                                five = "фандомов"
+                            )),
                             textAlign = TextAlign.Center
                         )
                     }

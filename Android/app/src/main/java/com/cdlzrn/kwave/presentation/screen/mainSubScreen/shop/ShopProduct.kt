@@ -41,7 +41,7 @@ import com.cdlzrn.kwave.presentation.asset.card.ArtistRoundedCard
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Gray100
 import com.cdlzrn.kwave.presentation.theme.ui.Gray8
-import com.cdlzrn.kwave.presentation.utils.GetEndingOfAWord
+import com.cdlzrn.kwave.presentation.utils.GetDeclensionOfAWord
 import com.cdlzrn.kwave.presentation.viewmodel.ShopProductViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -246,7 +246,12 @@ fun ShopProduct(
                             )
                             Text(
                                 modifier = Modifier.padding(top = 3.dp, end = 8.dp),
-                                text = "Отзыв${GetEndingOfAWord(num = 1)}",
+                                text = GetDeclensionOfAWord(
+                                    num = 1,
+                                    one = "Отзыв",
+                                    two = "Отзыва",
+                                    five = "Отзывов",
+                                ),
                                 color = Gray100,
                                 fontSize = 10.sp,
                                 fontFamily = Gilroy,

@@ -54,8 +54,8 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gray12
 import com.cdlzrn.kwave.presentation.theme.ui.Gray25
 import com.cdlzrn.kwave.presentation.theme.ui.Gray55
 import com.cdlzrn.kwave.presentation.theme.ui.Price
+import com.cdlzrn.kwave.presentation.utils.GetDeclensionOfAWord
 import com.cdlzrn.kwave.presentation.utils.GetDeliveryDate
-import com.cdlzrn.kwave.presentation.utils.GetEndingOfAWord
 import com.cdlzrn.kwave.presentation.viewmodel.PaymentViewModel
 
 enum class DeliveryType {
@@ -544,7 +544,12 @@ fun Total(
             )
             Text(
                 modifier = Modifier,
-                text = "$totalProductCount товар${GetEndingOfAWord(num = totalProductCount)}",
+                text = "$totalProductCount ${GetDeclensionOfAWord(
+                    num = totalProductCount,
+                    one = "товар",
+                    two = "товара",
+                    five = "товаров",
+                )}",
                 style = textStyle10dp
             )
         }
