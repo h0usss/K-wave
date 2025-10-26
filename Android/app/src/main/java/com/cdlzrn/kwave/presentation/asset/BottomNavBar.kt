@@ -1,5 +1,7 @@
 package com.cdlzrn.kwave.presentation.asset
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,12 +23,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.data.model.BottomNavBarItem
 import com.cdlzrn.kwave.presentation.screen.Chat
 import com.cdlzrn.kwave.presentation.screen.Profile
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Gray70
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun BottomNavBar(
     modifier: Modifier = Modifier,
@@ -88,7 +92,7 @@ fun BottomNavBar(
                 },
                 selected = isSelected,
                 onClick = {
-                    if (item.route !in listOf(Chat, Profile)) {
+                    if (authUserIdLong != -1L || item.route !in listOf(Chat, Profile)) {
                         navController.navigate(item.route) {
                             popUpTo(navController.graph.startDestinationId) {
                                 saveState = true
