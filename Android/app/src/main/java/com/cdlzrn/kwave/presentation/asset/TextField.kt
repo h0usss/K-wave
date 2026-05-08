@@ -26,7 +26,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.cdlzrn.kwave.presentation.theme.ui.Black10
 import com.cdlzrn.kwave.presentation.theme.ui.Error
+import com.cdlzrn.kwave.presentation.theme.ui.ErrorBG
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Gray100
 import com.cdlzrn.kwave.presentation.theme.ui.Gray55
@@ -62,28 +64,27 @@ fun TextField(
             Box(
                 modifier = modifier
                     .fillMaxWidth()
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(30))
+                    .height(40.dp)
+                    .clip(RoundedCornerShape(6.dp))
                     .border(
-                        color = 
-                            if (!isError) Gray55
+                        color =
+                            if (!isError) Black10
                             else          Error,
-                        width =
-                            if (!isError) 1.dp
-                            else          3.dp,
-                        shape = RoundedCornerShape(30)
+                        width = 1.dp,
+                        shape = RoundedCornerShape(6.dp)
                     )
-                    .background(Color.White)
-                    .padding(16.dp),
-                contentAlignment = Alignment.BottomStart
+                    .background(
+                        color =
+                            if (!isError) Color.White
+                            else          ErrorBG,
+                    )
+                    .padding(7.dp)
+                    .padding(start = 9.dp),
+                contentAlignment = Alignment.CenterStart
             ){
                 if (state.text.isEmpty())
                     Text(
-                        text =
-                            if (isNecessarily)
-                                placeHolder.plus("*")
-                            else
-                                placeHolder,
+                        text = placeHolder,
                         fontSize = 14.sp,
                         fontFamily = Gilroy,
                         fontWeight = FontWeight.SemiBold,

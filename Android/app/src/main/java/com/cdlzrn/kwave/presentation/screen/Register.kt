@@ -3,6 +3,7 @@ package com.cdlzrn.kwave.presentation.screen
 import android.content.Intent
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -43,11 +44,13 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.LinkInteractionListener
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
@@ -60,15 +63,20 @@ import com.cdlzrn.kwave.presentation.asset.CheckBox
 import com.cdlzrn.kwave.presentation.asset.GradientButton
 import com.cdlzrn.kwave.presentation.asset.ServiceRegisterButton
 import com.cdlzrn.kwave.presentation.asset.TextField
+import com.cdlzrn.kwave.presentation.theme.ui.Black10
+import com.cdlzrn.kwave.presentation.theme.ui.Black50
+import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Error
+import com.cdlzrn.kwave.presentation.theme.ui.ErrorBG
+import com.cdlzrn.kwave.presentation.theme.ui.ErrorText
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Gradient
 import com.cdlzrn.kwave.presentation.theme.ui.Gray100
-import com.cdlzrn.kwave.presentation.theme.ui.Gray55
+import com.cdlzrn.kwave.presentation.theme.ui.PurpleText
+import com.cdlzrn.kwave.presentation.theme.ui.RobotoMono
 import com.cdlzrn.kwave.presentation.utils.inputTransformation.emailInputTransformation
 import com.cdlzrn.kwave.presentation.utils.inputTransformation.nameInputTransformation
 import com.cdlzrn.kwave.presentation.utils.inputTransformation.passwordInputTransformation
-import com.cdlzrn.kwave.presentation.utils.inputTransformation.phoneInputTransformation
 import com.cdlzrn.kwave.presentation.utils.outputTransformation.passwordOutputTransformation
 import com.cdlzrn.kwave.presentation.utils.validator.DateValidator
 import com.cdlzrn.kwave.presentation.viewmodel.AuthEvent
@@ -94,8 +102,8 @@ fun Register(
 
     var isErrorNecessarily by remember { mutableStateOf(false) }
     var isErrorMail by remember { mutableStateOf(false) }
-    var isErrorPhone by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf("") }
+    var isErrorNick by remember { mutableStateOf(false) }
+    var isErrorPass by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.oneTimeEvent.receiveAsFlow().collect { event ->
@@ -117,65 +125,80 @@ fun Register(
     LaunchedEffect(
         viewModel.name.text,
         viewModel.date,
-        viewModel.phone.text,
+        viewModel.nick.text,
+        viewModel.mail.text,
         viewModel.registerPassword.text
     ) {
         if (isErrorNecessarily){
             isErrorNecessarily = false
-            errorMessage = ""
         }
     }
 
-    LaunchedEffect( viewModel.isAgreeUserAgreement ) {
-        if (viewModel.isAgreeUserAgreement)
-            errorMessage = ""
-    }
-
-    LaunchedEffect(viewModel.phone.text) {
-        if (isErrorPhone){
-            isErrorPhone = false
-            errorMessage = ""
+    LaunchedEffect(viewModel.nick.text) {
+        if (isErrorNick){
+            isErrorNick = false
         }
     }
 
     LaunchedEffect(viewModel.mail.text) {
         if (isErrorMail){
             isErrorMail = false
-            errorMessage = ""
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    LaunchedEffect(viewModel.registerPassword.text) {
+        if (isErrorPass){
+            isErrorPass = false
+        }
+    }
+
+    Box(modifier = modifier.fillMaxSize().background(Color.White)) {
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp)
         ) {
             Row(
-                horizontalArrangement = Arrangement.End,
+                horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+
             ) {
+                Text(
+                    text = "Регистрация",
+                    color = PurpleText,
+                    fontSize = 24.sp,
+                    lineHeight = 32.sp,
+                    fontFamily = Gilroy,
+                    fontWeight = FontWeight.SemiBold,
+                )
                 Image(
                     painter = painterResource(R.drawable.logo),
                     contentDescription = "Logo"
                 )
             }
-            Spacer(modifier = Modifier.height(56.dp))
+            Spacer(modifier = Modifier.height(24.dp))
             Text(
-                text = "Регистрация",
-                color = Gradient,
-                fontSize = 32.sp,
+                modifier = Modifier
+                    .padding(bottom = 4.dp),
+                text = buildAnnotatedString {
+                    append("Имя ")
+                    withStyle(
+                        style = SpanStyle(color = ErrorText)
+                    ) {
+                        append("*")
+                    }
+                },
                 fontFamily = Gilroy,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(bottom = 25.dp)
+                color = Black80,
+                fontSize = 14.sp,
             )
-
             TextField(
-                modifier = Modifier.padding(bottom = 20.dp),
-                placeHolder = "Имя",
+                modifier = Modifier.padding(bottom = 10.dp),
+                placeHolder = "Иван",
                 state = viewModel.name,
                 isNecessarily = true,
                 inputTransformation = nameInputTransformation(),
@@ -187,38 +210,71 @@ fun Register(
                     capitalization = KeyboardCapitalization.Words,
                 )
             )
+            Text(
+                modifier = Modifier
+                    .padding(bottom = 4.dp),
+                text = buildAnnotatedString {
+                    append("Дата рождения ")
+                    withStyle(
+                        style = SpanStyle(color = ErrorText)
+                    ) {
+                        append("*")
+                    }
+                },
+                fontFamily = Gilroy,
+                fontWeight = FontWeight.SemiBold,
+                color = Black80,
+                fontSize = 14.sp,
+            )
 
             Box(
                 modifier = modifier
-                    .padding(bottom = 20.dp)
+                    .padding(bottom = 10.dp)
                     .fillMaxWidth()
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(30))
+                    .height(40.dp)
+                    .clip(RoundedCornerShape(6.dp))
                     .border(
-                        color = if (isErrorNecessarily) Error else Gray55,
-                        width = if (isErrorNecessarily) 3.dp else 1.dp,
-                        shape = RoundedCornerShape(30)
+                        color = if (isErrorNecessarily) Error else Black10,
+                        width = 1.dp,
+                        shape = RoundedCornerShape(6.dp)
                     )
-                    .background(Color.White)
+                    .background(if (isErrorNecessarily) ErrorBG else Color.White)
                     .clickable { showDatePicker = true }
-                    .padding(16.dp)
+                    .padding(7.dp)
+                    .padding(start = 9.dp)
                 ,
-                contentAlignment = Alignment.BottomStart
+                contentAlignment = Alignment.CenterStart
             ){
                 Text(
                     text = viewModel.date,
                     fontSize = 14.sp,
                     fontFamily = Gilroy,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (viewModel.date == "Дата рождения*") Gray55 else Gray100
+                    color = if (viewModel.date == "дд.мм.гггг") Black50 else Gray100
                 )
             }
+            Text(
+                modifier = Modifier
+                    .padding(bottom = 4.dp),
+                text = buildAnnotatedString {
+                    append("Ник ")
+                    withStyle(
+                        style = SpanStyle(color = ErrorText)
+                    ) {
+                        append("*")
+                    }
+                },
+                fontFamily = Gilroy,
+                fontWeight = FontWeight.SemiBold,
+                color = Black80,
+                fontSize = 14.sp,
+            )
 
             TextField(
-                modifier = Modifier.padding(bottom = 20.dp),
-                placeHolder = "E-mail",
-                state = viewModel.mail,
-                isError = isErrorMail,
+                modifier = Modifier.padding(bottom = 10.dp),
+                placeHolder = "vanyha",
+                state = viewModel.nick,
+                isError = isErrorNecessarily || isErrorNick,
                 inputTransformation = emailInputTransformation(),
                 keyboardOptions = KeyboardOptions(
                     autoCorrectEnabled = false,
@@ -227,25 +283,112 @@ fun Register(
                     capitalization = KeyboardCapitalization.None,
                 )
             )
-
-            TextField(
-                modifier = Modifier.padding(bottom = 20.dp),
-                placeHolder = "Номер телефона",
-                state = viewModel.phone,
-                isNecessarily = true,
-                isError = isErrorNecessarily || isErrorPhone,
-                inputTransformation = phoneInputTransformation(),
-                keyboardOptions = KeyboardOptions(
-                    autoCorrectEnabled = false,
-                    imeAction = ImeAction.Next,
-                    keyboardType = KeyboardType.Phone,
-                    capitalization = KeyboardCapitalization.None,
-                )
+            Row(
+                modifier = Modifier
+                    .padding(top = 6.dp)
+                    .fillMaxWidth(),
+            ) {
+                Box{
+                    this@Row.AnimatedVisibility(
+                        visible = isErrorNick
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.Start,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                modifier = Modifier
+                                    .padding(start = 2.dp, top = 1.dp),
+                                text = "⚠ Пользователь с таким ником уже существует",
+                                style = TextStyle(
+                                    color = Error,
+                                    fontSize = 12.sp,
+                                    fontFamily = Gilroy,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+            Text(
+                modifier = Modifier
+                    .padding(bottom = 4.dp),
+                text = buildAnnotatedString {
+                    append("E-mail ")
+                    withStyle(
+                        style = SpanStyle(color = ErrorText)
+                    ) {
+                        append("*")
+                    }
+                },
+                fontFamily = Gilroy,
+                fontWeight = FontWeight.SemiBold,
+                color = Black80,
+                fontSize = 14.sp,
             )
 
             TextField(
-                modifier = Modifier.padding(bottom = 20.dp),
-                placeHolder = "Пароль",
+                modifier = Modifier.padding(bottom = 10.dp),
+                placeHolder = "vanyha@gmail.com",
+                state = viewModel.mail,
+                isNecessarily = true,
+                isError = isErrorNecessarily || isErrorMail,
+                inputTransformation = emailInputTransformation(),
+                keyboardOptions = KeyboardOptions(
+                    autoCorrectEnabled = false,
+                    imeAction = ImeAction.Next,
+                    keyboardType = KeyboardType.Email,
+                    capitalization = KeyboardCapitalization.None,
+                )
+            )
+            Row(
+                modifier = Modifier
+                    .padding(top = 6.dp)
+                    .fillMaxWidth(),
+            ) {
+                Box{
+                    this@Row.AnimatedVisibility(
+                        visible = isErrorMail
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.Start,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                modifier = Modifier
+                                    .padding(start = 2.dp, top = 1.dp),
+                                text = "⚠ Некорректно введен e-mail ",
+                                style = TextStyle(
+                                    color = Error,
+                                    fontSize = 12.sp,
+                                    fontFamily = Gilroy,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+            Text(
+                modifier = Modifier
+                    .padding(bottom = 4.dp),
+                text = buildAnnotatedString {
+                    append("Пароль ")
+                    withStyle(
+                        style = SpanStyle(color = ErrorText)
+                    ) {
+                        append("*")
+                    }
+                },
+                fontFamily = Gilroy,
+                fontWeight = FontWeight.SemiBold,
+                color = Black80,
+                fontSize = 14.sp,
+            )
+
+            TextField(
+                placeHolder = "*****",
                 state = viewModel.registerPassword,
                 inputTransformation = passwordInputTransformation(),
                 outputTransformation = passwordOutputTransformation(),
@@ -258,17 +401,45 @@ fun Register(
                     capitalization = KeyboardCapitalization.None,
                 )
             )
+            Row(
+                modifier = Modifier
+                    .padding(top = 6.dp)
+                    .fillMaxWidth(),
+            ) {
+                Box{
+                    this@Row.AnimatedVisibility(
+                        visible = isErrorPass
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.Start,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                modifier = Modifier
+                                    .padding(start = 2.dp, top = 1.dp),
+                                text = "⚠В пароле должны присутствовать цифры и специальные знаки",
+                                style = TextStyle(
+                                    color = Error,
+                                    fontSize = 12.sp,
+                                    fontFamily = Gilroy,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            )
+                        }
+                    }
+                }
+            }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 10.dp),
+                    .padding(top = 24.dp, bottom = 24.dp),
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 CheckBox(
                     modifier = Modifier
-                        .padding(start = 2.dp, end = 8.dp),
+                        .padding(start = 2.dp, end = 16.dp),
                     checked = viewModel.isAgreeUserAgreement,
                     onCheckedChange = {
                         viewModel.changeAgreeUserAgreement(!viewModel.isAgreeUserAgreement)
@@ -276,18 +447,14 @@ fun Register(
                 )
 
                 Text(
-                    text = buildAnnotatedString { userAgreement(viewModel) }
+                    text = buildAnnotatedString { userAgreement(viewModel) },
+                    fontFamily = RobotoMono,
+                    fontWeight = FontWeight.Light,
+                    fontSize = 12.sp,
+                    color = Black80,
+                    textAlign = TextAlign.Justify
                 )
             }
-
-            Text(
-                modifier = Modifier.padding(bottom = 28.dp),
-                text = errorMessage,
-                color = Error,
-                fontSize = 12.sp,
-                fontFamily = Gilroy,
-                fontWeight = FontWeight.Medium
-            )
 
             GradientButton(
                 modifier = Modifier
@@ -297,41 +464,37 @@ fun Register(
                 onClick = {
                     if (viewModel.name.text.trim() == ""
                         || viewModel.date == ""
-                        || viewModel.phone.text.trim() == ""
+                        || viewModel.nick.text.trim() == ""
+                        || viewModel.mail.text.trim() == ""
                         || viewModel.registerPassword.text.trim() == ""
                     ){
                         isErrorNecessarily = true
-                        errorMessage = "Заполните все обязательные поля!"
-                        return@GradientButton
-                    }
-
-                    if (viewModel.phone.text.length != 12){
-                        isErrorPhone = true
-                        errorMessage = "Некорректный номер телефона"
                         return@GradientButton
                     }
 
                     if (!viewModel.mail.text.matches(
                             Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"))){
                         isErrorMail = true
-                        errorMessage = "Некорректный адресс электронной почты"
+                        return@GradientButton
+                    }
+
+                    if (!viewModel.registerPassword.text.matches(
+                            Regex("^(?=.*[0-9])(?=.*[!@#$%^&*(),.?\":{}|<>]).+$"))){
+                        isErrorPass = true
                         return@GradientButton
                     }
 
                     if (!viewModel.isAgreeUserAgreement){
-                        errorMessage = "Нужно принять пользовательское соглашение"
                         return@GradientButton
                     }
 
                     scope.launch {
                         if (viewModel.isExistUserMail()) {
                             isErrorMail = true
-                            errorMessage = "Пользователь с такой почтой уже существует"
                             return@launch
                         }
-                        if (viewModel.isExistUserPhone()) {
-                            isErrorPhone = true
-                            errorMessage = "Пользователь с таким номером телефона уже существует"
+                        if (viewModel.isExistUserNick()) {
+                            isErrorNick = true
                             return@launch
                         }
 
@@ -343,11 +506,13 @@ fun Register(
                 }
             )
             Text(
-                modifier = Modifier.padding(bottom = 13.dp),
-                text = "или создать аккаунт с помощью"
+                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                text = "или создать аккаунт с помощью",
+                textAlign = TextAlign.Center,
+                color = Black80
             )
             Row(
-                modifier = Modifier.padding(bottom = 25.dp),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
                 horizontalArrangement = Arrangement.Center
             ) {
                 ServiceRegisterButton(
@@ -355,7 +520,7 @@ fun Register(
                     contentDescription = "Auth by Google",
                     onClick = viewModel::onGoogleClick
                 )
-                Spacer(modifier = Modifier.width(36.dp))
+                Spacer(modifier = Modifier.width(12.dp))
                 ServiceRegisterButton(
                     painter = painterResource(R.drawable.apple),
                     contentDescription = "Auth by Apple",
@@ -365,11 +530,13 @@ fun Register(
             }
 
             Text(
+                modifier = Modifier.fillMaxWidth(),
                 text = buildAnnotatedString {
                     loginAnnotatedString(
                         onClick = { navigateToLogin() }
                     )
-                }
+                },
+                textAlign = TextAlign.Center,
             )
         }
     }
@@ -428,10 +595,10 @@ private fun AnnotatedString.Builder.userAgreement(viewmodel: AuthViewModel) {
                 )
             )
         ) {
-            append("Пользовательского соглашения")
+            append("Пользовательского\nсоглашения")
         }
 
-        append("\nи даю своё согласие на обработку персональных данных.")
+        append(" и даю своё согласие на обработку персональных данных.")
     }
 }
 
@@ -439,7 +606,7 @@ private fun AnnotatedString.Builder.loginAnnotatedString(
     onClick: () -> Unit
 ) {
     val style = SpanStyle(
-        fontSize = 12.sp,
+        fontSize = 14.sp,
         fontFamily = Gilroy,
         fontWeight = FontWeight.Light,
         color = Color.Black

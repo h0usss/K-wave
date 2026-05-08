@@ -19,7 +19,6 @@ class AuthRepository(
     suspend fun getUserIdByLoginAndPassword(login: String, password: String): Long{
         val user =
             userDao.getUserByEmail(login)
-            ?: userDao.getUserByPhone(login)
             ?: userDao.getUserByNickName(login)
         if (user == null || !BCrypt.checkpw(password, user.passwordHash)) return -1L
         return user.id

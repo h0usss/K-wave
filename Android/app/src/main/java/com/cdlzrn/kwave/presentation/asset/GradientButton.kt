@@ -25,7 +25,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.R
+import com.cdlzrn.kwave.presentation.theme.ui.Black5
+import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
+import com.cdlzrn.kwave.presentation.theme.ui.Purple
 
 @Composable
 fun GradientButton(
@@ -34,9 +37,9 @@ fun GradientButton(
     text: String,
     fontFamily: FontFamily = Gilroy,
     fontWeight: FontWeight = FontWeight.SemiBold,
-    fontSize: Int = 16,
-    roundSize: Dp = 30.dp,
-    height: Dp = 44.dp,
+    fontSize: Int = 14,
+    roundSize: Dp = 6.dp,
+    height: Dp = 40.dp,
     onClick: () -> Unit,
     isHaveArrow: Boolean = false
 ) {
@@ -47,13 +50,11 @@ fun GradientButton(
             .height(height)
             .clip(RoundedCornerShape(roundSize))
             .clickable(onClick = onClick)
-            .background(getGradientBrush())
+            .background(Purple)
             .then(
                 if (!fill) {
                     Modifier
-                        .padding(1.dp)
-                        .clip(RoundedCornerShape(roundSize))
-                        .background(Color.White)
+                        .background(Black5)
                 } else {
                     Modifier
                 }
@@ -71,7 +72,7 @@ fun GradientButton(
                     if (fill)
                         TextStyle(color = Color.White)
                     else
-                        getGradientTextStyle()
+                        TextStyle(color = Black80)
             )
             if (isHaveArrow){
                 Image(

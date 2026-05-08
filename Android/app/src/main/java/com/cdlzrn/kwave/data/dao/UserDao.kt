@@ -53,7 +53,7 @@ interface UserDao {
     @Query("""
         SELECT *
         FROM user
-        WHERE phone = :login OR mail = :login
+        WHERE nick_name = :login OR mail = :login
     """)
     suspend fun getUserByLogin(login: String): UserEntity?
 
@@ -63,7 +63,6 @@ interface UserDao {
             u.name AS name,
             u.avatar AS avatar,
             u.mail AS mail,
-            u.phone AS phone,
             u.nick_name AS nickName,
             u.rate AS rate,
             u.date_of_birth AS dateOfBirth
@@ -78,13 +77,6 @@ interface UserDao {
         WHERE user.mail = :mail
     """)
     suspend fun getUserByEmail(mail: String): UserEntity?
-
-    @Query("""
-        SELECT * 
-        FROM user 
-        WHERE user.phone = :phone
-    """)
-    suspend fun getUserByPhone(phone: String): UserEntity?
 
     @Query("""
         SELECT * 
@@ -113,7 +105,6 @@ interface UserDao {
             u.name, 
             u.avatar, 
             u.mail, 
-            u.phone, 
             u.nick_name AS nickName, 
             u.rate, 
             u.date_of_birth AS dateOfBirth

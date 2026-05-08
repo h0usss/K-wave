@@ -26,9 +26,9 @@ class AuthViewModel: ViewModel() {
     val password = TextFieldState("")
     val name = TextFieldState("")
     val mail = TextFieldState("")
-    val phone = TextFieldState("")
+    val nick = TextFieldState("")
     val registerPassword = TextFieldState("")
-    var date by mutableStateOf("Дата рождения*")
+    var date by mutableStateOf("дд.мм.гггг")
         private set
     var oneTimeEvent by mutableStateOf(Channel<AuthEvent>(Channel.BUFFERED))
         private set
@@ -82,7 +82,7 @@ class AuthViewModel: ViewModel() {
             name = name.text.toString().trim(),
             dateOfBirth = date,
             mail = mail.text.toString().trim(),
-            phone = "+7${phone.text}",
+            nick = nick.text.toString().trim(),
             password = registerPassword.text.toString().trim()
         )
 
@@ -91,8 +91,8 @@ class AuthViewModel: ViewModel() {
     suspend fun isExistUserMail(): Boolean{
          return getUserIdByLogin(mail.text.toString())
     }
-    suspend fun isExistUserPhone(): Boolean{
-         return getUserIdByLogin("+7${phone.text}")
+    suspend fun isExistUserNick(): Boolean{
+         return getUserIdByLogin(nick.text.toString())
     }
 }
 

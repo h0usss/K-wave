@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,15 +28,14 @@ import androidx.compose.ui.draw.paint
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -45,12 +44,15 @@ import com.cdlzrn.kwave.presentation.asset.GradientButton
 import com.cdlzrn.kwave.presentation.asset.ServiceRegisterButton
 import com.cdlzrn.kwave.presentation.asset.TextField
 import com.cdlzrn.kwave.presentation.asset.getGradientTextStyle
-import com.cdlzrn.kwave.presentation.utils.outputTransformation.passwordOutputTransformation
+import com.cdlzrn.kwave.presentation.theme.ui.Black50
+import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Error
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.GochiHand
 import com.cdlzrn.kwave.presentation.theme.ui.Gray100
+import com.cdlzrn.kwave.presentation.theme.ui.PurpleText
 import com.cdlzrn.kwave.presentation.utils.inputTransformation.passwordInputTransformation
+import com.cdlzrn.kwave.presentation.utils.outputTransformation.passwordOutputTransformation
 import com.cdlzrn.kwave.presentation.viewmodel.AuthEvent
 import com.cdlzrn.kwave.presentation.viewmodel.AuthViewModel
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -94,6 +96,7 @@ fun Login(
     Column(
         modifier = modifier
             .fillMaxSize()
+            .background(Color.White)
             .pointerInput(Unit){
                 detectTapGestures {
                     focusManager.clearFocus()
@@ -112,19 +115,11 @@ fun Login(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                modifier = Modifier.padding(top = 98.dp),
+                modifier = Modifier.padding(top = 150.dp),
                 text = "K-wave",
                 fontFamily = GochiHand,
                 fontWeight = FontWeight.Light,
                 fontSize = 64.sp,
-                color = Color.White
-            )
-            Text(
-                modifier = Modifier.padding(top = 120.dp),
-                text = "Вход",
-                fontFamily = Gilroy,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 32.sp,
                 color = Color.White
             )
         }
@@ -134,9 +129,24 @@ fun Login(
             contentAlignment = Alignment.Center
         ) {
             Column (
-                horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
+                Text(
+                    modifier = Modifier.padding(bottom = 24.dp),
+                    text = "Вход",
+                    fontFamily = Gilroy,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 24.sp,
+                    color = PurpleText
+                )
+                Text(
+                    modifier = Modifier.padding(bottom = 4.dp),
+                    text = "Логин",
+                    fontFamily = Gilroy,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp,
+                    color = Black80
+                )
                 TextField(
                     modifier = Modifier
                         .focusRequester(focusRequester = emailFocus),
@@ -144,12 +154,19 @@ fun Login(
                     isError = viewModel.errorVisible,
                     state = viewModel.login
                 )
+                Text(
+                    modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
+                    text = "Пароль",
+                    fontFamily = Gilroy,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp,
+                    color = Black80
+                )
 
                 TextField(
                     modifier = Modifier
-                        .padding(top = 22.dp)
                         .focusRequester(focusRequester = passwordFocus),
-                    placeHolder = "Пароль",
+                    placeHolder = "*****",
                     inputTransformation = passwordInputTransformation(),
                     outputTransformation = passwordOutputTransformation(),
                     isError = viewModel.errorVisible,
@@ -158,14 +175,10 @@ fun Login(
 
                 Row(
                     modifier = Modifier
-                        .padding(top = 8.dp)
+                        .padding(top = 6.dp)
                         .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f),
-                    ) {
+                    Box{
                         this@Row.AnimatedVisibility(
                             visible = viewModel.errorVisible
                         ) {
@@ -173,15 +186,10 @@ fun Login(
                                 horizontalArrangement = Arrangement.Start,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(
-                                    imageVector = ImageVector.vectorResource(R.drawable.warning),
-                                    contentDescription = "Warning",
-                                    tint = Error
-                                )
                                 Text(
                                     modifier = Modifier
                                         .padding(start = 2.dp, top = 1.dp),
-                                    text = "Неправильный логин или пароль",
+                                    text = "⚠ Неправильный логин или пароль",
                                     style = TextStyle(
                                         color = Error,
                                         fontSize = 12.sp,
@@ -192,38 +200,42 @@ fun Login(
                             }
                         }
                     }
-
-                    Text(
-                        modifier = Modifier
-                            .clickable { onClickForgotPassword() }
-                            .align(Alignment.CenterVertically),
-
-                        text = "Забыли пароль?",
-                        style = getGradientTextStyle()
-                    )
                 }
+
+                Text(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onClickForgotPassword() },
+
+                    text = "Забыли пароль?",
+                    color = Black50,
+                    textAlign = TextAlign.End,
+                )
 
                 GradientButton(
                     modifier = Modifier
-                        .padding(top = 106.dp),
-                    fill = false,
+                        .padding(top = 24.dp),
+                    fill = true,
                     text = "Войти",
                     onClick = viewModel::onLoginClick
                 )
 
                 Text(
                     modifier = Modifier
+                        .fillMaxWidth()
                         .padding(top = 16.dp),
-                    style = getGradientTextStyle(),
+                    color = Black80,
                     text = "или войти с помощью",
                     fontFamily = Gilroy,
-                    fontWeight = FontWeight.Light,
-                    fontSize = 14.sp
+                    fontWeight = FontWeight.Normal,
+                    fontSize = 14.sp,
+                    textAlign = TextAlign.Center
                 )
 
                 Row(
                     modifier = Modifier
-                        .padding(top = 13.dp),
+                        .fillMaxWidth()
+                        .padding(top = 16.dp),
                     horizontalArrangement = Arrangement.Center
                 ) {
                     ServiceRegisterButton(
@@ -231,7 +243,7 @@ fun Login(
                         contentDescription = "Auth by Google",
                         onClick = viewModel::onGoogleClick
                     )
-                    Spacer(modifier = Modifier.width(36.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
                     ServiceRegisterButton(
                         painter = painterResource(R.drawable.apple),
                         contentDescription = "Auth by Apple",
@@ -242,7 +254,9 @@ fun Login(
 
                 Row(
                     modifier = Modifier
-                        .padding(top = 23.dp)
+                        .padding(top = 16.dp)
+                        .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center
                 ){
                     Text(
                         text = "Нет аккаунта? ",
@@ -260,7 +274,7 @@ fun Login(
                         text = "Создать",
                         fontSize = 14.sp,
                         fontFamily = Gilroy,
-                        fontWeight = FontWeight.Light
+                        fontWeight = FontWeight.Normal
                     )
                 }
             }
@@ -268,7 +282,6 @@ fun Login(
     }
 }
 
-//
 //@Preview(showBackground = true, showSystemUi = true)
 //@Composable
 //fun PreviewLogin() {

@@ -4,6 +4,6 @@ data class UserRegistrationData(
     val name: String,
     val dateOfBirth: String,
     val mail: String,
-    val phone: String,
+    val nick: String,
     val password: String = "",
 )

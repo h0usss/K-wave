@@ -11,7 +11,6 @@ import java.time.LocalDate
     tableName = "user",
     indices = [
         Index(value = ["mail"], unique = true),
-        Index(value = ["phone"], unique = true),
         Index(value = ["nick_name"], unique = true)
     ]
 )
@@ -22,7 +21,6 @@ data class UserEntity(
     @ColumnInfo(name = "name")          val name: String,
     @ColumnInfo(name = "avatar")        val avatar: Int = R.drawable.new_user,
     @ColumnInfo(name = "mail")          val mail: String?,
-    @ColumnInfo(name = "phone")         val phone: String,
     @ColumnInfo(name = "rate")          val rate: Float = 0f,
     @ColumnInfo(name = "nick_name")     val nickName: String?,
     @ColumnInfo(name = "password_hash") val passwordHash: String,

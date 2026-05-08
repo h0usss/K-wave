@@ -7,7 +7,6 @@ data class UserData(
     val name: String,
     val avatar: Int,
     val mail: String?,
-    val phone: String,
     val nickName: String?,
     val rate: Float,
     val dateOfBirth: LocalDate,

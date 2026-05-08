@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -21,6 +22,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cdlzrn.kwave.R
+import com.cdlzrn.kwave.presentation.theme.ui.Black20
 
 @Composable
 fun CheckBox(
@@ -30,16 +32,16 @@ fun CheckBox(
 ) {
     Box(
         modifier = modifier
+            .size(20.dp)
+            .clip(RoundedCornerShape(4.dp))
+            .border(
+                width = 1.dp,
+                color = Black20,
+                shape = RoundedCornerShape(4.dp)
+            )
+            .background(Color.White)
+            .clickable { onCheckedChange() }
     ){
-        Image(
-            painter = painterResource(id = R.drawable.checkbox_off_icon),
-            contentDescription = "Unchecked",
-            modifier = Modifier
-                .size(12.dp)
-                .clip(RoundedCornerShape(34))
-                .background(Color.White)
-                .clickable { onCheckedChange() }
-        )
         AnimatedVisibility(
             visible = checked,
             enter = fadeIn(),
@@ -49,7 +51,7 @@ fun CheckBox(
                 painter = painterResource(id = R.drawable.checkbox_on_icon),
                 contentDescription = "Checked",
                 modifier = Modifier
-                    .size(12.dp)
+                    .size(20.dp)
                     .clickable { onCheckedChange() }
             )
         }

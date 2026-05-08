@@ -12,6 +12,9 @@ val GochiHand = FontFamily(
 val GochiHandCyrillic = FontFamily(
     Font(R.font.gochi_hand_cyrillic, weight = FontWeight.Normal)
 )
+val RobotoMono = FontFamily(
+    Font(R.font.roboto_regular, weight = FontWeight.Light)
+)
 
 val Gilroy = FontFamily(
     Font(R.font.gilroy_ultra_light, weight = FontWeight.ExtraLight),

@@ -18,9 +18,8 @@ fun toUserEntity(user: UserRegistrationData): UserEntity{
     return UserEntity(
         name = user.name,
         mail = user.mail.ifBlank { null },
-        phone = user.phone,
+        nickName = user.nick,
         dateOfBirth = date,
-        nickName = null,
         passwordHash = BCrypt.hashpw(
             user.password,
             BCrypt.gensalt(12)
@@ -34,7 +33,6 @@ fun toUserData(user: UserEntity): UserData{
         name = user.name,
         avatar = user.avatar,
         mail = user.mail,
-        phone = user.phone,
         nickName = user.nickName,
         rate = user.rate,
         dateOfBirth = user.dateOfBirth,

@@ -26,9 +26,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.presentation.asset.GradientButton
+import com.cdlzrn.kwave.presentation.theme.ui.Black50
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.GochiHand
-import com.cdlzrn.kwave.presentation.theme.ui.Gradient
 import com.cdlzrn.kwave.presentation.viewmodel.CreateOrLoginViewModel
 
 // TODO: Анимация появления
@@ -50,7 +50,7 @@ fun CreateOrLogin(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(fraction = .65f)
+                .fillMaxHeight(fraction = .6f)
                     .paint(
                         painter = painterResource(id = R.drawable.gradient_create_or_login),
                         contentScale = ContentScale.FillBounds
@@ -71,11 +71,11 @@ fun CreateOrLogin(
         }
 
         Box(
-            contentAlignment = Alignment.Center,
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.White)
                 .padding(16.dp)
+                .padding(top = 60.dp)
         ){
             Column (
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -85,20 +85,20 @@ fun CreateOrLogin(
                     text = "Создать аккаунт",
                     onClick = navigateToCreate
                 )
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 GradientButton(
                     fill = false,
                     text = "Войти",
                     onClick = navigateToLogin
                 )
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     modifier = Modifier
                         .clickable(onClick = navigateToIncognito),
                     text = "Продолжить без входа",
-                    color = Gradient,
+                    color = Black50,
                     fontFamily = Gilroy,
-                    fontWeight = FontWeight.Light,
+                    fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp
                 )
             }

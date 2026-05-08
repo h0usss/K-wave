@@ -154,13 +154,6 @@ private suspend fun fillUsers(userDao: UserDao): List<Long> {
         "TheRose@gmail.com",
         "Ateez@gmail.com",
     )
-    val phones = listOf(
-        "+70000000000", "+70000000001", "+70000000002", "+70000000003", "+70000000004",
-        "+70000000005", "+70000000006", "+70000000007", "+70000000008", "+70000000009",
-        "+70000000010", "+70000000011", "+70000000012", "+70000000013", "+70000000014",
-        "+70000000015", "+70000000016", "+70000000017", "+70000000018", "+70000000019",
-        "+70000000020", "+70000000021", "+70000000022", "+70000000023", "+70000000024"
-    )
     val rates = listOf(
         5.0f, 4.9f, 4.8f, 5.0f, 4.9f, 4.8f, 5.0f, 4.9f, 4.8f, 5.0f,
         5.0f, 4.9f, 4.8f, 5.0f, 4.9f, 4.8f, 5.0f, 4.9f, 4.8f, 5.0f,
@@ -185,7 +178,6 @@ private suspend fun fillUsers(userDao: UserDao): List<Long> {
                     name = names[i],
                     avatar = avatars[i],
                     mail = mails[i],
-                    phone = phones[i],
                     rate = rates[i],
                     nickName = nickNames[i],
                     passwordHash = BCrypt.hashpw(names[i].reversed(), BCrypt.gensalt(12)),
