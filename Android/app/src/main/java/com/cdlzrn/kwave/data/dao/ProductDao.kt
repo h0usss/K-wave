@@ -77,9 +77,11 @@ interface ProductDao {
         c.product_count AS countInCart,
         p.delivery_price AS deliveryPrice,
         p.day_before_delivery AS dayBeforeDelivery,
-        c.is_selected AS isSelected
+        c.is_selected AS isSelected,
+        s.name AS sellerName
     FROM product AS p
     INNER JOIN cart AS c ON c.product_id = p.id
+    INNER JOIN user AS s ON p.seller_id = s.id
     WHERE c.user_id = :userId
     """)
     fun getAllProductDataInCartByUser(userId: Long): Flow<List<ProductInCartData>>
@@ -88,6 +90,7 @@ interface ProductDao {
     SELECT
         p.id AS id,
         p.name AS name,
+        s.name AS sellerName,
         p.image AS image,
         p.price AS price,
         p.currency AS currency,
@@ -98,6 +101,7 @@ interface ProductDao {
         
     FROM product AS p
     INNER JOIN cart AS c ON c.product_id = p.id
+    INNER JOIN user AS s ON p.seller_id = s.id 
     WHERE c.user_id = :userId AND c.is_selected
     """)
     fun getAllSelectedProductByUserId(userId: Long): Flow<List<ProductInCartData>>

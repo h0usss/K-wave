@@ -35,6 +35,12 @@ class FillCartViewModel: ViewModel() {
         }
     }
 
+    fun deleteAllProductFromCart(){
+        viewModelScope.launch {
+            cartRepository.deleteAllProductFromCart(authUserIdLong)
+        }
+    }
+
     val productInCartFlow: Flow<List<CartItem>> =
         getAllProductInCartByUser(authUserIdLong)
             .map { productList ->
@@ -47,7 +53,8 @@ class FillCartViewModel: ViewModel() {
                         imageResId = product.image,
                         countInCart = product.countInCart,
                         deliveryPrice = product.deliveryPrice,
-                        isSelected = product.isSelected
+                        isSelected = product.isSelected,
+                        sellerName = product.sellerName
                     )
                 }
             }

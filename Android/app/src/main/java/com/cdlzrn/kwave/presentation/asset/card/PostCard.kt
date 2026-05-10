@@ -40,10 +40,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.PostData
-import com.cdlzrn.kwave.presentation.asset.getGradientTextStyle
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Gray100
 import com.cdlzrn.kwave.presentation.theme.ui.Gray70
+import com.cdlzrn.kwave.presentation.theme.ui.PurpleText
+import com.cdlzrn.kwave.presentation.theme.ui.RobotoMono
 import java.time.LocalDateTime
 
 @Composable
@@ -63,9 +64,9 @@ fun PostCard(
             .fillMaxWidth()
             .shadow(
                 elevation = 1.dp,
-                shape = RoundedCornerShape(15.dp)
+                shape = RoundedCornerShape(16.dp)
             )
-            .clip(RoundedCornerShape(15.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(Color.White)
     ){
         Column(
@@ -86,7 +87,7 @@ fun PostCard(
                     .animateContentSize(animationSpec = contentSizeAnimate),
                 text = data.description,
                 color = Gray100,
-                fontSize = 12.sp,
+                fontSize = 14.sp,
                 fontFamily = Gilroy,
                 fontWeight = FontWeight.Light,
                 overflow = TextOverflow.Ellipsis,
@@ -99,9 +100,9 @@ fun PostCard(
                         isTextHide = !isTextHide
                     }
                     .padding(bottom = 14.dp),
-                text = if (isTextHide) "Показать еще" else "Скрыть",
-                style = getGradientTextStyle(),
-                fontSize = 12.sp,
+                text = if (isTextHide) "Показать еще..." else "Скрыть",
+                color = PurpleText,
+                fontSize = 14.sp,
                 fontFamily = Gilroy,
                 fontWeight = FontWeight.Light,
             )
@@ -136,7 +137,7 @@ private fun Header(
     ){
         Image(
             modifier = Modifier
-                .size(50.dp)
+                .size(40.dp)
                 .clip(CircleShape),
             painter = painterResource(data.authorImage),
             contentDescription = data.authorName,
@@ -144,22 +145,22 @@ private fun Header(
         )
         Column(
             modifier = Modifier
-                .padding(start = 4.dp),
+                .padding(start = 12.dp),
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start
         ){
             Text(
                 text = data.authorName,
                 color = Gray100,
-                fontSize = 14.sp,
+                fontSize = 16.sp,
                 fontFamily = Gilroy,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = "Тут время которое меняется.. 100%",
+                text = "5 Мая, 16:00",
                 color = Gray70,
-                fontSize = 10.sp,
-                fontFamily = Gilroy,
+                fontSize = 12.sp,
+                fontFamily = RobotoMono,
                 fontWeight = FontWeight.Light
 
             )
@@ -194,7 +195,7 @@ private fun Footer(
         ){
             Image(
                 modifier = Modifier.padding(end = 4.dp),
-                painter = painterResource(R.drawable.like),
+                painter = painterResource(R.drawable.like_main),
                 contentDescription = "Like"
             )
             Text(
@@ -204,7 +205,7 @@ private fun Footer(
             )
             Image(
                 modifier = Modifier.padding(end = 4.dp),
-                painter = painterResource(R.drawable.comment),
+                painter = painterResource(R.drawable.comment_main),
                 contentDescription = "Comment"
             )
             Text(
@@ -214,7 +215,7 @@ private fun Footer(
             )
             Image(
                 modifier = Modifier.padding(end = 4.dp),
-                painter = painterResource(R.drawable.shared),
+                painter = painterResource(R.drawable.repost_main),
                 contentDescription = "Shared"
             )
             Text(
@@ -224,7 +225,7 @@ private fun Footer(
         }
         Image(
             modifier = Modifier,
-            painter = painterResource(R.drawable.bookmark_mini),
+            painter = painterResource(R.drawable.bookmark_main),
             contentDescription = "Bookmark"
         )
     }

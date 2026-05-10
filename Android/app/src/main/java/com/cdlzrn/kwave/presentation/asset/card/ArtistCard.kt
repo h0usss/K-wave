@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.ArtistCardItem
-import com.cdlzrn.kwave.presentation.asset.getGradientTextStyle
+import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 
 @Composable
@@ -40,10 +40,10 @@ fun ArtistCard(
             .height(196.dp)
             .shadow(
                 elevation = 2.dp,
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(8.dp),
                 clip = true
             )
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(Color.White)
         ,
         verticalArrangement = Arrangement.Top,
@@ -63,7 +63,7 @@ fun ArtistCard(
         ){
             Text(
                 text = data.name,
-                style = getGradientTextStyle(),
+                color = Black80,
                 fontSize = 14.sp,
                 fontFamily = Gilroy,
                 fontWeight = FontWeight.SemiBold
@@ -75,5 +75,5 @@ fun ArtistCard(
 @Preview()
 @Composable
 private fun Preview() {
-    ArtistCard( data = ArtistCardItem(imageResId = R.drawable.female_1) )
+    ArtistCard( data = ArtistCardItem(imageResId = R.drawable.female_1, name ="dfsf") )
 }

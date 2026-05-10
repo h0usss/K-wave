@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,17 +16,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.R
+import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
-import com.cdlzrn.kwave.presentation.theme.ui.Gray100
 
 @Composable
 fun Oops(
@@ -34,69 +33,82 @@ fun Oops(
     clickOnClose: () -> Unit,
     navToLogin: () -> Unit,
 ) {
-    Column (
+    Column(
         modifier = modifier
-            .fillMaxWidth(.6f)
-            .shadow(
-                elevation = 3.dp,
-                shape = RoundedCornerShape(12.dp),
-            )
-            .clip(RoundedCornerShape(12.dp))
+            .fillMaxWidth(.95f)
+            .clip(RoundedCornerShape(6.dp))
             .background(Color.White)
-            .padding(start = 20.dp, top = 10.dp, end = 10.dp, bottom = 20.dp)
-        ,
+            .padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ){
-        Image(
-            modifier = Modifier
-                .align(Alignment.End)
-                .clickable{
-                    clickOnClose()
-                }
-            ,
-            painter = painterResource(R.drawable.close_gray),
-            contentDescription = "Close"
-        )
+        horizontalAlignment = Alignment.Start
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Кажется, вы не авторизовались...",
+                color = Black80,
+                fontSize = 14.sp,
+                fontFamily = Gilroy,
+                fontWeight = FontWeight.SemiBold
+            )
+            Image(
+                modifier = Modifier
+                    .clickable {
+                        clickOnClose()
+                    },
+                painter = painterResource(R.drawable.close_oops),
+                contentDescription = "Close"
+            )
+        }
+
         Text(
-            modifier = Modifier.padding(bottom = 12.dp),
-            text = "Упс! \nВам нужно войти, \nчтобы продолжить.",
-            textAlign = TextAlign.Center,
-            color = Gray100,
+            modifier = Modifier.fillMaxWidth().padding(end = 40.dp, bottom = 16.dp),
+            text = "Чтобы продолжить, нужно войти или создать аккаунт",
+            color = Black80,
             fontSize = 14.sp,
             fontFamily = Gilroy,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.Normal
         )
-        GradientButton(
-            modifier = Modifier.padding(bottom = 4.dp),
-            fill = true,
-            text = "Создать аккаунт",
-            fontWeight = FontWeight.Medium,
-            fontSize = 15,
-            roundSize = 10.dp,
-            height = 30.dp,
-            onClick = {
-                navToRegister()
-            }
-        )
-        GradientButton(
-            fill = false,
-            text = "Войти",
-            fontWeight = FontWeight.Medium,
-            fontSize = 15,
-            roundSize = 10.dp,
-            height = 30.dp,
-            onClick = {
-                navToLogin()
-            }
-        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(end = 40.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ){
+            GradientButton(
+                modifier = Modifier.weight(0.6f).padding(end = 12.dp),
+                fill = true,
+                text = "Создать аккаунт",
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 15,
+                height = 32.dp,
+                onClick = {
+                    navToRegister()
+                }
+            )
+            GradientButton(
+                modifier = Modifier.weight(0.4f),
+                fill = false,
+                border = true,
+                text = "Войти",
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 15,
+                height = 32.dp,
+                onClick = {
+                    navToLogin()
+                }
+            )
+        }
     }
 }
 
 @Preview(showSystemUi = true)
 @Composable
 private fun Preview() {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center){
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Oops(
             navToRegister = {},
             navToLogin = {},

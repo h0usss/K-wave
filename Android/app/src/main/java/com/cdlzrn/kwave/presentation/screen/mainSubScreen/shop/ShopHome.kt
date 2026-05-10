@@ -13,13 +13,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cdlzrn.kwave.Graph.authUserIdLong
@@ -27,10 +30,12 @@ import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.ArtistCardItem
 import com.cdlzrn.kwave.data.model.ShopCardItem
 import com.cdlzrn.kwave.data.model.SliderConfig
-import com.cdlzrn.kwave.presentation.asset.GradientButton
 import com.cdlzrn.kwave.presentation.asset.RowSlider
-import com.cdlzrn.kwave.presentation.asset.card.ArtistRoundedCard
+import com.cdlzrn.kwave.presentation.asset.card.ArtistCircleCard
 import com.cdlzrn.kwave.presentation.asset.card.ShopCard
+import com.cdlzrn.kwave.presentation.theme.ui.Black80
+import com.cdlzrn.kwave.presentation.theme.ui.GochiHand
+import com.cdlzrn.kwave.presentation.theme.ui.GochiHandCyrillic
 import com.cdlzrn.kwave.presentation.viewmodel.ShopHomeViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -40,6 +45,7 @@ fun ShopHome(
     navToProduct: (Long) -> Unit,
     navToEmptyCart: () -> Unit,
     navToFillCart: () -> Unit,
+    navToSearch: () -> Unit,
     setShowOops: (Boolean) -> Unit,
     viewModel: ShopHomeViewModel = viewModel<ShopHomeViewModel>(),
 ) {
@@ -69,12 +75,20 @@ fun ShopHome(
 
             if (artistsConfig != null) {
                 RowSlider(
-                    modifier = Modifier
-                        .padding(vertical = 24.dp),
+                    modifier = Modifier.padding(16.dp),
+                    contentPadding = 32.dp,
                     config = artistsConfig
-                ) { item ->
-                    ArtistRoundedCard(
-                        data = item
+                ) { index, data ->
+                    ArtistCircleCard(
+                        data = data,
+                        onPlusClick = {
+                            if (authUserIdLong == -1L){
+                                setShowOops(true)
+                            }
+                            else{
+                                navToSearch()
+                            }
+                        }
                     )
                 }
             }
@@ -83,6 +97,7 @@ fun ShopHome(
         if (productIdInCart != null && shopConfigs != null) {
             items(shopConfigs) { config ->
                 RowSlider(
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                     config = config
                 ) { item ->
                     ShopCard(
@@ -102,15 +117,6 @@ fun ShopHome(
                         onCardClick = { navToProduct(item.id) }
                     )
                 }
-                GradientButton(
-                    modifier = Modifier
-                        .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 24.dp),
-                    fill = false,
-                    text = "Посмотреть все",
-                    roundSize = 10.dp,
-                    isHaveArrow = true,
-                    onClick = {}
-                )
             }
         }
     }
@@ -129,34 +135,39 @@ private fun Header(
         modifier = modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(top = 20.dp, bottom = 12.dp),
+            .padding(top = 20.dp, bottom = 28.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ){
-        Image(
-            modifier = Modifier.padding(start = 16.dp),
-            painter = painterResource(R.drawable.menu),
-            contentDescription = "Menu"
+        Text(
+            text = "",
+            color = Black80,
+            fontSize = 36.sp,
+            fontFamily = GochiHand,
+            fontWeight = FontWeight.Light
         )
-        Image(
-            modifier = Modifier,
-            painter = painterResource(R.drawable.shop),
-            contentDescription = "Shop"
+        Text(
+            text = "Магазин",
+            color = Black80,
+            fontSize = 36.sp,
+            fontFamily = GochiHandCyrillic,
+            fontWeight = FontWeight.Light
         )
+
         Box(
             modifier = Modifier.padding(end = 16.dp),
             contentAlignment = Alignment.TopEnd
         ){
             Image(
                 modifier = Modifier
-                    .clickable{
+                    .clickable {
                         if (authUserIdLong == -1L) setShowOops(true)
                         else {
                             if (countProductInCart == 0) navToEmptyCart()
                             else navToFillCart()
                         }
                     },
-                painter = painterResource(R.drawable.cart),
+                painter = painterResource(R.drawable.cart_black),
                 contentDescription = "Cart"
             )
             if (countProductInCart != 0)

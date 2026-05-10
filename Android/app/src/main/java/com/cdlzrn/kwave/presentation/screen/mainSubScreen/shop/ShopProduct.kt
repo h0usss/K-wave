@@ -4,15 +4,16 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,8 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,15 +35,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.R
-import com.cdlzrn.kwave.data.model.ArtistCardItem
 import com.cdlzrn.kwave.data.model.ProductData
 import com.cdlzrn.kwave.data.model.UserForProductData
 import com.cdlzrn.kwave.presentation.asset.GradientButton
-import com.cdlzrn.kwave.presentation.asset.card.ArtistRoundedCard
+import com.cdlzrn.kwave.presentation.theme.ui.Black10
+import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Gray100
-import com.cdlzrn.kwave.presentation.theme.ui.Gray8
-import com.cdlzrn.kwave.presentation.utils.GetDeclensionOfAWord
+import com.cdlzrn.kwave.presentation.theme.ui.PurpleText
 import com.cdlzrn.kwave.presentation.viewmodel.ShopProductViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -52,6 +52,8 @@ fun ShopProduct(
     navToHome: () -> Unit,
     navToEmptyCart: () -> Unit,
     navToFillCart: () -> Unit,
+    navToChatUser: (Long) -> Unit,
+    navToSeller: (Long) -> Unit,
     productID: Long = 0,
     setShowOops: (Boolean) -> Unit,
     viewModel: ShopProductViewModel = viewModel<ShopProductViewModel>()
@@ -97,225 +99,231 @@ fun ShopProduct(
             verticalArrangement = Arrangement.Top
         ) {
             item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(332.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(Gray8),
-                    contentAlignment = Alignment.Center
+
+                Column(
+                    modifier = Modifier.padding(horizontal = 16.dp),
                 ) {
                     if (product != null) {
                         Image(
                             modifier = Modifier
-                                .height(250.dp)
-                                .shadow(
-                                    elevation = 5.dp,
-                                    shape = RoundedCornerShape(20.dp),
-                                )
-                                .clip(RoundedCornerShape(20.dp)),
+                                .fillMaxWidth()
+                                .height(358.dp)
+                                .clip(RoundedCornerShape(8.dp)),
                             painter = painterResource(product.image),
-                            contentDescription = product.name
+                            contentDescription = product.name,
+                            contentScale = ContentScale.Crop
                         )
                     }
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.TopEnd
-                    ) {
-                        Image(
-                            modifier = Modifier.padding(top = 13.dp, end = 24.dp),
-                            painter = painterResource(R.drawable.bookmark),
-                            contentDescription = "Bookmark"
-                        )
-                    }
-                }
-
-                Column(
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                ) {
-//            Row( //TODO: теги добавить
-//                modifier = Modifier.padding(top = 9.dp),
-//                verticalAlignment = Alignment.CenterVertically,
-//                horizontalArrangement = Arrangement.Start
-//            ){
-//                product.tags.forEach{ tag ->
-//                    Tag(
-//                        modifier = Modifier.padding(end = 4.dp),
-//                        text = tag
-//                    )
-//                }
-//            }
-
                     Text(
-                        modifier = Modifier.padding(top = 12.dp),
-                        text = (product?.price?.toString() + product?.currency?.symbol),
-                        color = Gray100,
-                        fontSize = 20.sp,
+                        modifier = Modifier.padding(top = 16.dp),
+                        text = product?.name ?: "",
+                        color = Black80,
+                        fontSize = 16.sp,
                         fontFamily = Gilroy,
                         fontWeight = FontWeight.SemiBold
                     )
+
                     Text(
                         modifier = Modifier.padding(top = 8.dp),
-                        text = product?.name ?: "",
-                        color = Gray100,
-                        fontSize = 14.sp,
+                        text = (product?.price?.toString() + product?.currency?.symbol),
+                        color = PurpleText,
+                        fontSize = 18.sp,
                         fontFamily = Gilroy,
                         fontWeight = FontWeight.SemiBold
                     )
 
-                    ArtistRoundedCard(
+                    Text(
+                        modifier = Modifier
+                            .padding(bottom = 16.dp)
+                        ,
+                        text = "без учета доставки",
+                        color = Black80,
+                        fontSize = 14.sp,
+                        fontFamily = Gilroy,
+                        fontWeight = FontWeight.Light
+                    )
+
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 17.dp),
-                        data = ArtistCardItem(
-                            name = seller?.name ?: "",
-                            imageResId = seller?.avatar ?: -1
+                            .clip(RoundedCornerShape(16.dp))
+                            .border(
+                                width = 1.dp,
+                                color = Black10,
+                                shape = RoundedCornerShape(16.dp)
+                            )
+                            .padding(16.dp)
+                    ){
+                        Text(
+                            text = "Описание",
+                            color = Black80,
+                            fontSize = 16.sp,
+                            fontFamily = Gilroy,
+                            fontWeight = FontWeight.SemiBold
                         )
-                    )
+                        Text(
+                            modifier = Modifier.padding(top = 16.dp),
+                            text = product?.description ?: "",
+                            color = Black80,
+                            fontSize = 14.sp,
+                            fontFamily = Gilroy,
+                            fontWeight = FontWeight.Light
+                        )
+                    }
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 16.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .border(
+                                width = 1.dp,
+                                color = Black10,
+                                shape = RoundedCornerShape(16.dp)
+                            )
+                            .padding(16.dp)
+                    ){
+                        Text(
+                            text = "Доставка",
+                            color = Black80,
+                            fontSize = 16.sp,
+                            fontFamily = Gilroy,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            modifier = Modifier.padding(top = 16.dp),
+                            text = "Доставка доступна через Яндекс.Доставка и Почту России.\nПриблизительная стоимость доставки 200 рублей",
+                            color = Black80,
+                            fontSize = 14.sp,
+                            fontFamily = Gilroy,
+                            fontWeight = FontWeight.Light
+                        )
+                    }
 
                     Row(
                         modifier = Modifier
-                            .padding(top = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .height(38.dp)
-                                .weight(1f)
-                                .padding(end = 8.dp)
-                                .shadow(
-                                    elevation = 2.dp,
-                                    shape = RoundedCornerShape(15.dp)
-                                )
-                                .clip(RoundedCornerShape(15.dp))
-                                .background(Gray8),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Row(
-                                modifier = Modifier,
-                                horizontalArrangement = Arrangement.Center,
-                            ) {
-                                Image(
-                                    modifier = Modifier.padding(end = 8.dp),
-                                    painter = painterResource(R.drawable.star),
-                                    contentDescription = "Star"
-                                )
-                                Text(
-                                    modifier = Modifier.padding(top = 2.dp),
-                                    text = seller?.rate.toString(),
-                                    color = Gray100,
-                                    fontSize = 16.sp,
-                                    fontFamily = Gilroy,
-                                    fontWeight = FontWeight.Medium
-                                )
+                            .fillMaxWidth()
+                            .padding(top = 16.dp)
+                            .clickable{
+                                navToSeller(seller!!.id)
                             }
+                        ,
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ){
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ){
+                            Image(
+                                modifier = Modifier
+                                    .size(60.dp)
+                                    .clip(RoundedCornerShape(8.dp)),
+                                painter = painterResource(seller?.avatar ?: R.drawable.ic_launcher_background),
+                                contentDescription = product?.name,
+                                contentScale = ContentScale.Crop
+                            )
                             Text(
-                                modifier = Modifier.padding(horizontal = 7.dp),
-                                text = "Рейтинг продавца",
-                                color = Gray100,
-                                fontSize = 8.sp,
+                                modifier = Modifier
+                                    .padding(start = 16.dp),
+                                text = "Продавец",
+                                color = Black80,
+                                fontSize = 16.sp,
                                 fontFamily = Gilroy,
-                                fontWeight = FontWeight.Light
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
+                        Image(
+                            painter = painterResource(R.drawable.arrow_right_black),
+                            contentDescription = "Arrow right",
+                            contentScale = ContentScale.Crop
+                        )
+                    }
 
+                    Row(
+                        modifier = Modifier
+                            .padding(top = 8.dp, bottom = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Row(
                             modifier = Modifier
-                                .height(38.dp)
-                                .weight(1f)
-                                .padding(end = 8.dp)
-                                .shadow(
-                                    elevation = 2.dp,
-                                    shape = RoundedCornerShape(15.dp)
+                                .padding(end = 16.dp)
+                                .height(40.dp)
+                                .border(
+                                    width = 1.dp,
+                                    color = Black10,
+                                    shape = RoundedCornerShape(16.dp)
                                 )
-                                .clip(RoundedCornerShape(15.dp))
-                                .background(Gray8),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
+                                .clip(RoundedCornerShape(16.dp))
+                                .padding(horizontal = 16.dp)
+                            ,
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Image(
-                                modifier = Modifier.padding(end = 4.dp),
-                                painter = painterResource(R.drawable.comment),
-                                contentDescription = "Comment"
+                                modifier = Modifier.padding(end = 8.dp),
+                                painter = painterResource(R.drawable.star),
+                                contentDescription = "Star"
                             )
                             Text(
-                                modifier = Modifier.padding(top = 3.dp, end = 4.dp),
-                                text = "kek",
+                                modifier = Modifier.padding(top = 2.dp),
+                                text = seller?.rate.toString(),
                                 color = Gray100,
                                 fontSize = 16.sp,
                                 fontFamily = Gilroy,
                                 fontWeight = FontWeight.Medium
                             )
-                            Text(
-                                modifier = Modifier.padding(top = 3.dp, end = 8.dp),
-                                text = GetDeclensionOfAWord(
-                                    num = 1,
-                                    one = "Отзыв",
-                                    two = "Отзыва",
-                                    five = "Отзывов",
-                                ),
-                                color = Gray100,
-                                fontSize = 10.sp,
-                                fontFamily = Gilroy,
-                                fontWeight = FontWeight.Light
-                            )
                         }
-
                         Row(
                             modifier = Modifier
-                                .weight(1f)
-                                .height(38.dp)
-                                .shadow(
-                                    elevation = 2.dp,
-                                    shape = RoundedCornerShape(15.dp)
+                                .padding(end = 16.dp)
+                                .height(40.dp)
+                                .border(
+                                    width = 1.dp,
+                                    color = Black10,
+                                    shape = RoundedCornerShape(16.dp)
                                 )
-                                .clip(RoundedCornerShape(15.dp))
-                                .background(Gray8),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
+                                .clip(RoundedCornerShape(16.dp))
+                                .padding(horizontal = 16.dp)
+                            ,
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Image(
-                                modifier = Modifier.padding(end = 4.dp),
-                                painter = painterResource(R.drawable.chat),
-                                contentDescription = "Comment"
+                                modifier = Modifier.padding(end = 8.dp),
+                                painter = painterResource(R.drawable.comments_blue),
+                                contentDescription = "Comments"
                             )
                             Text(
-                                modifier = Modifier.padding(top = 3.dp, end = 8.dp),
-                                text = "Связаться",
+                                modifier = Modifier.padding(top = 2.dp),
+                                text = "5",
                                 color = Gray100,
-                                fontSize = 10.sp,
+                                fontSize = 16.sp,
                                 fontFamily = Gilroy,
                                 fontWeight = FontWeight.Medium
                             )
                         }
+                        GradientButton(
+                            modifier = Modifier,
+                            fill = false,
+                            border = false,
+                            text = "Написать",
+                            isHaveChat = true,
+                            onClick = {
+                                if (authUserIdLong == -1L) setShowOops(true)
+                                else {
+                                    navToChatUser(seller!!.id)
+                                }
+                            }
+                        )
                     }
-
-                    Text(
-                        modifier = Modifier.padding(top = 16.dp),
-                        text = "Описание",
-                        color = Gray100,
-                        fontSize = 20.sp,
-                        fontFamily = Gilroy,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        modifier = Modifier.padding(top = 5.dp),
-                        text = product?.description ?: "",
-                        color = Gray100,
-                        fontSize = 14.sp,
-                        fontFamily = Gilroy,
-                        fontWeight = FontWeight.Light
-                    )
                 }
             }
         }
 
         GradientButton(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             fill = !inCart,
-            text = if (inCart) "В корзине" else "Купить сейчас",
-            roundSize = 12.dp,
+            text = if (inCart) "В корзине" else "В корзину",
             onClick = {
                 if (authUserIdLong == -1L) setShowOops(true)
                 else {
@@ -355,13 +363,8 @@ private fun Header(
                     navToHome()
                 }
             ,
-            painter = painterResource(R.drawable.back_arrow),
+            painter = painterResource(R.drawable.arrow_left_black),
             contentDescription = "Back"
-        )
-        Image(
-            modifier = Modifier,
-            painter = painterResource(R.drawable.shop),
-            contentDescription = "Shop"
         )
         Box(
             modifier = Modifier.padding(end = 16.dp),
@@ -376,7 +379,7 @@ private fun Header(
                             else navToFillCart()
                         }
                     },
-                painter = painterResource(R.drawable.cart),
+                painter = painterResource(R.drawable.cart_black),
                 contentDescription = "Cart"
             )
             if (countProductInCart != 0)
@@ -396,6 +399,8 @@ private fun Preview() {
         navToHome = {},
         navToFillCart = {},
         navToEmptyCart = {},
+        navToChatUser = {},
+        navToSeller = {},
         setShowOops = {}
     )
 }

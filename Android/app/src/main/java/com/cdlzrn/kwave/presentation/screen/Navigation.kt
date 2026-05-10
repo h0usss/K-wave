@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.zIndex
@@ -52,29 +53,22 @@ fun Navigation( modifier: Modifier = Modifier ) {
 
     val items: List<BottomNavBarItem> = listOf(
         BottomNavBarItem(
-            imageSelected = painterResource(R.drawable.logo_mini),
-            imageUnselected = painterResource(R.drawable.logo_mini_uncolored),
+            imageSelected = painterResource(R.drawable.main_select),
+            imageUnselected = painterResource(R.drawable.main_unsellect),
             label = "Главная",
             route = Home,
             selectedRoutes = listOf(Home::class)
         ),
         BottomNavBarItem(
-            imageSelected = painterResource(R.drawable.search),
-            imageUnselected = painterResource(R.drawable.search_uncolored),
-            label = "Поиск",
-            route = Search,
-            selectedRoutes = listOf(Search::class)
-        ),
-        BottomNavBarItem(
-            imageSelected = painterResource(R.drawable.chat),
-            imageUnselected = painterResource(R.drawable.chat_uncolored),
+            imageSelected = painterResource(R.drawable.chat_selected),
+            imageUnselected = painterResource(R.drawable.chat_unsellect),
             label = "Чат",
             route = Chat,
             selectedRoutes = listOf(Chat::class)
         ),
         BottomNavBarItem(
-            imageSelected = painterResource(R.drawable.shop),
-            imageUnselected = painterResource(R.drawable.shop_uncolored),
+            imageSelected = painterResource(R.drawable.shop_select),
+            imageUnselected = painterResource(R.drawable.shop_unsellected),
             label = "Магазин",
             route = ShopHome,
             selectedRoutes = listOf(
@@ -83,8 +77,8 @@ fun Navigation( modifier: Modifier = Modifier ) {
             )
         ),
         BottomNavBarItem(
-            imageSelected = painterResource(R.drawable.profile),
-            imageUnselected = painterResource(R.drawable.profile_uncolored),
+            imageSelected = painterResource(R.drawable.profile_unselected),
+            imageUnselected = painterResource(R.drawable.profile_unselected),
             label = "Профиль",
             route = Profile,
             selectedRoutes = listOf(Profile::class)
@@ -100,7 +94,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
     }
 
     Box(
-        modifier = modifier.fillMaxSize()
+        modifier = modifier.fillMaxSize().background(Color.White)
     ) {
         Box(
             modifier = Modifier.zIndex(1f),
@@ -250,6 +244,9 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                         }
                                     }
                                 },
+                                navToSearch = {
+                                    navController.navigate(Search)
+                                },
                                 navToProduct = { productId ->
                                     navController.navigate(ShopProduct(productId = productId))
                                 },
@@ -281,6 +278,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                     navToProduct = { productId ->
                                         navController.navigate(ShopProduct(productId = productId))
                                     },
+                                    navToSearch = {navController.navigate(Search)},
                                     setShowOops = setShowOops
                                 )
                             }
@@ -292,6 +290,8 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                     navToHome = { navController.popBackStack() },
                                     navToEmptyCart = { navController.navigate(ShopEmptyCart) },
                                     navToFillCart = { navController.navigate(ShopFillCart) },
+                                    navToChatUser = { userId -> },
+                                    navToSeller = { userId -> },
                                     setShowOops = setShowOops
                                 )
                             }

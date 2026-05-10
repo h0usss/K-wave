@@ -65,20 +65,17 @@ class HomeViewModel: ViewModel() {
     val sliderConfigArtistItemsFlow: Flow<SliderConfig<ArtistCardItem>> =
         getAllFollowed(authUserIdLong)
             .map { artistsList ->
-                val resultList = artistsList.map { artist ->
+                val resultList = mutableListOf<ArtistCardItem>()
+                resultList.add(ArtistCardItem(name = "plus"))
+
+                val artMList = artistsList.map { artist ->
                     ArtistCardItem(
                         id = artist.id,
                         name = artist.name,
                         imageResId = artist.avatar
                     )
                 }.toMutableList()
-                val size = resultList.size
-
-                resultList.add(ArtistCardItem(name = "plus"))
-
-                repeat(2 - size) {
-                    resultList.add(ArtistCardItem())
-                }
+                resultList.addAll(artMList)
                 resultList.toList()
 
                 SliderConfig(

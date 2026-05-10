@@ -45,6 +45,10 @@ class CartRepository(
         cartDao.deleteProductFromCart(toCartEntity(data))
     }
 
+    suspend fun deleteAllProductFromCart(userId: Long){
+        cartDao.deleteAllProductFromCart(userId)
+    }
+
     suspend fun deleteAllSelectedProduct(userId: Long){
         cartDao.deleteAllSelectedProduct(userId)
     }

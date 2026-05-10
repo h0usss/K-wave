@@ -2,6 +2,7 @@ package com.cdlzrn.kwave.presentation.asset
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.R
+import com.cdlzrn.kwave.presentation.theme.ui.Black10
 import com.cdlzrn.kwave.presentation.theme.ui.Black5
 import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
@@ -34,6 +36,8 @@ import com.cdlzrn.kwave.presentation.theme.ui.Purple
 fun GradientButton(
     modifier: Modifier = Modifier,
     fill: Boolean,
+    border: Boolean = false,
+    borderColor: Color = Black10,
     text: String,
     fontFamily: FontFamily = Gilroy,
     fontWeight: FontWeight = FontWeight.SemiBold,
@@ -41,7 +45,8 @@ fun GradientButton(
     roundSize: Dp = 6.dp,
     height: Dp = 40.dp,
     onClick: () -> Unit,
-    isHaveArrow: Boolean = false
+    isHaveArrow: Boolean = false,
+    isHaveChat: Boolean = false
 ) {
     Box(
         contentAlignment = Alignment.Center,
@@ -50,19 +55,27 @@ fun GradientButton(
             .height(height)
             .clip(RoundedCornerShape(roundSize))
             .clickable(onClick = onClick)
-            .background(Purple)
+            .background(if (fill && !border) Purple
+            else if (!fill && border) Color.White
+            else Black5)
             .then(
-                if (!fill) {
-                    Modifier
-                        .background(Black5)
-                } else {
-                    Modifier
-                }
+                if (border) Modifier.border(
+                    width = 1.dp,
+                    color = borderColor,
+                    shape = RoundedCornerShape(roundSize)
+                ) else Modifier
             )
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically
         ){
+            if (isHaveChat){
+                Image(
+                    modifier = Modifier.padding(end = 8.dp),
+                    painter = painterResource(R.drawable.chat_unsellect),
+                    contentDescription = "Chat"
+                )
+            }
             Text(
                 text = text,
                 fontFamily = fontFamily,
@@ -76,8 +89,8 @@ fun GradientButton(
             )
             if (isHaveArrow){
                 Image(
-                    modifier = Modifier.padding(start = 6.dp),
-                    painter = painterResource(R.drawable.mini_arrow_gradient),
+                    modifier = Modifier.padding(start = 8.dp),
+                    painter = painterResource(R.drawable.arrow_right_black),
                     contentDescription = "Arrow"
                 )
             }
@@ -93,11 +106,12 @@ private fun Preview() {
             modifier = Modifier.padding(bottom = 10.dp),
             fill = true,
             text = "Создать аккаунт",
-            onClick = {}
+            onClick = {},
         )
         GradientButton(
             modifier = Modifier.padding(bottom = 10.dp),
             fill = false,
+            border = true,
             text = "Вход",
             onClick = {}
         )

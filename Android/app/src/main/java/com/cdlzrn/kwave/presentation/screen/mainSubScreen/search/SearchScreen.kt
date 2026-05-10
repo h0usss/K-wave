@@ -1,5 +1,6 @@
-package com.cdlzrn.kwave.presentation.screen.mainSubScreen.search
+ package com.cdlzrn.kwave.presentation.screen.mainSubScreen.search
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,10 +9,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -21,11 +24,13 @@ import com.cdlzrn.kwave.data.model.ArtistCardItem
 import com.cdlzrn.kwave.data.model.SliderConfig
 import com.cdlzrn.kwave.presentation.asset.RowSlider
 import com.cdlzrn.kwave.presentation.asset.card.ArtistCard
-import com.cdlzrn.kwave.presentation.asset.getGradientTextStyle
+import com.cdlzrn.kwave.presentation.theme.ui.Black10
+import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.GochiHandCyrillic
+import com.cdlzrn.kwave.presentation.theme.ui.PurpleText
 
-@Composable
+ @Composable
 fun SearchScreen(modifier: Modifier = Modifier) {
     val scrollState = rememberScrollState()
 
@@ -58,29 +63,37 @@ fun SearchScreen(modifier: Modifier = Modifier) {
 
     Column(
         modifier = modifier
-            .verticalScroll(scrollState),
+            .verticalScroll(scrollState)
+            .background(Color.White)
+        ,
     ){
         Header()
 
-        Text(
-            modifier = Modifier
-                .padding(start = 16.dp, bottom = 18.dp),
-            text = "Узнай больше \nартистов",
-            style = getGradientTextStyle(),
-            fontSize = 32.sp,
-            fontFamily = Gilroy,
-            fontWeight = FontWeight.SemiBold
-        )
-
         Search(
             modifier = Modifier
-                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                .padding(start = 32.dp, end = 32.dp, bottom = 12.dp)
+        )
+
+        HorizontalDivider(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            thickness = 1.dp,
+            color = Black10
+        )
+
+        Text(
+            modifier = Modifier
+                .padding(top = 16.dp, start = 16.dp),
+            text = "Узнай больше артистов",
+            color = PurpleText,
+            fontSize = 24.sp,
+            fontFamily = Gilroy,
+            fontWeight = FontWeight.SemiBold
         )
 
         sliderConfigs.forEach{ config ->
             RowSlider(
                 modifier = Modifier
-                    .padding(bottom = 18.dp),
+                    .padding(16.dp),
                 config = config
             ) { item ->
                 ArtistCard(data = item)
@@ -103,7 +116,7 @@ private fun Header(
     ){
         Text(
             text = "Поиск",
-            style = getGradientTextStyle(),
+            color = Black80,
             fontSize = 36.sp,
             fontFamily = GochiHandCyrillic,
             fontWeight = FontWeight.Normal

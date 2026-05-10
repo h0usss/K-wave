@@ -52,16 +52,19 @@ class ShopHomeViewModel: ViewModel() {
     val sliderConfigArtistItemsFlow: Flow<SliderConfig<ArtistCardItem>> =
         getAllFollowed(authUserIdLong)
             .map { artistsList ->
+                var artists = mutableListOf<ArtistCardItem>()
+                artists.add(ArtistCardItem(name = "plus"))
+                artists.addAll(artistsList.map { artist ->
+                    ArtistCardItem(
+                        id = artist.id,
+                        name = artist.name,
+                        imageResId = artist.avatar
+                    )
+                })
+
                 SliderConfig(
-                    label = "Мои фандомы",
-                    isHaveArrow = true,
-                    items = artistsList.map { artist ->
-                        ArtistCardItem(
-                            id = artist.id,
-                            name = artist.name,
-                            imageResId = artist.avatar
-                        )
-                    }
+                    label = "Мои артисты",
+                    items = artists
                 )
             }
 
@@ -71,7 +74,7 @@ class ShopHomeViewModel: ViewModel() {
                 productList.groupBy { it.sellerName }.map { (productName, productsInGroup) ->
                     SliderConfig(
                         label = productName,
-                        isHaveArrow = true,
+                        isHaveButton = true,
                         items = productsInGroup.map { productData ->
                             ShopCardItem(
                                 id = productData.id,

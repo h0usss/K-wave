@@ -12,4 +12,5 @@ data class ProductInCartData(
     val dayBeforeDelivery: Int,
     val countInCart: Int,
     val isSelected: Boolean,
+    val sellerName: String,
 )

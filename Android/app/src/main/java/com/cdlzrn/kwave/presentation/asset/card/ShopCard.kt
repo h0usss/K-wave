@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -51,15 +52,18 @@ fun ShopCard(
 
     Column(
         modifier = modifier
-            .width(130.dp),
-        verticalArrangement = Arrangement.Top,
+            .width(140.dp)
+            .fillMaxHeight()
+        ,
+        verticalArrangement = Arrangement.SpaceBetween,
         horizontalAlignment = Alignment.Start
     ){
         Column(
             modifier = Modifier
                 .clickable{
                     onCardClick()
-                }
+                },
+            verticalArrangement = Arrangement.SpaceBetween,
         ){
             Box(
                 contentAlignment = Alignment.TopEnd
@@ -68,46 +72,46 @@ fun ShopCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(131.dp)
-                        .clip(RoundedCornerShape(20.dp)),
+                        .clip(RoundedCornerShape(8.dp)),
                     painter = painterResource(data.imageResId),
                     contentDescription = data.name,
                     contentScale = ContentScale.FillWidth
                 )
-                Image(
-                    modifier = Modifier
-                        .padding(10.dp),
-                    painter = painterResource(R.drawable.bookmark),
-                    contentDescription = "Bookmark"
-                )
+//                Image(
+//                    modifier = Modifier
+//                        .padding(10.dp),
+//                    painter = painterResource(R.drawable.red_like),
+//                    contentDescription = "Bookmark"
+//                )
             }
             Text(
                 modifier = Modifier
-                    .padding(top = 10.dp),
+                    .padding(top = 12.dp),
                 text = data.name,
                 color = Gray100,
-                fontSize = 12.sp,
+                fontSize = 14.sp,
                 fontFamily = Gilroy,
                 fontWeight = FontWeight.Light
             )
             Text(
                 modifier = Modifier
-                    .padding(top = 10.dp),
+                    .padding(top = 4.dp),
                 text = data.price.toString() + data.currency.symbol,
                 color = Gray100,
-                fontSize = 12.sp,
+                fontSize = 14.sp,
                 fontFamily = Gilroy,
                 fontWeight = FontWeight.Medium
             )
         }
         GradientButton(
             modifier = Modifier
-                .padding(top = 10.dp)
+                .padding(top = 14.dp)
                 .height(24.dp),
             fill = buttonFill,
             text = buttonText,
             fontWeight = FontWeight.Medium,
             fontSize = 12,
-            roundSize = 8.dp,
+            roundSize = 4.dp,
             onClick = {
                 if (onBuyClick(data.id, buttonFill))
                     buttonFill = !buttonFill

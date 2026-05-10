@@ -5,6 +5,7 @@ import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -13,11 +14,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -27,6 +25,7 @@ import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.data.model.BottomNavBarItem
 import com.cdlzrn.kwave.presentation.screen.Chat
 import com.cdlzrn.kwave.presentation.screen.Profile
+import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Gray70
 
@@ -46,11 +45,10 @@ fun BottomNavBar(
         modifier = modifier
             .fillMaxWidth()
             .shadow(50.dp, shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp))
-            .clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp))
             .background(Color.White),
         containerColor = Color.White,
         contentColor = Color.White,
-        tonalElevation = 7.dp
+        tonalElevation = 1.dp
     ){
         items.forEach { item ->
             val isSelected = currentRoute?.let { route ->
@@ -80,11 +78,9 @@ fun BottomNavBar(
                 },
                 label = {
                     Text(
+                        modifier = Modifier.offset(y = -(10.dp)),
                         text = item.label,
-                        style = TextStyle(
-                            brush = if (isSelected) getGradientBrush()
-                                    else SolidColor(Gray70)
-                        ),
+                        color = Black80,
                         fontSize = 12.sp,
                         fontFamily = Gilroy,
                         fontWeight = FontWeight.Medium

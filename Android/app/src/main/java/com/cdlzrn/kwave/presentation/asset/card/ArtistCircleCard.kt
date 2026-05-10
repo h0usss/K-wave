@@ -16,11 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.inset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -29,16 +25,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.ArtistCardItem
+import com.cdlzrn.kwave.presentation.asset.getGradientBrush
+import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
-import com.cdlzrn.kwave.presentation.theme.ui.Gray100
 import com.cdlzrn.kwave.presentation.theme.ui.Gray25
-import com.cdlzrn.kwave.presentation.theme.ui.Gray55
-import com.cdlzrn.kwave.presentation.theme.ui.Gray8
 
 @Composable
 fun ArtistCircleCard(
     modifier: Modifier = Modifier,
     data: ArtistCardItem = ArtistCardItem(),
+    onPlusClick: () -> Unit = {}
 ) {
     val isHavePlus = data.name == "plus"
     Column(
@@ -46,31 +42,15 @@ fun ArtistCircleCard(
     ) {
         Box(
             modifier = modifier
-                .size(100.dp)
+                .size(80.dp)
                 .then(
                     if (data.imageResId == -1) {
                         Modifier
-                            .drawBehind {
-                                val stroke = Stroke(
-                                    width = 3f,
-                                    pathEffect = PathEffect.dashPathEffect(
-                                        intervals = floatArrayOf(17f, 20f),
-                                        phase = 0f
-                                    )
-                                )
-
-                                inset(
-                                    horizontal = 3f / 2f,
-                                    vertical = 3f / 2f
-                                ) {
-                                    drawRoundRect(
-                                        color = Gray55,
-                                        size = this.size,
-                                        cornerRadius = CornerRadius(150f),
-                                        style = stroke
-                                    )
-                                }
-                            }
+                            .border(
+                                brush = getGradientBrush(),
+                                width = 1.dp,
+                                shape = CircleShape
+                            )
                     }
                     else {
                         Modifier
@@ -82,10 +62,10 @@ fun ArtistCircleCard(
                     }
                 )
                 .clip(CircleShape)
-                .background(Gray8)
+                .background(Color.White)
                 .clickable {
                     if (isHavePlus) {
-                        println("Click")
+                        onPlusClick()
                     }
                 },
             contentAlignment = Alignment.Center
@@ -100,7 +80,7 @@ fun ArtistCircleCard(
             }
             else if (isHavePlus) {
                 Image(
-                    painter = painterResource(R.drawable.plus_gradient),
+                    painter = painterResource(R.drawable.plus_main_black),
                     contentDescription = "addNewArtist"
                 )
             }
@@ -109,10 +89,10 @@ fun ArtistCircleCard(
             Text(
                 modifier = Modifier.padding(top = 8.dp),
                 text = data.name,
-                color = Gray100,
-                fontSize = 16.sp,
+                color = Black80,
+                fontSize = 14.sp,
                 fontFamily = Gilroy,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.Normal
             )
         }
     }

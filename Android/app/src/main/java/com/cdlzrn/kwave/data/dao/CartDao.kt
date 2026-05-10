@@ -37,6 +37,12 @@ interface CartDao {
     """)
     suspend fun deleteAllSelectedProduct(userId: Long)
 
+    @Query("""
+        DELETE FROM cart 
+        WHERE user_id = :userId
+    """)
+    suspend fun deleteAllProductFromCart(userId: Long)
+
     @Delete
     suspend fun deleteProductFromCart(data: CartEntity)
 

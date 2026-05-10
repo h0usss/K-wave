@@ -160,7 +160,7 @@ fun Interests(
                             navigateToMain()
                         },
                     textAlign = TextAlign.Start,
-                    text = "Далее",
+                    text = "Продолжить",
                     color = Color.White,
                     fontSize = 16.sp,
                     fontFamily = Gilroy,

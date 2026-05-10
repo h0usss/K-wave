@@ -12,17 +12,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -31,11 +33,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,18 +45,19 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.enums.Currency
 import com.cdlzrn.kwave.data.model.CartItem
-import com.cdlzrn.kwave.presentation.asset.CheckBoxCircle
+import com.cdlzrn.kwave.presentation.asset.CheckBox
 import com.cdlzrn.kwave.presentation.asset.GradientButton
-import com.cdlzrn.kwave.presentation.asset.getGradientBrush
-import com.cdlzrn.kwave.presentation.asset.getGradientTextStyle
-import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.ProductInCartCounter
+import com.cdlzrn.kwave.presentation.theme.ui.Black10
+import com.cdlzrn.kwave.presentation.theme.ui.Black80
+import com.cdlzrn.kwave.presentation.theme.ui.Error
+import com.cdlzrn.kwave.presentation.theme.ui.ErrorText
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
-import com.cdlzrn.kwave.presentation.theme.ui.Gray100
-import com.cdlzrn.kwave.presentation.theme.ui.Gray25
-import com.cdlzrn.kwave.presentation.theme.ui.Gray55
-import com.cdlzrn.kwave.presentation.utils.GetDeclensionOfAWord
+import com.cdlzrn.kwave.presentation.theme.ui.GochiHandCyrillic
+import com.cdlzrn.kwave.presentation.theme.ui.PurpleText
+import com.cdlzrn.kwave.presentation.theme.ui.RobotoMono
 import com.cdlzrn.kwave.presentation.viewmodel.FillCartViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun FillCart(
@@ -116,107 +119,114 @@ fun FillCart(
             .padding(top = 18.dp)
             .background(Color.White),
         horizontalAlignment = Alignment.Start
-    ){
-        item{
+    ) {
+        item {
             Header(
-                countProductInCart = productsCount.sum()
-            )
-
-            Text(
-                modifier = Modifier.padding(start = 16.dp),
-                text = "Корзина",
-                color = Gray100,
-                fontSize = 20.sp,
-                fontFamily = Gilroy,
-                fontWeight = FontWeight.SemiBold
+                onBackClick = { navToShopHome() }
             )
 
             Row(
-                modifier = Modifier.padding(start = 16.dp, top = 17.dp, bottom = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, top = 17.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                CheckBoxCircle(
-                    checked = allCheckbox,
-                    onClick = {
-                        val newValue = !allCheckbox
-                        productsCheckbox.replaceAll { newValue }
-                        products?.forEach {
-                            viewModel.updateCartData(
-                                it.id,
-                                it.countInCart,
-                                newValue
-                            )
+                Row {
+                    CheckBox(
+                        checked = allCheckbox,
+                        onCheckedChange = {
+                            val newValue = !allCheckbox
+                            productsCheckbox.replaceAll { newValue }
+                            products?.forEach {
+                                viewModel.updateCartData(
+                                    it.id,
+                                    it.countInCart,
+                                    newValue
+                                )
+                            }
                         }
-                    }
-                )
+                    )
+                    Text(
+                        modifier = Modifier.padding(start = 8.dp),
+                        text = "Выбрать все",
+                        color = Black80,
+                        fontSize = 14.sp,
+                        fontFamily = RobotoMono,
+                        fontWeight = FontWeight.Normal
+                    )
+                }
                 Text(
-                    modifier = Modifier.padding(start = 8.dp),
-                    text = "Выбрать все",
-                    style = getGradientTextStyle(),
-                    fontSize = 12.sp,
-                    fontFamily = Gilroy,
-                    fontWeight = FontWeight.Medium
+                    modifier = Modifier
+                        .padding(end = 16.dp)
+                        .clickable {
+                            viewModel.deleteAllProductFromCart()
+                            navToEmptyCart()
+                        },
+                    text = "очистить",
+                    color = ErrorText,
+                    fontSize = 14.sp,
+                    fontFamily = RobotoMono,
+                    fontWeight = FontWeight.Normal
                 )
+
             }
         }
 
         itemsIndexed(
             items = products ?: emptyList(),
-            key = { index, product -> product.id }
+            key = { _, product -> product.id }
         ) { index, product ->
-            ProductCard(
-                modifier = Modifier.padding(bottom = 6.dp),
-                product = product,
-                checked = product.isSelected,
-                count = productsCount[index],
-                onAddCount = {
-                    productsCount[index]++
-                    viewModel.updateCartData(
-                        product.id,
-                        productsCount[index],
-                        product.isSelected
-                    )
-                },
-                onSubCount = {
-                    productsCount[index]--.coerceAtLeast(0)
-                    viewModel.updateCartData(
-                        product.id,
-                        productsCount[index],
-                        product.isSelected
-                    )
-                },
-                onClickCheckbox = {
-                    viewModel.updateCartData(
-                        product.id,
-                        productsCount[index],
-                        !product.isSelected
-                    )
-                },
-                onClickTrashcan = {
+            val dismissState = rememberSwipeToDismissBoxState()
+
+            LaunchedEffect(dismissState.currentValue) {
+                if (dismissState.currentValue == SwipeToDismissBoxValue.EndToStart) {
                     viewModel.deleteProductFromCart(product.id)
-                    if (productsCount.size - 1 == 0) navToEmptyCart()
-                },
-                onClickToProduct = {
-                    navToProduct(product.id)
                 }
-            )
+            }
+
+            SwipeToDismissBox(
+                modifier = Modifier.animateItem(),
+                state = dismissState,
+                backgroundContent = {
+                    val color = when (dismissState.dismissDirection) {
+                        SwipeToDismissBoxValue.EndToStart -> Error
+                        else -> Color.Transparent
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(bottom = 6.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(color)
+                    )
+                },
+                enableDismissFromStartToEnd = false
+            ) {
+                ProductCard(
+                    modifier = Modifier.padding(bottom = 6.dp),
+                    product = product,
+                    checked = product.isSelected,
+                    onClickCheckbox = {
+                        viewModel.updateCartData(
+                            product.id,
+                            productsCount[index],
+                            !product.isSelected
+                        )
+                    },
+                    onClickToProduct = {
+                        navToProduct(product.id)
+                    }
+                )
+            }
         }
 
-        item{
+        item {
             Total(
                 modifier = Modifier.padding(top = 6.dp),
                 navToPayment = navToPayment,
                 countProductToBuy = totalItemCount,
                 totalPrice = totalPrice
-            )
-            Image(
-                modifier = Modifier
-                    .padding(start = 26.dp, top = 30.dp, bottom = 19.dp)
-                    .clickable {
-                        navToShopHome()
-                    },
-                painter = painterResource(R.drawable.back_arrow_circle),
-                contentDescription = "Back arrow circle"
             )
         }
     }
@@ -225,39 +235,37 @@ fun FillCart(
 @Composable
 private fun Header(
     modifier: Modifier = Modifier,
-    countProductInCart: Int
+    onBackClick: () -> Unit
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(top = 20.dp, bottom = 30.dp),
+            .padding(top = 20.dp, bottom = 28.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
-    ){
+    ) {
         Image(
-            modifier = Modifier.padding(start = 16.dp),
-            painter = painterResource(R.drawable.menu),
-            contentDescription = "Menu"
+            modifier = Modifier.clickable {
+                onBackClick()
+            },
+            painter = painterResource(R.drawable.arrow_left_black),
+            contentDescription = "Back"
         )
-        Image(
-            painter = painterResource(R.drawable.shop),
-            contentDescription = "Shop"
+        Text(
+            text = "Корзина",
+            color = Black80,
+            fontSize = 36.sp,
+            fontFamily = GochiHandCyrillic,
+            fontWeight = FontWeight.Light
         )
-        Box(
-            contentAlignment = Alignment.TopEnd
-        ){
-            Image(
-                modifier = Modifier.padding(end = 16.dp),
-                painter = painterResource(R.drawable.cart),
-                contentDescription = "Cart"
-            )
-            if (countProductInCart != 0)
-                ProductInCartCounter(
-                    modifier = Modifier.padding(top = 8.dp, end = 21.dp),
-                    count = countProductInCart
-                )
-        }
+        Text(
+            text = "",
+            color = Black80,
+            fontSize = 36.sp,
+            fontFamily = GochiHandCyrillic,
+            fontWeight = FontWeight.Light
+        )
     }
 }
 
@@ -266,176 +274,72 @@ private fun ProductCard(
     modifier: Modifier = Modifier,
     product: CartItem,
     checked: Boolean,
-    count: Int,
-    onAddCount: () -> Unit,
-    onSubCount: () -> Unit,
     onClickToProduct: () -> Unit,
     onClickCheckbox: () -> Unit,
-    onClickTrashcan: () -> Unit,
 ) {
-    Column(
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(152.dp)
-            .shadow(
-                elevation = 4.dp,
-                shape = RoundedCornerShape(15.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .border(
+                width = 1.dp,
+                color = Black10,
+                shape = RoundedCornerShape(16.dp)
             )
-            .clip(RoundedCornerShape(15.dp))
             .background(Color.White)
-            .padding(16.dp)
-        ,
-        verticalArrangement = Arrangement.SpaceBetween
-    ){
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-        ){
-            CheckBoxCircle(
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row{
+            CheckBox(
                 modifier = Modifier.padding(top = 32.dp),
                 checked = checked,
-                onClick = { onClickCheckbox() }
+                onCheckedChange = { onClickCheckbox() }
             )
             Image(
                 modifier = Modifier
-                    .height(80.dp)
-                    .width(71.dp)
-                    .padding(start = 7.dp)
+                    .padding(start = 12.dp)
+                    .size(80.dp)
                     .clip(RoundedCornerShape(15.dp))
-                    .clickable{
+                    .clickable {
                         onClickToProduct()
-                    }
-                ,
+                    },
                 painter = painterResource(product.imageResId),
                 contentDescription = product.name,
                 contentScale = ContentScale.FillBounds
             )
             Column(
-                modifier = Modifier.padding(start = 10.dp),
-            ){
+                modifier = Modifier.padding(start = 12.dp, top = 2.dp),
+            ) {
                 Text(
-                    modifier = Modifier.padding(bottom = 8.dp),
-                    text = (product.price * count.coerceAtLeast(1)).toString() + product.currency.symbol,
-                    style = getGradientTextStyle(),
-                    fontSize = 14.sp,
+                    modifier = Modifier,
+                    text = product.name,
+                    color = Black80,
+                    fontSize = 16.sp,
                     fontFamily = Gilroy,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
                     modifier = Modifier,
-                    text = product.name,
-                    color = Gray100,
+                    text = product.sellerName,
+                    color = Black80,
                     fontSize = 14.sp,
-                    fontFamily = Gilroy,
-                    fontWeight = FontWeight.SemiBold
+                    fontFamily = RobotoMono,
+                    fontWeight = FontWeight.Light
                 )
             }
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ){
-            Row(
-                modifier = Modifier,
-            ){
-                Image(
-                    modifier = Modifier.padding(end = 9.dp),
-                    painter = painterResource(R.drawable.bookmark_uncolor),
-                    contentDescription = "Bookmark uncolor"
-                )
-                Image(
-                    modifier = Modifier
-                        .clickable{
-                            onClickTrashcan()
-                        }
-                    ,
-                    painter = painterResource(R.drawable.trashcan),
-                    contentDescription = "Trashcan"
-                )
-            }
-            Counter(
-                count = count,
-                onAdd = onAddCount,
-                onSub = onSubCount,
-            )
-        }
+        Text(
+            modifier = Modifier,
+            text = product.price.toString() + product.currency.symbol,
+            color = PurpleText,
+            fontSize = 16.sp,
+            fontFamily = Gilroy,
+            fontWeight = FontWeight.SemiBold
+        )
     }
 }
-
-//TODO: Анимацию добавить
-@Composable
-private fun Counter(
-    modifier: Modifier = Modifier,
-    count: Int,
-    onAdd: () -> Unit,
-    onSub: () -> Unit
-) {
-    if (count > 0){
-        Row(
-            modifier = modifier
-                .border(
-                    width = 1.dp,
-                    brush = getGradientBrush(),
-                    shape = RoundedCornerShape(8.dp)
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ){
-            Image(
-                modifier = Modifier
-                    .padding(start = 12.dp, top = 2.dp, bottom = 2.dp)
-                    .clickable {
-                        onSub()
-                    }
-                ,
-                painter = painterResource(R.drawable.minus),
-                contentDescription = "Minus"
-            )
-            Text(
-                modifier = Modifier.padding(horizontal = 20.dp),
-                text = count.toString(),
-                color = Gray100,
-                fontSize = 14.sp,
-                fontFamily = Gilroy,
-                fontWeight = FontWeight.SemiBold
-            )
-            Image(
-                modifier = Modifier
-                    .padding(top = 4.dp, end = 12.dp, bottom = 4.dp)
-                    .size(16.dp)
-                    .clickable {
-                        onAdd()
-                    }
-                ,
-                painter = painterResource(R.drawable.plus_gradient),
-                contentDescription = "Plus gradient"
-            )
-        }
-    }
-    else{
-        Box(
-            modifier = modifier
-                .border(
-                    width = 1.dp,
-                    color = Gray25,
-                    shape = RoundedCornerShape(8.dp)
-                )
-        ){
-            Image(
-                modifier = Modifier
-                    .padding(4.dp)
-                    .size(16.dp)
-                    .clickable {
-                        onAdd()
-                    }
-                ,
-                painter = painterResource(R.drawable.plus_gradient),
-                contentDescription = "Plus gradient"
-            )
-        }
-    }
-}
-
 
 @Composable
 private fun Total(
@@ -449,41 +353,26 @@ private fun Total(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(152.dp)
-            .shadow(
-                elevation = 4.dp,
-                shape = RoundedCornerShape(15.dp)
-            )
-            .clip(RoundedCornerShape(15.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(Color.White)
-            .padding(12.dp)
-        ,
-    ){
+            .border(
+                width = 1.dp,
+                color = Black10,
+                shape = RoundedCornerShape(16.dp)
+            )
+            .padding(16.dp),
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 9.dp),
+                .padding(bottom = 16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
-        ){
+        ) {
             Text(
-                modifier = Modifier,
-                text = "Ваша корзина",
-                color = Gray100,
-                fontSize = 14.sp,
-                fontFamily = Gilroy,
-                fontWeight = FontWeight.SemiBold
-            )
-            Text(
-                modifier = Modifier,
-                text = "$countProductToBuy ${GetDeclensionOfAWord(
-                    num = countProductToBuy,
-                    one = "товар",
-                    two = "товара",
-                    five = "товаров"
-                )}",
-                color = Gray55,
-                fontSize = 10.sp,
+                text = "Итого",
+                color = Black80,
+                fontSize = 18.sp,
                 fontFamily = Gilroy,
                 fontWeight = FontWeight.SemiBold
             )
@@ -491,59 +380,29 @@ private fun Total(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 9.dp),
+                .padding(bottom = 16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
-        ){
+        ) {
             Text(
                 modifier = Modifier,
                 text = "Товары ($countProductToBuy)",
-                color = Gray100,
-                fontSize = 12.sp,
+                color = Black80,
+                fontSize = 14.sp,
                 fontFamily = Gilroy,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.Light
             )
             Text(
                 modifier = Modifier,
                 text = totalPrice.toString() + currency.symbol,
-                color = Gray100,
-                fontSize = 14.sp,
+                color = PurpleText,
+                fontSize = 16.sp,
                 fontFamily = Gilroy,
                 fontWeight = FontWeight.SemiBold
             )
         }
 
-        HorizontalDivider(
-            modifier = Modifier.padding(start = 6.dp, bottom = 9.dp),
-            thickness = 1.dp,
-            color = Gray55
-        )
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ){
-            Text(
-                modifier = Modifier,
-                text = "Итого",
-                color = Gray100,
-                fontSize = 12.sp,
-                fontFamily = Gilroy,
-                fontWeight = FontWeight.Medium
-            )
-            Text(
-                modifier = Modifier,
-                text = totalPrice.toString() + currency.symbol,
-                color = Gray100,
-                fontSize = 14.sp,
-                fontFamily = Gilroy,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
         GradientButton(
-            modifier = Modifier.padding(top = 16.dp),
             fill = true,
             text = "Перейти к оформлению",
             roundSize = 10.dp,
@@ -552,4 +411,15 @@ private fun Total(
             }
         )
     }
+}
+
+@Preview
+@Composable
+private fun Preview() {
+    ProductCard(
+        product = CartItem(countInCart = 1, deliveryPrice = 0, isSelected = true, id = 0, price = 0, name = "", currency = Currency.RUB, imageResId = 0, sellerName = ""),
+        checked = true,
+        onClickToProduct = {},
+        onClickCheckbox = {}
+    )
 }

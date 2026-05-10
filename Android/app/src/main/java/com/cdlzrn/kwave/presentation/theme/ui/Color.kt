@@ -24,6 +24,7 @@ val Black100 = Color(0xff000000)
 
 val Purple = Color(0xFF8B5CF6)
 val PurpleText = Color(0xFF7C3AED)
+val PurpleBorder = Color(0xFFC4B5FD)
 
 val Splash: Color = Color(0xFF972FE9)
 val Gradient: Color = Color(0xFF972FE9)

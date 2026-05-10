@@ -17,6 +17,7 @@ data class CartItem(
     val id: Long = 0L,
     val price: Int = 9999,
     val name: String = "Aboba",
+    val sellerName: String,
     val currency: Currency = Currency.RUB,
     val imageResId: Int = R.drawable.ic_launcher_background,
     val countInCart: Int,
