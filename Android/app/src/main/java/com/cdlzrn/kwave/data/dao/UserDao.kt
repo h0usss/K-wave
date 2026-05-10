@@ -65,11 +65,12 @@ interface UserDao {
             u.mail AS mail,
             u.nick_name AS nickName,
             u.rate AS rate,
-            u.date_of_birth AS dateOfBirth
+            u.date_of_birth AS dateOfBirth,
+            u.is_group AS isGroup
         FROM user AS u
         WHERE u.id = :id
     """)
-    fun getUserDataById(id: Long): Flow<UserData>
+    fun getUserDataById(id: Long): Flow<UserData?>
 
     @Query("""
         SELECT * 
@@ -107,7 +108,8 @@ interface UserDao {
             u.mail, 
             u.nick_name AS nickName, 
             u.rate, 
-            u.date_of_birth AS dateOfBirth
+            u.date_of_birth AS dateOfBirth,
+            u.is_group AS isGroup
             
         FROM user_follow AS f1
         INNER JOIN user_follow AS f2 ON f1.followed_id = f2.follower_id

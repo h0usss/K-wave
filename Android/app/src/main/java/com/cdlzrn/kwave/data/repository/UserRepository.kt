@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlin.collections.map
 
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -50,7 +49,7 @@ class UserRepository(
         return toUserData(user)
     }
 
-    fun getUserDataById(userId: Long): Flow<UserData>{
+    fun getUserDataById(userId: Long): Flow<UserData?>{
         return userDao.getUserDataById(userId)
     }
 

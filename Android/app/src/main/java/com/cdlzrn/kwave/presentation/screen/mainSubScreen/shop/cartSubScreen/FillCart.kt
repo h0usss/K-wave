@@ -24,7 +24,6 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -49,7 +48,6 @@ import com.cdlzrn.kwave.presentation.asset.CheckBox
 import com.cdlzrn.kwave.presentation.asset.GradientButton
 import com.cdlzrn.kwave.presentation.theme.ui.Black10
 import com.cdlzrn.kwave.presentation.theme.ui.Black80
-import com.cdlzrn.kwave.presentation.theme.ui.Error
 import com.cdlzrn.kwave.presentation.theme.ui.ErrorText
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.GochiHandCyrillic
@@ -177,20 +175,22 @@ fun FillCart(
             items = products ?: emptyList(),
             key = { _, product -> product.id }
         ) { index, product ->
-            val dismissState = rememberSwipeToDismissBoxState()
-
-            LaunchedEffect(dismissState.currentValue) {
-                if (dismissState.currentValue == SwipeToDismissBoxValue.EndToStart) {
-                    viewModel.deleteProductFromCart(product.id)
+            @Suppress("DEPRECATION")
+            val dismissState = rememberSwipeToDismissBoxState(
+                confirmValueChange = { dismissValue ->
+                    if (dismissValue == SwipeToDismissBoxValue.EndToStart) {
+                        viewModel.deleteProductFromCart(product.id)
+                        true
+                    } else false
                 }
-            }
+            )
 
             SwipeToDismissBox(
                 modifier = Modifier.animateItem(),
                 state = dismissState,
                 backgroundContent = {
                     val color = when (dismissState.dismissDirection) {
-                        SwipeToDismissBoxValue.EndToStart -> Error
+                        SwipeToDismissBoxValue.EndToStart -> ErrorText
                         else -> Color.Transparent
                     }
                     Box(

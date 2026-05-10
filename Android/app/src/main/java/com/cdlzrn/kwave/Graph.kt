@@ -7,6 +7,7 @@ import com.cdlzrn.kwave.data.dataStore.SessionManager
 import com.cdlzrn.kwave.data.database.AppDataBase
 import com.cdlzrn.kwave.data.repository.AuthRepository
 import com.cdlzrn.kwave.data.repository.CartRepository
+import com.cdlzrn.kwave.data.repository.ChatRepository
 import com.cdlzrn.kwave.data.repository.PostRepository
 import com.cdlzrn.kwave.data.repository.ProductRepository
 import com.cdlzrn.kwave.data.repository.UserRepository
@@ -50,6 +51,11 @@ object Graph {
     val postRepository by lazy {
         PostRepository(
             postDao = db.postDao()
+        )
+    }
+    val chatRepository by lazy {
+        ChatRepository(
+            messageDao = db.messageDao()
         )
     }
 

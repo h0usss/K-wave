@@ -34,6 +34,7 @@ import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.BottomNavBarItem
 import com.cdlzrn.kwave.presentation.asset.BottomNavBar
 import com.cdlzrn.kwave.presentation.asset.Oops
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.chat.AllChatsScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.chat.ChatScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.home.HomeScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileScreen
@@ -64,7 +65,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
             imageUnselected = painterResource(R.drawable.chat_unsellect),
             label = "Чат",
             route = Chat,
-            selectedRoutes = listOf(Chat::class)
+            selectedRoutes = listOf(Chat::class, ChatDetail::class)
         ),
         BottomNavBarItem(
             imageSelected = painterResource(R.drawable.shop_select),
@@ -254,7 +255,29 @@ fun Navigation( modifier: Modifier = Modifier ) {
                             )
                         }
                         composable<Search> { SearchScreen() }
-                        composable<Chat> { ChatScreen() }
+                        composable<Chat> { 
+                            AllChatsScreen(
+                                onChatClick = { userId ->
+                                    navController.navigate(ChatDetail(userId = userId))
+                                }
+                            ) 
+                        }
+                        composable<ChatDetail> {
+                            val userId = it.toRoute<ChatDetail>().userId
+                            
+                            DisposableEffect(Unit) {
+                                isBottomNavBarShow = false
+                                onDispose {
+                                    isBottomNavBarShow = true
+                                }
+                            }
+                            
+                            ChatScreen(
+                                otherUserId = userId,
+                                onBackClick = { navController.popBackStack() },
+                                onUserClick = { /* TODO: Nav to user profile */ }
+                            )
+                        }
                         composable<Profile> {
                             ProfileScreen(
                                 navToCreateOrLogin = {
@@ -290,7 +313,9 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                     navToHome = { navController.popBackStack() },
                                     navToEmptyCart = { navController.navigate(ShopEmptyCart) },
                                     navToFillCart = { navController.navigate(ShopFillCart) },
-                                    navToChatUser = { userId -> },
+                                    navToChatUser = { userId -> 
+                                        navController.navigate(ChatDetail(userId = userId))
+                                    },
                                     navToSeller = { userId -> },
                                     setShowOops = setShowOops
                                 )

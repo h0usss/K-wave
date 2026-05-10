@@ -31,7 +31,10 @@ object Chat:ScreensRoutes
 @Serializable
 object Profile:ScreensRoutes
 
-
+@Serializable
+data class ChatDetail(
+    val userId: Long
+):ScreensRoutes
 
 @Serializable
 object ShopActivities:ScreensRoutes

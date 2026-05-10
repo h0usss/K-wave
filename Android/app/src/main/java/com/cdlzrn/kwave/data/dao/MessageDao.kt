@@ -1,0 +1,28 @@
+package com.cdlzrn.kwave.data.dao
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import com.cdlzrn.kwave.data.entity.MessageEntity
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface MessageDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(message: MessageEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(messages: List<MessageEntity>)
+
+    @Query("""
+        SELECT * FROM messages 
+        WHERE (sender_id = :userId AND receiver_id = :otherId) 
+           OR (sender_id = :otherId AND receiver_id = :userId)
+        ORDER BY timestamp DESC
+    """)
+    fun getMessagesBetweenUsers(userId: Long, otherId: Long): Flow<List<MessageEntity>>
+
+    @Query("SELECT * FROM messages WHERE sender_id = :userId OR receiver_id = :userId ORDER BY timestamp DESC")
+    fun getAllMessagesForUser(userId: Long): Flow<List<MessageEntity>>
+}

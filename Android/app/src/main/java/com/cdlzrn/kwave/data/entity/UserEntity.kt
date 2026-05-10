@@ -26,21 +26,5 @@ data class UserEntity(
     @ColumnInfo(name = "password_hash") val passwordHash: String,
     @ColumnInfo(name = "date_of_birth") val dateOfBirth: LocalDate,
     @ColumnInfo(name = "is_artist")     val isArtist: Boolean = false,
+    @ColumnInfo(name = "is_group")      val isGroup: Boolean = false,
 )
-
-//data class UserWithAllData(
-//    @Embedded val user: UserEntity,
-//    @Relation(parentColumn = "id", entityColumn = "author_id") val posts: List<PostEntity>,
-//    @Relation(parentColumn = "id", entityColumn = "seller_id") val products: List<ProductEntity>,
-//    @Relation(
-//        entity = UserEntity::class,
-//        parentColumn = "id",
-//        entityColumn = "id",
-//        associateBy = Junction(
-//            value = UserFollowEntity::class,
-//            parentColumn = "followerId",
-//            entityColumn = "followedId"
-//        )
-//    )
-//    val followed: List<UserEntity>,
-//)

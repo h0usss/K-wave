@@ -46,7 +46,7 @@ class ProfileViewModel: ViewModel() {
         return postRepository.getPostsByUser(userId = userId)
     }
 
-    fun getUserData(userId: Long): Flow<UserData> {
+    fun getUserData(userId: Long): Flow<UserData?> {
         return userRepository.getUserDataById(userId)
     }
 

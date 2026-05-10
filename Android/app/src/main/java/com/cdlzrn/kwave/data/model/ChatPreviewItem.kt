@@ -13,5 +13,5 @@ data class ChatPreviewItem(
 )
 
 enum class ChatType {
-    DIALOG, GROUP
+    DIALOG, GROUP, ALL
 }

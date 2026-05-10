@@ -1,13 +1,13 @@
 package com.cdlzrn.kwave.presentation.screen.mainSubScreen.chat
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,18 +25,18 @@ import com.cdlzrn.kwave.data.model.ChatPreviewItem
 import com.cdlzrn.kwave.data.model.ChatType
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Gray100
-import com.cdlzrn.kwave.presentation.theme.ui.Gray42
 
 
-//TODO: Со временем разобраться
 @Composable
 fun ChatPreview(
     modifier: Modifier = Modifier,
-    data: ChatPreviewItem
+    data: ChatPreviewItem,
+    onClick: (Long) -> Unit = {}
 ) {
     Column (
         modifier = modifier
             .fillMaxWidth()
+            .clickable { onClick(data.id) }
     ){
         Row(
             modifier = Modifier
@@ -98,12 +98,6 @@ fun ChatPreview(
                 }
             }
         }
-
-        HorizontalDivider(
-            modifier = Modifier.padding(start = 44.dp),
-            thickness = 1.dp,
-            color = Gray42
-        )
     }
 }
 

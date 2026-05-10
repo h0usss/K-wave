@@ -1,6 +1,7 @@
 package com.cdlzrn.kwave.presentation.screen.mainSubScreen.chat
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
@@ -18,26 +19,37 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.cdlzrn.kwave.presentation.asset.getGradientBrush
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
+import com.cdlzrn.kwave.presentation.theme.ui.Purple
+import com.cdlzrn.kwave.presentation.theme.ui.PurpleBGCounter
+import com.cdlzrn.kwave.presentation.theme.ui.PurpleBorderCounter
+import com.cdlzrn.kwave.presentation.theme.ui.PurpleText
 
 @Composable
 fun NotificationsCount(
     modifier: Modifier = Modifier,
-    count: Int
+    count: Int,
+    isActive: Boolean = false
 ) {
     Box(
         modifier = modifier
             .height(16.dp)
             .defaultMinSize(minWidth = 16.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(brush = getGradientBrush()),
+            .border(
+                width = 1.dp,
+                color = if (isActive) PurpleText else PurpleBorderCounter,
+                shape = RoundedCornerShape(16.dp)
+            )
+            .background(
+                color = if (isActive) Purple else PurpleBGCounter
+            ),
         contentAlignment = Alignment.Center
     ){
         Text(
             modifier = Modifier.padding(top = 3.dp, bottom = 2.dp, start = 3.dp, end = 3.dp),
             text = count.toString(),
-            color = Color.White,
+            color = if (isActive) Color.White else PurpleText,
             fontSize = 10.sp,
             fontFamily = Gilroy,
             fontWeight = FontWeight.Medium,

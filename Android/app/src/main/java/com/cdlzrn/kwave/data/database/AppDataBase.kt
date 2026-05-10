@@ -15,12 +15,14 @@ import com.cdlzrn.kwave.data.converter.CurrencyConverter
 import com.cdlzrn.kwave.data.converter.LocalDateConverter
 import com.cdlzrn.kwave.data.converter.LocalDateTimeConverter
 import com.cdlzrn.kwave.data.dao.CartDao
+import com.cdlzrn.kwave.data.dao.MessageDao
 import com.cdlzrn.kwave.data.dao.PostDao
 import com.cdlzrn.kwave.data.dao.ProductDao
 import com.cdlzrn.kwave.data.dao.UserDao
 import com.cdlzrn.kwave.data.dao.UserFollowDao
 import com.cdlzrn.kwave.data.entity.CartEntity
 import com.cdlzrn.kwave.data.entity.CommentEntity
+import com.cdlzrn.kwave.data.entity.MessageEntity
 import com.cdlzrn.kwave.data.entity.PostEntity
 import com.cdlzrn.kwave.data.entity.ProductEntity
 import com.cdlzrn.kwave.data.entity.UserEntity
@@ -32,6 +34,7 @@ import kotlinx.coroutines.launch
 import org.mindrot.jbcrypt.BCrypt
 import java.time.LocalDate
 import java.time.LocalDateTime
+import kotlin.random.Random
 
 @TypeConverters( value = [
     LocalDateTimeConverter::class,
@@ -45,8 +48,9 @@ import java.time.LocalDateTime
         CartEntity::class,
         ProductEntity::class,
         CommentEntity::class,
-        UserFollowEntity::class],
-    version = 1,
+        UserFollowEntity::class,
+        MessageEntity::class],
+    version = 2,
     exportSchema = false
 )
 abstract class AppDataBase: RoomDatabase() {
@@ -55,6 +59,7 @@ abstract class AppDataBase: RoomDatabase() {
     abstract fun cartDao(): CartDao
     abstract fun productDao(): ProductDao
     abstract fun followDao(): UserFollowDao
+    abstract fun messageDao(): MessageDao
 
     companion object{
         @Volatile
@@ -90,7 +95,9 @@ abstract class AppDataBase: RoomDatabase() {
                     populateDatabase(
                         database.userDao(),
                         database.postDao(),
-                        database.productDao()
+                        database.productDao(),
+                        database.messageDao(),
+                        database.followDao()
                     )
                 } ?: Log.e("KwaveDB", "Fatal: AppDataBase INSTANCE was null after creation.")
             }
@@ -102,11 +109,70 @@ abstract class AppDataBase: RoomDatabase() {
 suspend fun populateDatabase(
     userDao: UserDao,
     postDao: PostDao,
-    productDao: ProductDao
+    productDao: ProductDao,
+    messageDao: MessageDao,
+    followDao: UserFollowDao
 ) {
     val usersIds: List<Long> = fillUsers(userDao)
     fillProducts(productDao, usersIds)
     fillPosts(postDao, usersIds)
+    fillFollows(followDao, usersIds)
+    fillMessages(messageDao, usersIds)
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+private suspend fun fillFollows(followDao: UserFollowDao, userIds: List<Long>) {
+    val follows = mutableListOf<UserFollowEntity>()
+    for (i in 0 until 5) {
+        for (j in 0 until userIds.size) {
+            if (i == j) continue
+            follows.add(UserFollowEntity(followerId = userIds[i], followedId = userIds[j]))
+            follows.add(UserFollowEntity(followerId = userIds[j], followedId = userIds[i]))
+        }
+    }
+    followDao.insertAllFollows(follows)
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+private suspend fun fillMessages(messageDao: MessageDao, userIds: List<Long>) {
+    val randomMessages = listOf(
+        "Жду твоего ответа!", "Спасибо за отзыв!", "Я: напиши, когда освободишься...",
+        "Спокойной ночи~", "как дела у вас, ребят?", "Я: вы уже видели dance практику? Хочу выучить партию Чанбина",
+        "Привет!", "Как дела?", "Что нового?", "Пойдем гулять?", "Удачи!", "Круто!", "Где ты?", "Ага", "Ок"
+    )
+
+    val messages = mutableListOf<MessageEntity>()
+    
+    val sellerId = userIds[25]
+    val imId = userIds[26]
+    val yunaId = userIds[27]
+    val btsGroupId = userIds[29]
+    messages.add(MessageEntity(senderId = yunaId, receiverId = imId, text = "Привет! Как дела?", timestamp = LocalDateTime.now().minusHours(2)))
+    messages.add(MessageEntity(senderId = imId, receiverId = yunaId, text = "Все супер! Ты как?", timestamp = LocalDateTime.now().minusHours(1)))
+
+    messages.add(MessageEntity(senderId = sellerId, receiverId = imId, text = "Ваш заказ готов!", timestamp = LocalDateTime.now().minusHours(5)))
+    messages.add(MessageEntity(senderId = imId, receiverId = sellerId, text = "Спасибо! Скоро буду", timestamp = LocalDateTime.now().minusHours(4)))
+
+    messages.add(MessageEntity(senderId = imId, receiverId = btsGroupId, text = "Всем привет в группе BTS!", timestamp = LocalDateTime.now().minusMinutes(30)))
+    messages.add(MessageEntity(senderId = yunaId, receiverId = btsGroupId, text = "Обожаю BTS <3", timestamp = LocalDateTime.now().minusMinutes(25)))
+    messages.add(MessageEntity(senderId = sellerId, receiverId = btsGroupId, text = "Кто идет на концерт?", timestamp = LocalDateTime.now().minusMinutes(20)))
+
+    for (i in 0 until 5) {
+        for (j in i + 1 until 10) {
+            val count = Random.nextInt(1, 4)
+            for (k in 0 until count) {
+                messages.add(
+                    MessageEntity(
+                        senderId = userIds[Random.nextInt(0, 10)],
+                        receiverId = userIds[Random.nextInt(0, 10)],
+                        text = randomMessages.random(),
+                        timestamp = LocalDateTime.now().minusMinutes(Random.nextLong(1, 2880))
+                    )
+                )
+            }
+        }
+    }
+    messageDao.insertAll(messages)
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -115,7 +181,7 @@ private suspend fun fillUsers(userDao: UserDao): List<Long> {
         "The Boyz", "aespa", "DAY6", "TREASURE", "Kep1er", "Jay Park", "P1Harmony",
         "IVE", "Super Junior", "NCT DREAM", "RIIZE", "WINNER", "SEVENTEEN", "TAN",
         "New Jeans", "EXO", "PSY", "&TEAM", "KARD", "ENHYPEN", "Jessi", "Shine",
-        "BTS", "The Rose", "Ateez"
+        "BTS", "The Rose", "Ateez", "Тася", "Продавец", "Yuna", "Женя"
     )
     val avatars = listOf(
         R.drawable.interests_0, R.drawable.interests_1, R.drawable.interests_2,
@@ -125,69 +191,60 @@ private suspend fun fillUsers(userDao: UserDao): List<Long> {
         R.drawable.interests_12, R.drawable.interests_13, R.drawable.interests_14,
         R.drawable.interests_15, R.drawable.interests_16, R.drawable.interests_17,
         R.drawable.interests_18, R.drawable.interests_19, R.drawable.interests_20,
-        R.drawable.interests_21, R.drawable.bts, R.drawable.the_rose, R.drawable.ateez
+        R.drawable.interests_21, R.drawable.bts, R.drawable.the_rose, R.drawable.ateez,
+        R.drawable.tasua, R.drawable.seller_image, R.drawable.yuna, R.drawable.avatar_2
     )
     val mails = listOf(
-        "The_Boyz@gmail.com",
-        "aespa@gmail.com",
-        "DAY6@gmail.com",
-        "TREASURE@gmail.com",
-        "Kep1er@gmail.com",
-        "Jay_Park@gmail.com",
-        "P1Harmony@gmail.com",
-        "IVE@gmail.com",
-        "Super_Junior@gmail.com",
-        "NCT_DREAM@gmail.com",
-        "RIIZE@gmail.com",
-        "WINNER@gmail.com",
-        "SEVENTEEN@gmail.com",
-        "TAN@gmail.com",
-        "New_Jeans@gmail.com",
-        "EXO@gmail.com",
-        "PSY@gmail.com",
-        "&TEAM@gmail.com",
-        "KARD@gmail.com",
-        "ENHYPEN@gmail.com",
-        "Jessi@gmail.com",
-        "Shine@gmail.com",
-        "BTS@gmail.com",
-        "TheRose@gmail.com",
-        "Ateez@gmail.com",
+        "The_Boyz@gmail.com", "aespa@gmail.com", "DAY6@gmail.com", "TREASURE@gmail.com", "Kep1er@gmail.com",
+        "Jay_Park@gmail.com", "P1Harmony@gmail.com", "IVE@gmail.com", "Super_Junior@gmail.com", "NCT_DREAM@gmail.com",
+        "RIIZE@gmail.com", "WINNER@gmail.com", "SEVENTEEN@gmail.com", "TAN@gmail.com", "New_Jeans@gmail.com",
+        "EXO@gmail.com", "PSY@gmail.com", "&TEAM@gmail.com", "KARD@gmail.com", "ENHYPEN@gmail.com",
+        "Jessi@gmail.com", "Shine@gmail.com", "BTS@gmail.com", "TheRose@gmail.com", "Ateez@gmail.com",
+        "seller@gmail.com", "im@gmail.com", "yuna@gmail.com", "jenya@gmail.com"
     )
-    val rates = listOf(
-        5.0f, 4.9f, 4.8f, 5.0f, 4.9f, 4.8f, 5.0f, 4.9f, 4.8f, 5.0f,
-        5.0f, 4.9f, 4.8f, 5.0f, 4.9f, 4.8f, 5.0f, 4.9f, 4.8f, 5.0f,
-        5.0f, 4.9f, 4.8f, 5.0f, 4.9f
-    )
-    val nickNames = names
-    val dateOfBirth = listOf(
-        LocalDate.parse("2017-12-06"), LocalDate.parse("2020-11-17"), LocalDate.parse("2015-09-07"),
-        LocalDate.parse("2020-08-07"), LocalDate.parse("2022-01-03"), LocalDate.parse("1987-04-25"),
-        LocalDate.parse("2020-10-28"), LocalDate.parse("2021-12-01"), LocalDate.parse("2005-11-06"),
-        LocalDate.parse("2016-08-25"), LocalDate.parse("2023-09-04"), LocalDate.parse("2014-08-17"),
-        LocalDate.parse("2015-05-26"), LocalDate.parse("2022-03-10"), LocalDate.parse("2022-07-22"),
-        LocalDate.parse("2014-08-05"), LocalDate.parse("2001-05-10"), LocalDate.parse("2022-12-07"),
-        LocalDate.parse("2017-07-19"), LocalDate.parse("2020-11-30"), LocalDate.parse("1988-12-17"),
-        LocalDate.parse("2008-05-25"), LocalDate.parse("2013-06-13"), LocalDate.parse("2017-08-03"),
-        LocalDate.parse("2018-10-24"),
-    )
-    val initialUsers: List<UserEntity> = buildList {
-        for (i in 0..names.size - 1) {
-            add(
-                UserEntity(
-                    name = names[i],
-                    avatar = avatars[i],
-                    mail = mails[i],
-                    rate = rates[i],
-                    nickName = nickNames[i],
-                    passwordHash = BCrypt.hashpw(names[i].reversed(), BCrypt.gensalt(12)),
-                    dateOfBirth = dateOfBirth[i], isArtist = true
-                )
-            )
-        }
-    }
+    
+    val initialUsersList = names.indices.map { i ->
+        UserEntity(
+            name = names[i],
+            avatar = avatars[i],
+            mail = mails[i],
+            rate = 5.0f,
+            nickName = names[i],
+            passwordHash = BCrypt.hashpw("a1!", BCrypt.gensalt(12)),
+            dateOfBirth = LocalDate.parse("2018-10-24"),
+            isArtist = i >= 25
+        )
+    }.toMutableList()
 
-    return userDao.insertAll(initialUsers)
+    // Adding Groups
+    initialUsersList.add(
+        UserEntity(
+            name = "BTS Army Group",
+            avatar = R.drawable.bts,
+            mail = "group_bts@gmail.com",
+            rate = 5.0f,
+            nickName = "BTS Group",
+            passwordHash = "",
+            dateOfBirth = LocalDate.now(),
+            isArtist = false,
+            isGroup = true
+        )
+    )
+    initialUsersList.add(
+        UserEntity(
+            name = "Stray Kids: new album",
+            avatar = R.drawable.group_1,
+            mail = "group_sk@gmail.com",
+            rate = 5.0f,
+            nickName = "SK Group",
+            passwordHash = "",
+            dateOfBirth = LocalDate.now(),
+            isArtist = false,
+            isGroup = true
+        )
+    )
+
+    return userDao.insertAll(initialUsersList)
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -195,7 +252,6 @@ private suspend fun fillProducts(
     productDao: ProductDao,
     userIds: List<Long>
 ) {
-
     val name = listOf(
         "Портрет Тэхёна BTS", "Карты BTS Fake love", "Брелок Тэхёе BTS", "BTS PTD карты", "Орешки биг боб",
         "The Rose медиатор", "The Rose футболка", "The Rose лайтстик", "The Rose Heal альбом", "Портрет The Rose",
@@ -208,53 +264,18 @@ private suspend fun fillProducts(
         R.drawable.merch_13, R.drawable.merch_14, R.drawable.merch_15, R.drawable.merch_16, R.drawable.merch_17,
     )
 
-    val price = listOf(
-        1000, 800, 1250, 1000, 1000,
-        800, 1000, 6000, 1900, 1000,
-        1000, 700, 1550, 1000, 1000
-    )
-
-    val desc = listOf(
-        "Портрет Тэхёна BTS маслом. Размер 25х30", "Карты BTS Fake love", "Брелок Тэхёе BTS", "BTS PTD карты", "Орешки биг боб",
-        "The Rose медиатор", "The Rose футболка", "The Rose лайтстик", "The Rose Heal альбом", "Портрет The Rose",
-        "Ateez брелок", "Ateez открытка", "Ateez шоппер", "Ateez брелок", "Ateez карта Ёсан"
-    )
-
-    val deliverPrice = listOf(
-        500, 500, 500, 600, 500,
-        500, 500, 500, 600, 500,
-        500, 500, 500, 600, 500,
-    )
-
-    val dayBeforeDelivery = listOf(
-        2, 1, 2, 3, 2,
-        2, 1, 2, 3, 2,
-        2, 1, 2, 3, 2,
-    )
-
-    val sellerId = listOf(
-        userIds[22], userIds[22],userIds[22], userIds[22], userIds[22],
-        userIds[23], userIds[23],userIds[23], userIds[23], userIds[23],
-        userIds[24], userIds[24],userIds[24], userIds[24], userIds[24],
-    )
-
-    val initialProducts: List<ProductEntity> = buildList {
-        for (i in 0..image.size - 1) {
-            add(
-                ProductEntity(
-                    name = name[i],
-                    image = image[i],
-                    price = price[i],
-                    currency = Currency.RUB,
-                    description = desc[i],
-                    deliveryPrice = deliverPrice[i],
-                    dayBeforeDelivery = dayBeforeDelivery[i],
-                    sellerId = sellerId[i]
-                )
-            )
-        }
+    val initialProducts = image.indices.map { i ->
+        ProductEntity(
+            name = name[i],
+            image = image[i],
+            price = 1000,
+            currency = Currency.RUB,
+            description = "Desc",
+            deliveryPrice = 500,
+            dayBeforeDelivery = 2,
+            sellerId = userIds[22]
+        )
     }
-
     productDao.insertAll(initialProducts)
 }
 
@@ -263,52 +284,16 @@ private suspend fun fillPosts(
     postDao: PostDao,
     userIds: List<Long>
 ) {
-    val image = listOf(
-        R.drawable.post_0,
-        R.drawable.post_1,
-    )
-
-    val likes = listOf(
-        12, 12
-    )
-
-    val reposts = listOf(
-        12, 12
-    )
-
-    val desc = listOf(
-        "Обновление Instagram Bazaar Korea:\n\nДжин в интервью -\n\nОн рисует букву \"V\" своими длинными пальцами и улыбается, как мальчик, но когда съемки начинаются всерьез, он возвращается к лицу красивого взрослого мужчины, как будто этого никогда раньше не случалось. Между игривостью и серьезностью. Когда-то я думал, что истинное сердце Джина находится где-то между этими двумя. Эта мысль была ошибочной. Оба были Джинами.\n\nГлавный герой сентябрьского номера Bazaar, наполненное душой интервью и фото Джина находятся в сентябрьском номере.",
-        "Are You Sure?! уже доступен с английскими и русскими авто субтитрами. Ссылки для скачивания добавлены в раздел для донатов.\n" +
-                "\n" +
-                "Следующая серия выйдет 15 августа после 10:00 МСК\n" +
-                "\n" +
-                "Всем приятного просмотра."
-    )
-
-    val date = listOf(
-        LocalDateTime.of(2024, 9, 10, 15, 0),
-        LocalDateTime.of(2024, 8, 3, 12, 0),
-    )
-
-    val author = listOf(
-        userIds[22], userIds[22]
-    )
-
-    val initialPosts: List<PostEntity> = buildList {
-        for (i in 0..image.size - 1) {
-            add(
-                PostEntity(
-                    image = image[i],
-                    likesCount = likes[i],
-                    repostsCount = reposts[i],
-                    description = desc[i],
-                    dateOfPublication = date[i],
-                    authorId = author[i]
-                )
-            )
-        }
+    val image = listOf(R.drawable.post_0, R.drawable.post_1)
+    val initialPosts = image.indices.map { i ->
+        PostEntity(
+            image = image[i],
+            likesCount = 12,
+            repostsCount = 12,
+            description = "Post description",
+            dateOfPublication = LocalDateTime.now(),
+            authorId = userIds[22]
+        )
     }
-
     postDao.insertAll(initialPosts)
 }
-
