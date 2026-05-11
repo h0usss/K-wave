@@ -77,7 +77,7 @@ fun HomeScreen(
                 if (artistsConfig != null) {
                     RowSlider(
                         modifier = Modifier.padding(bottom = 16.dp),
-                        contentPadding = 32.dp,
+                        contentPadding = 12.dp,
                         config = artistsConfig
                     ) { index, data ->
                         ArtistCircleCard(
