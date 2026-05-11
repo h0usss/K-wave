@@ -136,8 +136,8 @@ private suspend fun fillFollows(followDao: UserFollowDao, userIds: List<Long>) {
 @RequiresApi(Build.VERSION_CODES.O)
 private suspend fun fillMessages(messageDao: MessageDao, userIds: List<Long>) {
     val randomMessages = listOf(
-        "Жду твоего ответа!", "Спасибо за отзыв!", "Я: напиши, когда освободишься...",
-        "Спокойной ночи~", "как дела у вас, ребят?", "Я: вы уже видели dance практику? Хочу выучить партию Чанбина",
+        "Жду твоего ответа!", "Спасибо за отзыв!", "Напиши, когда освободишься...",
+        "Спокойной ночи~", "как дела у вас, ребят?", "Вы уже видели dance практику? Хочу выучить партию Чанбина",
         "Привет!", "Как дела?", "Что нового?", "Пойдем гулять?", "Удачи!", "Круто!", "Где ты?", "Ага", "Ок"
     )
 
@@ -253,7 +253,7 @@ private suspend fun fillProducts(
     userIds: List<Long>
 ) {
     val name = listOf(
-        "Портрет Тэхёна BTS", "Карты BTS Fake love", "Брелок Тэхёе BTS", "BTS PTD карты", "Орешки биг боб",
+        "Портрет Тэхёна BTS", "Карты BTS Fake love", "Брелок Тэхёе BTS", "BTS PTD карты", "Сюрприз бокс",
         "The Rose медиатор", "The Rose футболка", "The Rose лайтстик", "The Rose Heal альбом", "Портрет The Rose",
         "Ateez брелок", "Ateez открытка", "Ateez шоппер", "Ateez брелок", "Ateez карта Ёсан"
     )
@@ -270,7 +270,7 @@ private suspend fun fillProducts(
             image = image[i],
             price = 1000,
             currency = Currency.RUB,
-            description = "Desc",
+            description = "Описание товара '${name[i]}'",
             deliveryPrice = 500,
             dayBeforeDelivery = 2,
             sellerId = userIds[if (i <= 3) 26 else 22]

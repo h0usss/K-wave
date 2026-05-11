@@ -96,7 +96,7 @@ fun HomeScreen(
 
                 if (merchConfig != null && productIdInCart != null) {
                     RowSlider(
-                        modifier = Modifier.padding(bottom = 16.dp).height(300.dp),
+                        modifier = Modifier.padding(bottom = 16.dp).height(325.dp),
                         config = merchConfig,
                     ) { item ->
                         ShopCard(
