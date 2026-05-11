@@ -7,6 +7,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.PostData
+import com.cdlzrn.kwave.presentation.theme.ui.Black10
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Gray100
 import com.cdlzrn.kwave.presentation.theme.ui.Gray70
@@ -52,8 +53,9 @@ fun PostCard(
     modifier: Modifier = Modifier,
     data: PostData,
 ) {
+    var isExpanded by remember { mutableStateOf(false) }
+    var hasOverflow by remember { mutableStateOf(false) }
 
-    var isTextHide by remember { mutableStateOf(true) }
     val contentSizeAnimate = tween<IntSize>(
         durationMillis = 200,
         easing = FastOutSlowInEasing
@@ -62,11 +64,12 @@ fun PostCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = 1.dp,
+            .clip(RoundedCornerShape(16.dp))
+            .border(
+                width = 1.dp,
+                color = Black10,
                 shape = RoundedCornerShape(16.dp)
             )
-            .clip(RoundedCornerShape(16.dp))
             .background(Color.White)
     ){
         Column(
@@ -91,32 +94,41 @@ fun PostCard(
                 fontFamily = Gilroy,
                 fontWeight = FontWeight.Light,
                 overflow = TextOverflow.Ellipsis,
-                maxLines =  if (isTextHide) 5
-                            else Int.MAX_VALUE
-            )
-            Text(
-                modifier = Modifier
-                    .clickable {
-                        isTextHide = !isTextHide
+                maxLines = if (isExpanded) Int.MAX_VALUE else 5,
+                onTextLayout = { textLayoutResult ->
+                    if (!isExpanded && textLayoutResult.hasVisualOverflow) {
+                        hasOverflow = true
                     }
-                    .padding(bottom = 14.dp),
-                text = if (isTextHide) "Показать еще..." else "Скрыть",
-                color = PurpleText,
-                fontSize = 14.sp,
-                fontFamily = Gilroy,
-                fontWeight = FontWeight.Light,
+                }
             )
+            
+            if (hasOverflow || isExpanded) {
+                Text(
+                    modifier = Modifier
+                        .clickable { isExpanded = !isExpanded }
+                        .padding(bottom = 14.dp),
+                    text = if (isExpanded) "Скрыть" else "Показать еще...",
+                    color = PurpleText,
+                    fontSize = 14.sp,
+                    fontFamily = Gilroy,
+                    fontWeight = FontWeight.Light,
+                )
+            } else {
+                Box(modifier = Modifier.height(25.dp))
+            }
+
             Image(
                 modifier = Modifier
+                    .fillMaxWidth()
                     .height(444.dp)
                     .padding(bottom = 14.dp),
                 painter = painterResource(data.image),
                 contentDescription = null,
                 contentScale = ContentScale.Crop
             )
+            
             Footer(
-                modifier = Modifier
-                    .padding(horizontal = 6.dp),
+                modifier = Modifier.padding(horizontal = 6.dp),
                 countLike = data.countLike.toString(),
                 countRepost = data.countRepost.toString(),
                 countComment = data.countComment.toString()
@@ -189,7 +201,6 @@ private fun Footer(
         horizontalArrangement = Arrangement.SpaceBetween
     ){
         Row(
-            modifier = Modifier,
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Start
         ){
@@ -224,13 +235,11 @@ private fun Footer(
             )
         }
         Image(
-            modifier = Modifier,
             painter = painterResource(R.drawable.bookmark_main),
             contentDescription = "Bookmark"
         )
     }
 }
-
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Preview(showSystemUi = true)
@@ -242,6 +251,21 @@ private fun Preview() {
             authorImage = R.drawable.bts,
             time = LocalDateTime.of(2024, 12, 1, 6,0, 0),
             description = "Обновление Instagram Bazaar Korea:\n\nДжин в интервью -\n\nОн рисует букву \"V\" своими длинными пальцами и улыбается, как мальчик, но когда съемки начинаются всерьез, он возвращается к лицу красивого взрослого мужчины, как будто этого никогда раньше не случалось. Между игривостью и серьезностью. Когда-то я думал, что истинное сердце Джина находится где-то между этими двумя. Эта мысль была ошибочной. Оба были Джинами.\n\nГлавный герой сентябрьского номера Bazaar, наполненное душой интервью и фото Джина находятся в сентябрьском номере.",
+            image = R.drawable.post_0
+        )
+    )
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+@Preview(showSystemUi = true)
+@Composable
+private fun Preview2() {
+    PostCard(
+        data = PostData(
+            authorName = "BTS or 방탕소년단",
+            authorImage = R.drawable.bts,
+            time = LocalDateTime.of(2024, 12, 1, 6,0, 0),
+            description = "asdasd",
             image = R.drawable.post_0
         )
     )

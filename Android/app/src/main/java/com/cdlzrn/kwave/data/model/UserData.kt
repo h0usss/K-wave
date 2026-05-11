@@ -10,5 +10,6 @@ data class UserData(
     val nickName: String?,
     val rate: Float,
     val dateOfBirth: LocalDate,
+    val isArtist: Boolean = false,
     val isGroup: Boolean = false,
 )

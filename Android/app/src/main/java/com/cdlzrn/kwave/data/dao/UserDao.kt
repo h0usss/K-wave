@@ -66,7 +66,8 @@ interface UserDao {
             u.nick_name AS nickName,
             u.rate AS rate,
             u.date_of_birth AS dateOfBirth,
-            u.is_group AS isGroup
+            u.is_group AS isGroup,
+            u.is_artist AS isArtist
         FROM user AS u
         WHERE u.id = :id
     """)
@@ -109,7 +110,8 @@ interface UserDao {
             u.nick_name AS nickName, 
             u.rate, 
             u.date_of_birth AS dateOfBirth,
-            u.is_group AS isGroup
+            u.is_group AS isGroup,
+            u.is_artist AS isArtist
             
         FROM user_follow AS f1
         INNER JOIN user_follow AS f2 ON f1.followed_id = f2.follower_id

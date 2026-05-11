@@ -6,14 +6,15 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -26,12 +27,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,25 +38,17 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.enums.ProfileType
-import com.cdlzrn.kwave.data.model.ArtistCardItem
-import com.cdlzrn.kwave.data.model.SliderConfig
-import com.cdlzrn.kwave.data.model.UserData
+import com.cdlzrn.kwave.data.model.PostData
 import com.cdlzrn.kwave.presentation.asset.RowSlider
 import com.cdlzrn.kwave.presentation.asset.card.ArtistCircleCard
 import com.cdlzrn.kwave.presentation.asset.card.PostCard
-import com.cdlzrn.kwave.presentation.screen.mainSubScreen.chat.ChatPreview
 import com.cdlzrn.kwave.presentation.theme.ui.Black10
 import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Inter
 import com.cdlzrn.kwave.presentation.utils.GetDeclensionOfAWord
+import com.cdlzrn.kwave.presentation.viewmodel.ProfileViewModel
 import kotlinx.coroutines.launch
 
-private val tabItemsSeller = listOf(
-    ProfileType.POSTS,
-    ProfileType.PRODUCTS,
-    ProfileType.REPOST,
-    ProfileType.BOOKMARK,
-)
 private val tabItemsUser = listOf(
     ProfileType.POSTS,
     ProfileType.REPOST,
@@ -68,57 +59,53 @@ private val tabItemsUser = listOf(
 @Composable
 fun ProfileUserForSelf(
     modifier: Modifier = Modifier,
-    navToBack: () -> Unit,
     navToSearch: () -> Unit,
     navToProduct: (Long) -> Unit,
     setShowOops: (Boolean) -> Unit,
+    viewModel: ProfileViewModel = viewModel()
 ) {
-    val userState: UserData?    by viewModel.userState.collectAsStateWithLifecycle()
-    val countFriendState: Int?   by viewModel.countFriendState.collectAsStateWithLifecycle()
-    val user = userState
-    val isSeller = false
+    val userState by viewModel.userState.collectAsStateWithLifecycle()
+    val user = userState ?: return
 
-    val artistsConfigState: SliderConfig<ArtistCardItem>? by viewModel.artistsConfigState.collectAsStateWithLifecycle()
-    val artistsConfig = artistsConfigState
-
-    val currTabItems = if (isSeller) tabItemsSeller else tabItemsUser
+    val artistsConfig by viewModel.artistsConfigState.collectAsStateWithLifecycle()
+    val postsItems by viewModel.allPostState.collectAsStateWithLifecycle()
 
     val pagerState = rememberPagerState(
         initialPage = 0,
-        pageCount = { currTabItems.size }
+        pageCount = { tabItemsUser.size }
     )
     val coroutineScope = rememberCoroutineScope()
 
-    val currentContent = currTabItems[pagerState.currentPage]
+    val currentContent = tabItemsUser[pagerState.currentPage]
 
-    val countPost = 3
-    val countFollowed = 3
+    val countPost = postsItems.size
+    val countFollowed = viewModel.followSize
 
     Column(
-        modifier = modifier
+        modifier = modifier.fillMaxSize()
     ){
         Header(
-            username = "as"
+            username = user.nickName ?: user.name
         )
         Column(
             modifier = Modifier.padding(horizontal = 16.dp),
         ) {
             Row(
-                modifier = Modifier.padding(top = 24.dp)
+                modifier = Modifier.padding(top = 24.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
                     modifier = Modifier
                         .size(80.dp)
-                        .clip(CircleShape)
-                    ,
+                        .clip(CircleShape),
                     painter = painterResource(user.avatar),
-                    contentDescription = "Back"
+                    contentDescription = "Avatar"
                 )
                 Column(
                     modifier = Modifier.padding(start = 12.dp)
                 ) {
                     Text(
-                        text = user.username,
+                        text = user.nickName ?: user.name,
                         color = Black80,
                         fontSize = 14.sp,
                         fontFamily = Inter,
@@ -157,19 +144,18 @@ fun ProfileUserForSelf(
                 }
             }
 
-            if (artistsConfig != null) {
+            artistsConfig?.let { config ->
                 RowSlider(
                     modifier = Modifier.padding(top = 16.dp),
                     contentPadding = 12.dp,
-                    config = artistsConfig
-                ) { index, data ->
+                    config = config
+                ) { _, data ->
                     ArtistCircleCard(
                         data = data,
                         onPlusClick = {
                             if (authUserIdLong == -1L){
                                 setShowOops(true)
-                            }
-                            else {
+                            } else {
                                 navToSearch()
                             }
                         }
@@ -178,27 +164,21 @@ fun ProfileUserForSelf(
             }
 
             SwitchButtons(
-                modifier = Modifier.padding(bottom = 16.dp),
+                modifier = Modifier.padding(top = 24.dp),
                 selectedTab = currentContent,
-                isSeller = isSeller,
                 changeToPosts = {
                     coroutineScope.launch {
-                        pagerState.animateScrollToPage(currTabItems.indexOf(ProfileType.POSTS))
-                    }
-                },
-                changeToShop = {
-                    coroutineScope.launch {
-                        pagerState.animateScrollToPage(currTabItems.indexOf(ProfileType.PRODUCTS))
+                        pagerState.animateScrollToPage(tabItemsUser.indexOf(ProfileType.POSTS))
                     }
                 },
                 changeToRepost = {
                     coroutineScope.launch {
-                        pagerState.animateScrollToPage(currTabItems.indexOf(ProfileType.REPOST))
+                        pagerState.animateScrollToPage(tabItemsUser.indexOf(ProfileType.REPOST))
                     }
                 },
                 changeToBookmark = {
                     coroutineScope.launch {
-                        pagerState.animateScrollToPage(currTabItems.indexOf(ProfileType.BOOKMARK))
+                        pagerState.animateScrollToPage(tabItemsUser.indexOf(ProfileType.BOOKMARK))
                     }
                 },
             )
@@ -207,84 +187,61 @@ fun ProfileUserForSelf(
                 state = pagerState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = 16.dp)
+                    .padding(top = 16.dp),
+                verticalAlignment = Alignment.Top
             ) { pageIndex ->
-
-                val profileTab = if (isSeller) tabItemsSeller[pageIndex] else tabItemsUser[pageIndex]
-                when (profileTab) {
-                    ProfileType.POSTS -> {
-                        LazyColumn {
-                            item{
-                                if (postsItems != null) {
-                                    items(postsItems) { post ->
-                                        PostCard(
-                                            modifier = Modifier.padding(bottom = 16.dp),
-                                            data = post
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    ProfileType.PRODUCTS -> {
-                        LazyColumn {
-                            item{
-
-                                if (postsItems != null) {
-                                    items(postsItems) { post ->
-                                        PostCard(
-                                            modifier = Modifier.padding(bottom = 16.dp),
-                                            data = post
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                    }
-                    ProfileType.REPOST -> {
-
-                    }
-                    ProfileType.BOOKMARK -> {
-
-                    }
-                }
-
-                LazyColumn(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    itemsIndexed(items, key = { _, item -> item.id }) { index, item ->
-                        ChatPreview(
-                            modifier = Modifier.padding(bottom = 8.dp),
-                            data = item,
-                            onClick = { id -> onChatClick(id) }
-                        )
-                        if (index != items.lastIndex)
-                            HorizontalDivider(
-                                modifier = Modifier.padding(bottom = 16.dp, end = 18.dp),
-                                thickness = 1.dp,
-                                color = Black10
-                            )
-                    }
-                }
+                val profileTab = tabItemsUser[pageIndex]
+                ProfileContentPage(
+                    profileTab = profileTab,
+                    postsItems = postsItems,
+                )
             }
         }
     }
 }
 
 @Composable
-fun Header(
+private fun ProfileContentPage(
+    profileTab: ProfileType,
+    postsItems: List<PostData>,
+) {
+    when (profileTab) {
+        ProfileType.POSTS -> {
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                items(postsItems) { post ->
+                    PostCard(
+                        modifier = Modifier.padding(bottom = 16.dp),
+                        data = post
+                    )
+                }
+            }
+        }
+        ProfileType.REPOST -> {
+            Text(text = "Репосты отсутствуют", modifier = Modifier.padding(16.dp))
+        }
+        ProfileType.BOOKMARK -> {
+            Text(text = "Закладки отсутствуют", modifier = Modifier.padding(16.dp))
+        }
+        else -> {}
+    }
+}
+
+@Composable
+private fun Header(
     modifier: Modifier = Modifier,
     username: String,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(vertical = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(
-            painter = painterResource(R.drawable.plus_main_black), contentDescription = "Plus"
+            painter = painterResource(R.drawable.plus_main_black),
+            contentDescription = "Add"
         )
         Text(
             text = username,
@@ -294,17 +251,16 @@ fun Header(
         )
         Image(
             painter = painterResource(R.drawable.menu_black_lines),
-            contentDescription = "Menu lines"
+            contentDescription = "Menu"
         )
     }
 }
+
 @Composable
-fun SwitchButtons(
+private fun SwitchButtons(
     modifier: Modifier = Modifier,
-    isSeller: Boolean,
     selectedTab: ProfileType,
     changeToPosts: () -> Unit,
-    changeToShop: () -> Unit,
     changeToRepost: () -> Unit,
     changeToBookmark: () -> Unit
 ) {
@@ -312,114 +268,72 @@ fun SwitchButtons(
         modifier = modifier.fillMaxWidth()
     ){
         Row(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Column() {
-                Image(
-                    modifier = Modifier
-                        .clickable { changeToPosts() },
-                    painter = painterResource(R.drawable.posts_prodile),
-                    contentDescription = "Posts"
-                )
-                if (selectedTab == ProfileType.POSTS)
-                    HorizontalDivider(
-                        modifier = Modifier
-                            .size(24.dp)
-                            .padding(top = 7.dp),
-                        thickness = 1.dp,
-                        color = Black80
-                    )
-            }
-            if (isSeller) {
-                Column() {
-                    Image(
-                        modifier = Modifier
-                            .clickable { changeToShop() },
-                        painter = painterResource(R.drawable.shop_profile),
-                        contentDescription = "Shop"
-                    )
-                    if (selectedTab == ProfileType.PRODUCTS)
-                        HorizontalDivider(
-                            modifier = Modifier
-                                .size(24.dp)
-                                .padding(top = 7.dp),
-                            thickness = 1.dp,
-                            color = Black80
-                        )
-                }
-            }
-            Column() {
-                Image(
-                    modifier = Modifier
-                        .clickable { changeToRepost() },
-                    painter = painterResource(R.drawable.repost_profile),
-                    contentDescription = "Repost"
-                )
-                if (selectedTab == ProfileType.REPOST)
-                    HorizontalDivider(
-                        modifier = Modifier
-                            .size(24.dp)
-                            .padding(top = 7.dp),
-                        thickness = 1.dp,
-                        color = Black80
-                    )
-            }
-            Column() {
-                Image(
-                    modifier = Modifier
-                        .clickable { changeToBookmark() },
-                    painter = painterResource(R.drawable.bookmark_prodile),
-                    contentDescription = "Bookmark"
-                )
-                if (selectedTab == ProfileType.BOOKMARK)
-                    HorizontalDivider(
-                        modifier = Modifier
-                            .size(24.dp)
-                            .padding(top = 7.dp),
-                        thickness = 1.dp,
-                        color = Black80
-                    )
-            }
+            TabIcon(
+                modifier = Modifier.padding(start = 16.dp),
+                iconRes = R.drawable.posts_prodile,
+                isSelected = selectedTab == ProfileType.POSTS,
+                onClick = changeToPosts
+            )
+            TabIcon(
+                iconRes = R.drawable.repost_profile,
+                isSelected = selectedTab == ProfileType.REPOST,
+                onClick = changeToRepost
+            )
+            TabIcon(
+                modifier = Modifier.padding(end = 16.dp),
+                iconRes = R.drawable.bookmark_prodile,
+                isSelected = selectedTab == ProfileType.BOOKMARK,
+                onClick = changeToBookmark
+            )
         }
         HorizontalDivider(
+            modifier = Modifier.offset(y = (-19).dp),
             thickness = 1.dp,
             color = Black10
         )
     }
 }
-private fun counterText(count: String, description: String) : AnnotatedString{
-    return buildAnnotatedString {
-        withStyle(
-            style = SpanStyle(
-                color = Black80,
-                fontSize = 14.sp,
-                fontFamily = Inter,
-                fontWeight = FontWeight.SemiBold,
+
+@Composable
+private fun TabIcon(
+    modifier: Modifier = Modifier,
+    iconRes: Int,
+    isSelected: Boolean,
+    onClick: () -> Unit
+) {
+    Column(
+        modifier = modifier.clickable { onClick() },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Image(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            modifier = Modifier.size(24.dp)
+        )
+        if (isSelected) {
+            HorizontalDivider(
+                modifier = Modifier
+                    .size(24.dp)
+                    .padding(top = 4.dp),
+                thickness = 2.dp,
+                color = Black80
             )
-        ) {
-            append(count)
-            append("\n")
-        }
-        withStyle(
-            style = SpanStyle(
-                color = Black80,
-                fontSize = 12.sp,
-                fontFamily = Inter,
-                fontWeight = FontWeight.Normal
-            )
-        ) {
-            append(description)
         }
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
-@Preview(showBackground = true)
-@Composable
-private fun Preview() {
-    ProfileUserForSelf(
-        navToBack = {},
-        navToSearch = {},
-        navToProduct = {},
-    )
+private fun counterText(count: String, label: String) = buildAnnotatedString {
+    withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+        append(count)
+    }
+    append("\n")
+    withStyle(style = SpanStyle(
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Normal
+    )) {
+        append(label)
+    }
 }

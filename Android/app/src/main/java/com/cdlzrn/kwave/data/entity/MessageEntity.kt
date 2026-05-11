@@ -5,6 +5,7 @@ import androidx.annotation.RequiresApi
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import java.time.LocalDateTime
 
@@ -23,6 +24,10 @@ import java.time.LocalDateTime
             childColumns = ["receiver_id"],
             onDelete = ForeignKey.CASCADE
         )
+    ],
+    indices = [
+        Index("sender_id"),
+        Index("receiver_id")
     ]
 )
 @RequiresApi(Build.VERSION_CODES.O)

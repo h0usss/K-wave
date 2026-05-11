@@ -74,25 +74,21 @@ class ProfileViewModel: ViewModel() {
     val sliderConfigArtistItemsFlow: Flow<SliderConfig<ArtistCardItem>> =
         getAllFollowed(authUserIdLong)
             .map { artistsList ->
-                val resultList = artistsList.map { artist ->
+                val resultList = mutableListOf<ArtistCardItem>()
+                resultList.add(ArtistCardItem(name = "plus"))
+
+                val artMList = artistsList.map { artist ->
                     ArtistCardItem(
                         id = artist.id,
                         name = artist.name,
                         imageResId = artist.avatar
                     )
                 }.toMutableList()
-                followSize = resultList.size
-
-                resultList.add(ArtistCardItem(name = "plus"))
-
-                repeat(2 - followSize) {
-                    resultList.add(ArtistCardItem())
-                }
+                resultList.addAll(artMList)
                 resultList.toList()
 
                 SliderConfig(
-                    label = "Мои фандомы",
-                    isHaveArrow = true,
+                    label = "Мои артисты",
                     items = resultList
                 )
             }
@@ -134,6 +130,24 @@ class ProfileViewModel: ViewModel() {
         )
 
     val allPostState: StateFlow<List<PostData>> = getPostItems(authUserIdLong)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    val allProductState: StateFlow<List<ShopCardItem>> = getProductItems(authUserIdLong)
+        .map { list ->
+            list.map { item ->
+                ShopCardItem(
+                    id = item.id,
+                    name = item.name,
+                    imageResId = item.image,
+                    price = item.price,
+                    currency = item.currency,
+                )
+            }
+        }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
