@@ -126,7 +126,7 @@ fun FillCart(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 16.dp, top = 17.dp, bottom = 12.dp),
+                    .padding(start = 16.dp, top = 17.dp, bottom = 12.dp, end = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -156,7 +156,6 @@ fun FillCart(
                 }
                 Text(
                     modifier = Modifier
-                        .padding(end = 16.dp)
                         .clickable {
                             viewModel.deleteAllProductFromCart()
                             navToEmptyCart()
@@ -204,7 +203,7 @@ fun FillCart(
                 enableDismissFromStartToEnd = false
             ) {
                 ProductCard(
-                    modifier = Modifier.padding(bottom = 6.dp),
+                    modifier = Modifier.padding(start = 16.dp, bottom = 6.dp, end = 16.dp),
                     product = product,
                     checked = product.isSelected,
                     onClickCheckbox = {
@@ -223,7 +222,7 @@ fun FillCart(
 
         item {
             Total(
-                modifier = Modifier.padding(top = 6.dp),
+                modifier = Modifier.padding(start = 16.dp, top = 6.dp, end = 16.dp),
                 navToPayment = navToPayment,
                 countProductToBuy = totalItemCount,
                 totalPrice = totalPrice
@@ -291,9 +290,12 @@ private fun ProductCard(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Row{
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             CheckBox(
-                modifier = Modifier.padding(top = 32.dp),
+                modifier = Modifier.padding(top = 0.dp),
                 checked = checked,
                 onCheckedChange = { onClickCheckbox() }
             )
@@ -307,21 +309,21 @@ private fun ProductCard(
                     },
                 painter = painterResource(product.imageResId),
                 contentDescription = product.name,
-                contentScale = ContentScale.FillBounds
+                contentScale = ContentScale.Crop
             )
             Column(
-                modifier = Modifier.padding(start = 12.dp, top = 2.dp),
+                modifier = Modifier
+                    .padding(start = 12.dp)
+                    .weight(1f),
             ) {
                 Text(
-                    modifier = Modifier,
                     text = product.name,
                     color = Black80,
                     fontSize = 16.sp,
                     fontFamily = Gilroy,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    modifier = Modifier,
                     text = product.sellerName,
                     color = Black80,
                     fontSize = 14.sp,
@@ -331,7 +333,7 @@ private fun ProductCard(
             }
         }
         Text(
-            modifier = Modifier,
+            modifier = Modifier.padding(start = 8.dp),
             text = product.price.toString() + product.currency.symbol,
             color = PurpleText,
             fontSize = 16.sp,
