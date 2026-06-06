@@ -12,12 +12,15 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.converter.CommentTargetConverter
 import com.cdlzrn.kwave.data.converter.CurrencyConverter
+import com.cdlzrn.kwave.data.converter.IntListConverter
 import com.cdlzrn.kwave.data.converter.LocalDateConverter
 import com.cdlzrn.kwave.data.converter.LocalDateTimeConverter
 import com.cdlzrn.kwave.data.dao.CartDao
 import com.cdlzrn.kwave.data.dao.MessageDao
 import com.cdlzrn.kwave.data.dao.PostDao
 import com.cdlzrn.kwave.data.dao.ProductDao
+import com.cdlzrn.kwave.data.dao.PurchaseDao
+import com.cdlzrn.kwave.data.dao.ReviewDao
 import com.cdlzrn.kwave.data.dao.UserDao
 import com.cdlzrn.kwave.data.dao.UserFollowDao
 import com.cdlzrn.kwave.data.entity.CartEntity
@@ -25,6 +28,8 @@ import com.cdlzrn.kwave.data.entity.CommentEntity
 import com.cdlzrn.kwave.data.entity.MessageEntity
 import com.cdlzrn.kwave.data.entity.PostEntity
 import com.cdlzrn.kwave.data.entity.ProductEntity
+import com.cdlzrn.kwave.data.entity.PurchaseEntity
+import com.cdlzrn.kwave.data.entity.ReviewEntity
 import com.cdlzrn.kwave.data.entity.UserEntity
 import com.cdlzrn.kwave.data.entity.UserFollowEntity
 import com.cdlzrn.kwave.data.enums.Currency
@@ -40,7 +45,8 @@ import kotlin.random.Random
     LocalDateTimeConverter::class,
     LocalDateConverter::class,
     CommentTargetConverter::class,
-    CurrencyConverter::class] )
+    CurrencyConverter::class,
+    IntListConverter::class] )
 @Database(
     entities = [
         UserEntity::class,
@@ -49,8 +55,10 @@ import kotlin.random.Random
         ProductEntity::class,
         CommentEntity::class,
         UserFollowEntity::class,
-        MessageEntity::class],
-    version = 2,
+        MessageEntity::class,
+        PurchaseEntity::class,
+        ReviewEntity::class],
+    version = 1,
     exportSchema = false
 )
 abstract class AppDataBase: RoomDatabase() {
@@ -60,6 +68,8 @@ abstract class AppDataBase: RoomDatabase() {
     abstract fun productDao(): ProductDao
     abstract fun followDao(): UserFollowDao
     abstract fun messageDao(): MessageDao
+    abstract fun purchaseDao(): PurchaseDao
+    abstract fun reviewDao(): ReviewDao
 
     companion object{
         @Volatile
@@ -97,7 +107,9 @@ abstract class AppDataBase: RoomDatabase() {
                         database.postDao(),
                         database.productDao(),
                         database.messageDao(),
-                        database.followDao()
+                        database.followDao(),
+                        database.purchaseDao(),
+                        database.reviewDao()
                     )
                 } ?: Log.e("KwaveDB", "Fatal: AppDataBase INSTANCE was null after creation.")
             }
@@ -111,13 +123,60 @@ suspend fun populateDatabase(
     postDao: PostDao,
     productDao: ProductDao,
     messageDao: MessageDao,
-    followDao: UserFollowDao
+    followDao: UserFollowDao,
+    purchaseDao: PurchaseDao,
+    reviewDao: ReviewDao
 ) {
     val usersIds: List<Long> = fillUsers(userDao)
-    fillProducts(productDao, usersIds)
+    val productIds = fillProducts(productDao, usersIds)
     fillPosts(postDao, usersIds)
     fillFollows(followDao, usersIds)
     fillMessages(messageDao, usersIds)
+    fillPurchases(purchaseDao, usersIds, productIds)
+    fillReviews(reviewDao, usersIds, productIds)
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+private suspend fun fillPurchases(purchaseDao: PurchaseDao, userIds: List<Long>, productIds: List<Long>) {
+    val purchases = mutableListOf<PurchaseEntity>()
+    for (i in userIds.size - 3 until userIds.size) {
+        repeat(2) {
+            purchases.add(
+                PurchaseEntity(
+                    userId = userIds[i],
+                    productId = productIds.random(),
+                    purchaseDate = LocalDateTime.now().minusDays(Random.nextLong(1, 10))
+                )
+            )
+        }
+    }
+    purchases.forEach { purchaseDao.insertPurchase(it) }
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+private suspend fun fillReviews(reviewDao: ReviewDao, userIds: List<Long>, productIds: List<Long>) {
+    val texts = listOf(
+        "Отличное качество, очень доволен покупкой!",
+        "Пришло быстро, все как в описании. Рекомендую!",
+        "Карточки просто супер, Тэхён как настоящий <3",
+        "Качество печати могло быть и лучше, но за свою цену — отлично.",
+        "Лучший мерч, который я заказывала!"
+    )
+
+    productIds.forEach { productId ->
+        repeat(Random.nextInt(1, 3)) {
+            reviewDao.insertReview(
+                ReviewEntity(
+                    authorId = userIds.random(),
+                    productId = productId,
+                    rating = Random.nextInt(4, 6),
+                    text = texts.random(),
+                    photos = listOf(R.drawable.merch_0, R.drawable.merch_5).shuffled().take(Random.nextInt(0, 3)),
+                    dateOfPublication = LocalDateTime.now().minusDays(Random.nextLong(0, 5))
+                )
+            )
+        }
+    }
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -158,9 +217,9 @@ private suspend fun fillMessages(messageDao: MessageDao, userIds: List<Long>) {
     messages.add(MessageEntity(senderId = sellerId, receiverId = btsGroupId, text = "Кто идет на концерт?", timestamp = LocalDateTime.now().minusMinutes(20)))
 
     for (i in 0 until 5) {
-        for (j in i + 1 until 10) {
+        (i + 1 until 10).forEach { j ->
             val count = Random.nextInt(1, 4)
-            for (k in 0 until count) {
+            (0 until count).forEach { k ->
                 messages.add(
                     MessageEntity(
                         senderId = userIds[Random.nextInt(0, 10)],
@@ -251,7 +310,7 @@ private suspend fun fillUsers(userDao: UserDao): List<Long> {
 private suspend fun fillProducts(
     productDao: ProductDao,
     userIds: List<Long>
-) {
+): List<Long> {
     val name = listOf(
         "Портрет Тэхёна BTS", "Карты BTS Fake love", "Брелок Тэхёе BTS", "BTS PTD карты", "Сюрприз бокс",
         "The Rose медиатор", "The Rose футболка", "The Rose лайтстик", "The Rose Heal альбом", "Портрет The Rose",
@@ -276,7 +335,7 @@ private suspend fun fillProducts(
             sellerId = userIds[if (i <= 3) 26 else 22]
         )
     }
-    productDao.insertAll(initialProducts)
+    return productDao.insertAll(initialProducts)
 }
 
 @RequiresApi(Build.VERSION_CODES.O)

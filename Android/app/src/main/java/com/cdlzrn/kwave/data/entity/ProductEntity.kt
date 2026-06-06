@@ -20,8 +20,3 @@ data class ProductEntity(
 
     @ColumnInfo(name = "seller_id")      val sellerId: Long,
 )
-
-//data class ProductWithAllData(
-//    @Embedded val product: ProductEntity,
-//    @Relation(parentColumn = "seller_id", entityColumn = "id") val seller: UserEntity
-//)

@@ -78,7 +78,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
             )
         ),
         BottomNavBarItem(
-            imageSelected = painterResource(R.drawable.profile_unselected),
+            imageSelected = painterResource(R.drawable.profile_selected),
             imageUnselected = painterResource(R.drawable.profile_unselected),
             label = "Профиль",
             route = Profile,

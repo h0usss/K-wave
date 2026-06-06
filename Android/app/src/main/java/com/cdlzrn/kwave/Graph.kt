@@ -10,6 +10,8 @@ import com.cdlzrn.kwave.data.repository.CartRepository
 import com.cdlzrn.kwave.data.repository.ChatRepository
 import com.cdlzrn.kwave.data.repository.PostRepository
 import com.cdlzrn.kwave.data.repository.ProductRepository
+import com.cdlzrn.kwave.data.repository.PurchaseRepository
+import com.cdlzrn.kwave.data.repository.ReviewRepository
 import com.cdlzrn.kwave.data.repository.UserRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -18,6 +20,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 
 @RequiresApi(Build.VERSION_CODES.O)
+@Suppress("PropertyName")
 object Graph {
     val applicationScope = CoroutineScope(SupervisorJob())
 
@@ -56,6 +59,16 @@ object Graph {
     val chatRepository by lazy {
         ChatRepository(
             messageDao = db.messageDao()
+        )
+    }
+    val purchaseRepository by lazy {
+        PurchaseRepository(
+            purchaseDao = db.purchaseDao()
+        )
+    }
+    val reviewRepository by lazy {
+        ReviewRepository(
+            reviewDao = db.reviewDao()
         )
     }
 

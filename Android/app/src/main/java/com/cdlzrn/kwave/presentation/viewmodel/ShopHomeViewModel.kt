@@ -7,10 +7,12 @@ import androidx.lifecycle.viewModelScope
 import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.Graph.cartRepository
 import com.cdlzrn.kwave.Graph.productRepository
+import com.cdlzrn.kwave.Graph.purchaseRepository
 import com.cdlzrn.kwave.Graph.userRepository
 import com.cdlzrn.kwave.data.model.ArtistCardItem
 import com.cdlzrn.kwave.data.model.CartData
 import com.cdlzrn.kwave.data.model.ProductForShopData
+import com.cdlzrn.kwave.data.model.PurchaseItemData
 import com.cdlzrn.kwave.data.model.ShopCardItem
 import com.cdlzrn.kwave.data.model.SliderConfig
 import com.cdlzrn.kwave.data.model.UserData
@@ -35,6 +37,12 @@ class ShopHomeViewModel: ViewModel() {
 
     fun getAllProductInCartByUser(userId: Long): Flow<List<CartData>> {
         return cartRepository.getAllCartDataByUser(userId)
+    }
+
+    fun getPurchases(userId: Long): Flow<List<PurchaseItemData>> {
+        return purchaseRepository.getPurchaseItemsByUser(userId).map { list ->
+            list.sortedWith(compareBy({ it.rating != null }, { -it.purchaseId }))
+        }
     }
 
     fun addProductToCart(productId: Long){
@@ -68,6 +76,15 @@ class ShopHomeViewModel: ViewModel() {
                 )
             }
 
+    val purchasesConfigFlow: Flow<SliderConfig<PurchaseItemData>> =
+        getPurchases(authUserIdLong).map { items ->
+            SliderConfig(
+                label = "Мои покупки",
+                items = items,
+                isHaveButton = true
+            )
+        }
+
     val allMerchFlow: Flow<List<SliderConfig<ShopCardItem>>> =
         getAllProducts()
             .map { productList ->
@@ -100,6 +117,14 @@ class ShopHomeViewModel: ViewModel() {
 
     val artistsConfigState: StateFlow<SliderConfig<ArtistCardItem>?> =
         sliderConfigArtistItemsFlow
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = null
+            )
+
+    val purchasesConfigState: StateFlow<SliderConfig<PurchaseItemData>?> =
+        purchasesConfigFlow
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5000),

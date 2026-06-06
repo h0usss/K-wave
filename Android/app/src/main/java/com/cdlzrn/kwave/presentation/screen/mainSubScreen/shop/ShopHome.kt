@@ -32,6 +32,7 @@ import com.cdlzrn.kwave.data.model.ShopCardItem
 import com.cdlzrn.kwave.data.model.SliderConfig
 import com.cdlzrn.kwave.presentation.asset.RowSlider
 import com.cdlzrn.kwave.presentation.asset.card.ArtistCircleCard
+import com.cdlzrn.kwave.presentation.asset.card.PurchaseCard
 import com.cdlzrn.kwave.presentation.asset.card.ShopCard
 import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.GochiHand
@@ -61,6 +62,9 @@ fun ShopHome(
     val productCountInCartState: Int? by viewModel.productCountInCartState.collectAsStateWithLifecycle()
     val productCountInCart = productCountInCartState
 
+    val purchasesState by viewModel.purchasesConfigState.collectAsStateWithLifecycle()
+    val purchasesConfig = purchasesState
+
     LazyColumn(
         modifier = modifier
             .background(Color.White)
@@ -73,12 +77,12 @@ fun ShopHome(
                 setShowOops = setShowOops
             )
 
-            if (artistsConfig != null) {
+            artistsConfig?.let { config ->
                 RowSlider(
                     modifier = Modifier.padding(16.dp),
                     contentPadding = 12.dp,
-                    config = artistsConfig
-                ) { index, data ->
+                    config = config
+                ) { _, data ->
                     ArtistCircleCard(
                         data = data,
                         onPlusClick = {
@@ -90,6 +94,21 @@ fun ShopHome(
                             }
                         }
                     )
+                }
+            }
+
+            purchasesConfig?.let { config ->
+                if (config.items.isNotEmpty()) {
+                    RowSlider(
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                        config = config,
+                        btnText = "Все"
+                    ) { data ->
+                        PurchaseCard(
+                            data = data,
+                            onCardClick = { navToProduct(data.productId) }
+                        )
+                    }
                 }
             }
         }

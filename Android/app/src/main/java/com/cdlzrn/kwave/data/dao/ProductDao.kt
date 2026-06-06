@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.Flow
 interface ProductDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertAll(users: List<ProductEntity>)
+    suspend fun insertAll(products: List<ProductEntity>): List<Long>
 
     @Query("""
         SELECT

@@ -38,6 +38,7 @@ fun <T : SliderItem> RowSlider(
     modifier: Modifier = Modifier,
     config: SliderConfig<T>,
     contentPadding: Dp = 12.dp,
+    btnText: String = "Ешё",
     cardContent: @Composable (index: Int, data: T) -> Unit,
 ) {
     Column(
@@ -92,7 +93,7 @@ fun <T : SliderItem> RowSlider(
                 modifier = Modifier
                     .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                 fill = false,
-                text = "Посмотреть все",
+                text = btnText,
                 roundSize = 10.dp,
                 isHaveArrow = true,
                 onClick = {}
@@ -106,12 +107,14 @@ fun <T : SliderItem> RowSlider(
     modifier: Modifier = Modifier,
     config: SliderConfig<T>,
     contentPadding: Dp = 12.dp,
+    btnText: String = "Ешё",
     cardContent: @Composable (data: T) -> Unit,
 ) {
     RowSlider(
         modifier = modifier,
         config = config,
         contentPadding = contentPadding,
+        btnText = btnText,
         cardContent = { _, data -> cardContent(data) }
     )
 }

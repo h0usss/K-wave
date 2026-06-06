@@ -30,3 +30,13 @@ data class ArtistCardItem(
     val name: String = "",
     val imageResId: Int = -1,
 ): SliderItem
+
+data class PurchaseItemData(
+    val purchaseId: Long,
+    val productId: Long,
+    val name: String,
+    val price: Int,
+    val currency: Currency,
+    val image: Int,
+    val rating: Int? = null
+): SliderItem
