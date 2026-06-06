@@ -54,7 +54,7 @@ fun PostCard(
     data: PostData,
 ) {
     var isExpanded by remember { mutableStateOf(false) }
-    var hasOverflow by remember { mutableStateOf(false) }
+    var showMoreButton by remember { mutableStateOf(false) }
 
     val contentSizeAnimate = tween<IntSize>(
         durationMillis = 200,
@@ -96,13 +96,13 @@ fun PostCard(
                 overflow = TextOverflow.Ellipsis,
                 maxLines = if (isExpanded) Int.MAX_VALUE else 5,
                 onTextLayout = { textLayoutResult ->
-                    if (!isExpanded && textLayoutResult.hasVisualOverflow) {
-                        hasOverflow = true
+                    if (textLayoutResult.lineCount > 5 || textLayoutResult.hasVisualOverflow) {
+                        showMoreButton = true
                     }
                 }
             )
             
-            if (hasOverflow || isExpanded) {
+            if (showMoreButton) {
                 Text(
                     modifier = Modifier
                         .clickable { isExpanded = !isExpanded }
@@ -128,7 +128,6 @@ fun PostCard(
             )
             
             Footer(
-                modifier = Modifier.padding(horizontal = 6.dp),
                 countLike = data.countLike.toString(),
                 countRepost = data.countRepost.toString(),
                 countComment = data.countComment.toString()
@@ -174,7 +173,6 @@ private fun Header(
                 fontSize = 12.sp,
                 fontFamily = RobotoMono,
                 fontWeight = FontWeight.Light
-
             )
         }
     }
@@ -188,15 +186,14 @@ private fun Footer(
     countRepost: String
 ) {
     val textStyle = TextStyle(
-        fontSize = 10.sp,
+        fontSize = 12.sp,
         fontFamily = Gilroy,
-        fontWeight = FontWeight.Light
+        fontWeight = FontWeight.Light,
+        color = Gray70
     )
 
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(24.dp),
+        modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ){
@@ -205,7 +202,6 @@ private fun Footer(
             horizontalArrangement = Arrangement.Start
         ){
             Image(
-                modifier = Modifier.padding(end = 4.dp),
                 painter = painterResource(R.drawable.like_main),
                 contentDescription = "Like"
             )
@@ -215,7 +211,6 @@ private fun Footer(
                 style = textStyle
             )
             Image(
-                modifier = Modifier.padding(end = 4.dp),
                 painter = painterResource(R.drawable.comment_main),
                 contentDescription = "Comment"
             )
@@ -225,7 +220,6 @@ private fun Footer(
                 style = textStyle
             )
             Image(
-                modifier = Modifier.padding(end = 4.dp),
                 painter = painterResource(R.drawable.repost_main),
                 contentDescription = "Shared"
             )
