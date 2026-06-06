@@ -47,6 +47,8 @@ fun ShopHome(
     navToEmptyCart: () -> Unit,
     navToFillCart: () -> Unit,
     navToSearch: () -> Unit,
+    navToMyPurchase: () -> Unit,
+    navToReview: (Long) -> Unit,
     setShowOops: (Boolean) -> Unit,
     viewModel: ShopHomeViewModel = viewModel<ShopHomeViewModel>(),
 ) {
@@ -77,11 +79,11 @@ fun ShopHome(
                 setShowOops = setShowOops
             )
 
-            artistsConfig?.let { config ->
+            if (artistsConfig != null) {
                 RowSlider(
                     modifier = Modifier.padding(16.dp),
                     contentPadding = 12.dp,
-                    config = config
+                    config = artistsConfig
                 ) { _, data ->
                     ArtistCircleCard(
                         data = data,
@@ -102,11 +104,16 @@ fun ShopHome(
                     RowSlider(
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                         config = config,
-                        btnText = "Все"
+                        btnText = "Все",
+                        onButtonClick = navToMyPurchase
                     ) { data ->
                         PurchaseCard(
                             data = data,
-                            onCardClick = { navToProduct(data.productId) }
+                            onCardClick = {
+                                if (data.rating == null) {
+                                    navToReview(data.productId)
+                                }
+                            }
                         )
                     }
                 }

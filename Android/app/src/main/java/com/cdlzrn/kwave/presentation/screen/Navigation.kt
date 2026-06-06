@@ -45,6 +45,9 @@ import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.Emp
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.FillCart
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.Payment
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.PaymentSuccess
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.review.MyPurchase
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.review.ReviewDone
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.review.ReviewPurchase
 import com.cdlzrn.kwave.presentation.theme.ui.Gray100
 
 @SuppressLint("AutoboxingStateCreation")
@@ -74,7 +77,8 @@ fun Navigation( modifier: Modifier = Modifier ) {
             route = ShopHome,
             selectedRoutes = listOf(
                 ShopHome::class, CartActivities::class, ShopEmptyCart::class, ShopFillCart::class,
-                ShopCartPayment::class, ShopCartThanks::class, ShopProduct::class
+                ShopCartPayment::class, ShopCartThanks::class, ShopProduct::class,
+                ReviewActivities::class, MyPurchase::class, ReviewPurchase::class, ReviewDone::class
             )
         ),
         BottomNavBarItem(
@@ -292,6 +296,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                 startDestination = ShopHome
                             ) {
                                 composable<ShopHome> {
+                                    isBottomNavBarShow = true
                                     ShopHome(
                                         navToEmptyCart = { navController.navigate(ShopEmptyCart) },
                                         navToFillCart = { navController.navigate(ShopFillCart) },
@@ -299,6 +304,10 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                             navController.navigate(ShopProduct(productId = productId))
                                         },
                                         navToSearch = {navController.navigate(Search)},
+                                        navToMyPurchase = { navController.navigate(MyPurchase) },
+                                        navToReview = { productId ->
+                                            navController.navigate(ReviewPurchase(productId = productId))
+                                        },
                                         setShowOops = setShowOops
                                     )
                                 }
@@ -385,6 +394,52 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                                     popUpTo(
                                                         ShopHome
                                                     ) { inclusive = true }
+                                                }
+                                            }
+                                        )
+                                    }
+                                }
+
+                                navigation<ReviewActivities>(
+                                    startDestination = MyPurchase
+                                ) {
+                                    composable<MyPurchase> {
+
+                                        DisposableEffect(Unit) {
+                                            isBottomNavBarShow = false
+
+                                            onDispose {
+                                                isBottomNavBarShow = true
+                                            }
+                                        }
+
+                                        MyPurchase(
+                                            navToBack = { navController.popBackStack() },
+                                            navToReview = { productId ->
+                                                navController.navigate(ReviewPurchase(productId = productId))
+                                            }
+                                        )
+                                    }
+                                    composable<ReviewPurchase> {
+                                        isBottomNavBarShow = false
+
+                                        val productId = it.toRoute<ReviewPurchase>().productId
+                                        ReviewPurchase(
+                                            productId = productId,
+                                            navToBack = { navController.popBackStack() },
+                                            navToDone = {
+                                                navController.navigate(ReviewDone) {
+                                                    popUpTo(MyPurchase) { inclusive = true }
+                                                }
+                                            }
+                                        )
+                                    }
+                                    composable<ReviewDone> {
+                                        isBottomNavBarShow = true
+                                        ReviewDone(
+                                            navToShop = {
+                                                navController.navigate(ShopHome) {
+                                                    popUpTo(ShopHome) { inclusive = true }
                                                 }
                                             }
                                         )

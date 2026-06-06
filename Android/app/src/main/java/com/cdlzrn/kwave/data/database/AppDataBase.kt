@@ -15,6 +15,7 @@ import com.cdlzrn.kwave.data.converter.CurrencyConverter
 import com.cdlzrn.kwave.data.converter.IntListConverter
 import com.cdlzrn.kwave.data.converter.LocalDateConverter
 import com.cdlzrn.kwave.data.converter.LocalDateTimeConverter
+import com.cdlzrn.kwave.data.converter.StringListConverter
 import com.cdlzrn.kwave.data.dao.CartDao
 import com.cdlzrn.kwave.data.dao.MessageDao
 import com.cdlzrn.kwave.data.dao.PostDao
@@ -46,7 +47,8 @@ import kotlin.random.Random
     LocalDateConverter::class,
     CommentTargetConverter::class,
     CurrencyConverter::class,
-    IntListConverter::class] )
+    IntListConverter::class,
+    StringListConverter::class] )
 @Database(
     entities = [
         UserEntity::class,
@@ -139,7 +141,7 @@ suspend fun populateDatabase(
 @RequiresApi(Build.VERSION_CODES.O)
 private suspend fun fillPurchases(purchaseDao: PurchaseDao, userIds: List<Long>, productIds: List<Long>) {
     val purchases = mutableListOf<PurchaseEntity>()
-    for (i in userIds.size - 3 until userIds.size) {
+    for (i in userIds.size - 5 until userIds.size) {
         repeat(2) {
             purchases.add(
                 PurchaseEntity(
@@ -171,7 +173,7 @@ private suspend fun fillReviews(reviewDao: ReviewDao, userIds: List<Long>, produ
                     productId = productId,
                     rating = Random.nextInt(4, 6),
                     text = texts.random(),
-                    photos = listOf(R.drawable.merch_0, R.drawable.merch_5).shuffled().take(Random.nextInt(0, 3)),
+                    photos = listOf(R.drawable.merch_0.toString(), R.drawable.merch_5.toString()).shuffled().take(Random.nextInt(0, 3)),
                     dateOfPublication = LocalDateTime.now().minusDays(Random.nextLong(0, 5))
                 )
             )
@@ -349,7 +351,7 @@ private suspend fun fillPosts(
             image = image[i],
             likesCount = 12,
             repostsCount = 12,
-            description = "Обновление Instagram Bazaar Korea:\n\nДжин в интервью -\n\nОн рисует букву \"V\" своими длинными пальцами и улыбается, как мальчик, но когда съемки начинаются всерьез, он возвращается к лицу красивого взрослого мужчины, как будто этого никогда раньше не случалось. Между игривостью и серьезностью. Когда-то я думал, что истинное сердце Джина находится где-то между этими двумя. Эта мысль была ошибочной. Оба были Джинами.\n\nГлавный герой сентябрьского номера Bazaar, наполненное душой интервью и фото Джина находятся в сентябрьском номере.",
+            description = "Обновление Instagram Bazaar Korea: Джин в интервью - Он рисует букву \"V\" своими длинными пальцами и улыбается, как мальчик, но когда съемки начинаются всерьез, он возвращается к лицу красивого взрослого мужчины, как будто этого никогда раньше не случалось.",
             dateOfPublication = LocalDateTime.now(),
             authorId = userIds[26]
         )

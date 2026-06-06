@@ -32,6 +32,6 @@ data class ReviewEntity(
     @ColumnInfo(name = "product_id")        val productId: Long,
     @ColumnInfo(name = "rating")            val rating: Int,
     @ColumnInfo(name = "text")              val text: String,
-    @ColumnInfo(name = "photos")            val photos: List<Int>,
+    @ColumnInfo(name = "photos")            val photos: List<String>,
     @ColumnInfo(name = "date_of_publication") val dateOfPublication: LocalDateTime = LocalDateTime.now()
 )

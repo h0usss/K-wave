@@ -56,3 +56,14 @@ object ShopFillCart:ScreensRoutes
 object ShopCartPayment:ScreensRoutes
 @Serializable
 object ShopCartThanks:ScreensRoutes
+
+@Serializable
+object ReviewActivities:ScreensRoutes
+@Serializable
+object MyPurchase:ScreensRoutes
+@Serializable
+data class ReviewPurchase(
+    val productId: Long
+):ScreensRoutes
+@Serializable
+object ReviewDone:ScreensRoutes
