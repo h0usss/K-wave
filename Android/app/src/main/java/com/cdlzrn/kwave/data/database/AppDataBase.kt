@@ -145,7 +145,7 @@ suspend fun populateDatabase(
 @RequiresApi(Build.VERSION_CODES.O)
 private suspend fun fillPurchases(purchaseDao: PurchaseDao, userIds: List<Long>, productIds: List<Long>) {
     val purchases = mutableListOf<PurchaseEntity>()
-    for (i in userIds.size - 3 until userIds.size) {
+    for (i in userIds.size - 5 until userIds.size) {
         repeat(2) {
             purchases.add(
                 PurchaseEntity(
