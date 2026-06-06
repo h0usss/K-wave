@@ -26,7 +26,6 @@ fun ProfileScreen(
     val productItems by viewModel.allProductState.collectAsStateWithLifecycle()
     val user = userState ?: return
 
-    // Убеждаемся, что нижнее меню отображается
     LaunchedEffect(Unit) {
         setVisibleBottomBar(true)
     }
@@ -45,7 +44,6 @@ fun ProfileScreen(
         ProfileUserForSelf(
             modifier = modifier,
             navToSearch = navToSearch,
-            navToProduct = navToProduct,
             setShowOops = setShowOops,
             viewModel = viewModel
         )

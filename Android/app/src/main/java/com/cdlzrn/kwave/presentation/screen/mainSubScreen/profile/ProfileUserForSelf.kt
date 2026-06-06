@@ -3,6 +3,7 @@ package com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,17 +16,18 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -38,7 +40,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.enums.ProfileType
-import com.cdlzrn.kwave.data.model.PostData
 import com.cdlzrn.kwave.presentation.asset.RowSlider
 import com.cdlzrn.kwave.presentation.asset.card.ArtistCircleCard
 import com.cdlzrn.kwave.presentation.asset.card.PostCard
@@ -47,20 +48,12 @@ import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Inter
 import com.cdlzrn.kwave.presentation.utils.GetDeclensionOfAWord
 import com.cdlzrn.kwave.presentation.viewmodel.ProfileViewModel
-import kotlinx.coroutines.launch
-
-private val tabItemsUser = listOf(
-    ProfileType.POSTS,
-    ProfileType.REPOST,
-    ProfileType.BOOKMARK,
-)
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun ProfileUserForSelf(
     modifier: Modifier = Modifier,
     navToSearch: () -> Unit,
-    navToProduct: (Long) -> Unit,
     setShowOops: (Boolean) -> Unit,
     viewModel: ProfileViewModel = viewModel()
 ) {
@@ -69,160 +62,145 @@ fun ProfileUserForSelf(
 
     val artistsConfig by viewModel.artistsConfigState.collectAsStateWithLifecycle()
     val postsItems by viewModel.allPostState.collectAsStateWithLifecycle()
+    val bookmarkedPosts by viewModel.bookmarkedPostState.collectAsStateWithLifecycle()
+    val followersCount by viewModel.followersCountState.collectAsStateWithLifecycle()
+    val followingCount by viewModel.followingCountState.collectAsStateWithLifecycle()
 
-    val pagerState = rememberPagerState(
-        initialPage = 0,
-        pageCount = { tabItemsUser.size }
-    )
-    val coroutineScope = rememberCoroutineScope()
-
-    val currentContent = tabItemsUser[pagerState.currentPage]
+    var selectedTab by remember { mutableStateOf(ProfileType.POSTS) }
 
     val countPost = postsItems.size
-    val countFollowed = viewModel.followSize
 
-    Column(
-        modifier = modifier.fillMaxSize()
-    ){
-        Header(
-            username = user.nickName ?: user.name
-        )
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp),
-        ) {
-            Row(
-                modifier = Modifier.padding(top = 24.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Image(
-                    modifier = Modifier
-                        .size(80.dp)
-                        .clip(CircleShape),
-                    painter = painterResource(user.avatar),
-                    contentDescription = "Avatar"
-                )
-                Column(
-                    modifier = Modifier.padding(start = 12.dp)
+    LazyColumn(
+        modifier = modifier.fillMaxSize().background(Color.White)
+    ) {
+        item {
+            Header(username = user.nickName ?: user.name)
+        }
+
+        item {
+            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                Row(
+                    modifier = Modifier.padding(top = 24.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = user.nickName ?: user.name,
-                        color = Black80,
-                        fontSize = 14.sp,
-                        fontFamily = Inter,
-                        fontWeight = FontWeight.SemiBold
+                    Image(
+                        modifier = Modifier
+                            .size(80.dp)
+                            .clip(CircleShape),
+                        painter = painterResource(user.avatar),
+                        contentDescription = "Avatar"
                     )
-                    Row(
-                        modifier = Modifier.padding(top = 8.dp)
-                    ) {
+                    Column(modifier = Modifier.padding(start = 12.dp)) {
                         Text(
-                            modifier = Modifier.padding(end = 16.dp),
-                            text = counterText("$countPost", GetDeclensionOfAWord(
-                                num = countPost,
-                                one = "пост",
-                                two = "поста",
-                                five = "постов"
-                            )),
+                            text = user.nickName ?: user.name,
                             color = Black80,
                             fontSize = 14.sp,
                             fontFamily = Inter,
                             fontWeight = FontWeight.SemiBold
                         )
+                        Row(modifier = Modifier.padding(top = 8.dp)) {
+                            Text(
+                                modifier = Modifier.padding(end = 16.dp),
+                                text = counterText("$countPost", GetDeclensionOfAWord(
+                                    num = countPost,
+                                    one = "пост",
+                                    two = "поста",
+                                    five = "постов"
+                                )),
+                                color = Black80,
+                                fontSize = 14.sp,
+                                fontFamily = Inter,
+                                fontWeight = FontWeight.SemiBold
+                            )
 
-                        Text(
-                            text = counterText("$countFollowed", GetDeclensionOfAWord(
-                                num = countFollowed,
-                                one = "фандом",
-                                two = "фандома",
-                                five = "фандомов"
-                            )),
-                            color = Black80,
-                            fontSize = 14.sp,
-                            fontFamily = Inter,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-            }
+                            Text(
+                                modifier = Modifier.padding(end = 16.dp),
+                                text = counterText("$followingCount", GetDeclensionOfAWord(
+                                    num = followingCount,
+                                    one = "фандом",
+                                    two = "фандома",
+                                    five = "фандомов"
+                                )),
+                                color = Black80,
+                                fontSize = 14.sp,
+                                fontFamily = Inter,
+                                fontWeight = FontWeight.SemiBold
+                            )
 
-            artistsConfig?.let { config ->
-                RowSlider(
-                    modifier = Modifier.padding(top = 16.dp),
-                    contentPadding = 12.dp,
-                    config = config
-                ) { _, data ->
-                    ArtistCircleCard(
-                        data = data,
-                        onPlusClick = {
-                            if (authUserIdLong == -1L){
-                                setShowOops(true)
-                            } else {
-                                navToSearch()
-                            }
+                            Text(
+                                text = counterText("$followersCount", GetDeclensionOfAWord(
+                                    num = followersCount,
+                                    one = "подписчик",
+                                    two = "подписчика",
+                                    five = "подписчиков"
+                                )),
+                                color = Black80,
+                                fontSize = 14.sp,
+                                fontFamily = Inter,
+                                fontWeight = FontWeight.SemiBold
+                            )
                         }
-                    )
+                    }
                 }
-            }
 
-            SwitchButtons(
-                modifier = Modifier.padding(top = 24.dp),
-                selectedTab = currentContent,
-                changeToPosts = {
-                    coroutineScope.launch {
-                        pagerState.animateScrollToPage(tabItemsUser.indexOf(ProfileType.POSTS))
+                artistsConfig?.let { config ->
+                    RowSlider(
+                        modifier = Modifier.padding(top = 16.dp),
+                        contentPadding = 12.dp,
+                        config = config
+                    ) { _, data ->
+                        ArtistCircleCard(
+                            data = data,
+                            onPlusClick = {
+                                if (authUserIdLong == -1L) setShowOops(true)
+                                else navToSearch()
+                            }
+                        )
                     }
-                },
-                changeToRepost = {
-                    coroutineScope.launch {
-                        pagerState.animateScrollToPage(tabItemsUser.indexOf(ProfileType.REPOST))
-                    }
-                },
-                changeToBookmark = {
-                    coroutineScope.launch {
-                        pagerState.animateScrollToPage(tabItemsUser.indexOf(ProfileType.BOOKMARK))
-                    }
-                },
-            )
+                }
 
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = 16.dp),
-                verticalAlignment = Alignment.Top
-            ) { pageIndex ->
-                val profileTab = tabItemsUser[pageIndex]
-                ProfileContentPage(
-                    profileTab = profileTab,
-                    postsItems = postsItems,
+                SwitchButtons(
+                    modifier = Modifier.padding(top = 24.dp),
+                    selectedTab = selectedTab,
+                    onTabSelected = { selectedTab = it }
                 )
             }
         }
-    }
-}
 
-@Composable
-private fun ProfileContentPage(
-    profileTab: ProfileType,
-    postsItems: List<PostData>,
-) {
-    when (profileTab) {
-        ProfileType.POSTS -> {
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
+        when (selectedTab) {
+            ProfileType.POSTS -> {
                 items(postsItems) { post ->
                     PostCard(
-                        modifier = Modifier.padding(bottom = 16.dp),
-                        data = post
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        data = post,
+                        onLikeClick = { viewModel.toggleLike(post.id) },
+                        onBookmarkClick = { viewModel.toggleBookmark(post.id) }
                     )
                 }
             }
+            ProfileType.REPOST -> {
+                item {
+                    Text(text = "Репосты отсутствуют", modifier = Modifier.padding(16.dp))
+                }
+            }
+            ProfileType.BOOKMARK -> {
+                if (bookmarkedPosts.isEmpty()) {
+                    item {
+                        Text(text = "Закладки отсутствуют", modifier = Modifier.padding(16.dp))
+                    }
+                } else {
+                    items(bookmarkedPosts) { post ->
+                        PostCard(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            data = post,
+                            onLikeClick = { viewModel.toggleLike(post.id) },
+                            onBookmarkClick = { viewModel.toggleBookmark(post.id) }
+                        )
+                    }
+                }
+            }
+            else -> {}
         }
-        ProfileType.REPOST -> {
-            Text(text = "Репосты отсутствуют", modifier = Modifier.padding(16.dp))
-        }
-        ProfileType.BOOKMARK -> {
-            Text(text = "Закладки отсутствуют", modifier = Modifier.padding(16.dp))
-        }
-        else -> {}
     }
 }
 
@@ -235,7 +213,7 @@ private fun Header(
         modifier = modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(vertical = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -260,13 +238,9 @@ private fun Header(
 private fun SwitchButtons(
     modifier: Modifier = Modifier,
     selectedTab: ProfileType,
-    changeToPosts: () -> Unit,
-    changeToRepost: () -> Unit,
-    changeToBookmark: () -> Unit
+    onTabSelected: (ProfileType) -> Unit
 ) {
-    Column(
-        modifier = modifier.fillMaxWidth()
-    ){
+    Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -275,18 +249,18 @@ private fun SwitchButtons(
                 modifier = Modifier.padding(start = 16.dp),
                 iconRes = R.drawable.posts_prodile,
                 isSelected = selectedTab == ProfileType.POSTS,
-                onClick = changeToPosts
+                onClick = { onTabSelected(ProfileType.POSTS) }
             )
             TabIcon(
                 iconRes = R.drawable.repost_profile,
                 isSelected = selectedTab == ProfileType.REPOST,
-                onClick = changeToRepost
+                onClick = { onTabSelected(ProfileType.REPOST) }
             )
             TabIcon(
                 modifier = Modifier.padding(end = 16.dp),
                 iconRes = R.drawable.bookmark_prodile,
                 isSelected = selectedTab == ProfileType.BOOKMARK,
-                onClick = changeToBookmark
+                onClick = { onTabSelected(ProfileType.BOOKMARK) }
             )
         }
         HorizontalDivider(

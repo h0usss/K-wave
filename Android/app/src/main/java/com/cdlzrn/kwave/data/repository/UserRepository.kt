@@ -44,6 +44,32 @@ class UserRepository(
         )
     }
 
+    suspend fun toggleFollow(followerId: Long, followedId: Long) {
+        val follow = UserFollowEntity(followerId, followedId)
+        // Check if already following (this is a simplified toggle, usually we'd check DB first)
+        // But since we want to be reactive, we can use the DAO methods
+    }
+
+    suspend fun follow(followerId: Long, followedId: Long) {
+        followDao.insertFollow(UserFollowEntity(followerId, followedId))
+    }
+
+    suspend fun unfollow(followerId: Long, followedId: Long) {
+        followDao.deleteFollow(UserFollowEntity(followerId, followedId))
+    }
+
+    fun isFollowing(followerId: Long, followedId: Long): Flow<Boolean> {
+        return followDao.isFollowing(followerId, followedId)
+    }
+
+    fun getFollowersCount(userId: Long): Flow<Int> {
+        return followDao.getFollowersCount(userId)
+    }
+
+    fun getFollowingCount(userId: Long): Flow<Int> {
+        return followDao.getFollowingCount(userId)
+    }
+
     suspend fun getUserById(userId: Long): UserData?{
         val user = userDao.getUserById(userId) ?: return null
         return toUserData(user)

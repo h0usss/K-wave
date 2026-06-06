@@ -1,6 +1,7 @@
 package com.cdlzrn.kwave.data.dao
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -14,6 +15,12 @@ interface UserFollowDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAllFollows(follow: List<UserFollowEntity>)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertFollow(follow: UserFollowEntity)
+
+    @Delete
+    suspend fun deleteFollow(follow: UserFollowEntity)
+
     @Query("""
         SELECT u.*
         FROM user_follow AS uf 
@@ -21,4 +28,13 @@ interface UserFollowDao {
         WHERE uf.follower_id = :userId
     """)
     fun getFollowed(userId: Long): Flow<List<UserEntity>>
+
+    @Query("SELECT COUNT(*) FROM user_follow WHERE followed_id = :userId")
+    fun getFollowersCount(userId: Long): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM user_follow WHERE follower_id = :userId")
+    fun getFollowingCount(userId: Long): Flow<Int>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM user_follow WHERE follower_id = :followerId AND followed_id = :followedId)")
+    fun isFollowing(followerId: Long, followedId: Long): Flow<Boolean>
 }

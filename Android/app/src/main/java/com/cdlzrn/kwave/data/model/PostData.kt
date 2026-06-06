@@ -3,6 +3,7 @@ package com.cdlzrn.kwave.data.model
 import java.time.LocalDateTime
 
 data class PostData (
+    val id: Long,
     val description: String,
     val image: Int,
     val time: LocalDateTime,
@@ -11,4 +12,6 @@ data class PostData (
     val countRepost: Int = 0,
     val authorName: String,
     val authorImage: Int,
+    val isLiked: Boolean = false,
+    val isBookmarked: Boolean = false
 )

@@ -12,8 +12,23 @@ class PostRepository (
         return postDao.getFollowedAndUserPostWithAuthor(userId)
     }
 
-    fun getPostsByUser(userId: Long): Flow<List<PostData>>{
-        return postDao.getPostsByUser(userId)
+    fun getPostsByUser(userId: Long, currentUserId: Long): Flow<List<PostData>>{
+        return postDao.getPostsByUser(userId, currentUserId)
     }
 
+    fun getLikedPostsByUser(userId: Long): Flow<List<PostData>> {
+        return postDao.getLikedPostsByUser(userId)
+    }
+
+    fun getBookmarkedPostsByUser(userId: Long): Flow<List<PostData>> {
+        return postDao.getBookmarkedPostsByUser(userId)
+    }
+
+    suspend fun toggleLike(userId: Long, postId: Long) {
+        postDao.toggleLike(userId, postId)
+    }
+
+    suspend fun toggleBookmark(userId: Long, postId: Long) {
+        postDao.toggleBookmark(userId, postId)
+    }
 }

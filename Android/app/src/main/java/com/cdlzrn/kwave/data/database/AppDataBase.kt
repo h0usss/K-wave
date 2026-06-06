@@ -27,7 +27,9 @@ import com.cdlzrn.kwave.data.dao.UserFollowDao
 import com.cdlzrn.kwave.data.entity.CartEntity
 import com.cdlzrn.kwave.data.entity.CommentEntity
 import com.cdlzrn.kwave.data.entity.MessageEntity
+import com.cdlzrn.kwave.data.entity.PostBookmarkEntity
 import com.cdlzrn.kwave.data.entity.PostEntity
+import com.cdlzrn.kwave.data.entity.PostLikeEntity
 import com.cdlzrn.kwave.data.entity.ProductEntity
 import com.cdlzrn.kwave.data.entity.PurchaseEntity
 import com.cdlzrn.kwave.data.entity.ReviewEntity
@@ -59,8 +61,10 @@ import kotlin.random.Random
         UserFollowEntity::class,
         MessageEntity::class,
         PurchaseEntity::class,
-        ReviewEntity::class],
-    version = 1,
+        ReviewEntity::class,
+        PostLikeEntity::class,
+        PostBookmarkEntity::class],
+    version = 4,
     exportSchema = false
 )
 abstract class AppDataBase: RoomDatabase() {
@@ -141,7 +145,7 @@ suspend fun populateDatabase(
 @RequiresApi(Build.VERSION_CODES.O)
 private suspend fun fillPurchases(purchaseDao: PurchaseDao, userIds: List<Long>, productIds: List<Long>) {
     val purchases = mutableListOf<PurchaseEntity>()
-    for (i in userIds.size - 5 until userIds.size) {
+    for (i in userIds.size - 3 until userIds.size) {
         repeat(2) {
             purchases.add(
                 PurchaseEntity(

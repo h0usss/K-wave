@@ -17,15 +17,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,8 +43,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.enums.ProfileType
-import com.cdlzrn.kwave.data.model.PostData
-import com.cdlzrn.kwave.data.model.ShopCardItem
 import com.cdlzrn.kwave.presentation.asset.RowSlider
 import com.cdlzrn.kwave.presentation.asset.ShopProfileCard
 import com.cdlzrn.kwave.presentation.asset.card.ArtistCircleCard
@@ -53,14 +52,6 @@ import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Inter
 import com.cdlzrn.kwave.presentation.utils.GetDeclensionOfAWord
 import com.cdlzrn.kwave.presentation.viewmodel.ProfileViewModel
-import kotlinx.coroutines.launch
-
-private val tabItemsSeller = listOf(
-    ProfileType.POSTS,
-    ProfileType.PRODUCTS,
-    ProfileType.REPOST,
-    ProfileType.BOOKMARK,
-)
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -77,29 +68,24 @@ fun ProfileSellerForSelf(
     val artistsConfig by viewModel.artistsConfigState.collectAsStateWithLifecycle()
     val postsItems by viewModel.allPostState.collectAsStateWithLifecycle()
     val productItems by viewModel.allProductState.collectAsStateWithLifecycle()
+    val bookmarkedPosts by viewModel.bookmarkedPostState.collectAsStateWithLifecycle()
+    val followersCount by viewModel.followersCountState.collectAsStateWithLifecycle()
+    val followingCount by viewModel.followingCountState.collectAsStateWithLifecycle()
 
-    val pagerState = rememberPagerState(
-        initialPage = 0,
-        pageCount = { tabItemsSeller.size }
-    )
-    val coroutineScope = rememberCoroutineScope()
-
-    val currentContent = tabItemsSeller[pagerState.currentPage]
+    var selectedTab by remember { mutableStateOf(ProfileType.POSTS) }
 
     val countPost = postsItems.size
-    val countFollowed = viewModel.followSize
     val countProducts = productItems.size
 
     LazyColumn(
-        modifier = modifier.fillMaxSize()
-    ){
-        item{
-            Header(
-                username = user.nickName ?: user.name
-            )
-            Column(
-                modifier = Modifier.padding(horizontal = 16.dp),
-            ) {
+        modifier = modifier.fillMaxSize().background(Color.White)
+    ) {
+        item {
+            Header(username = user.nickName ?: user.name)
+        }
+
+        item {
+            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                 Row(
                     modifier = Modifier.padding(top = 24.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -111,9 +97,7 @@ fun ProfileSellerForSelf(
                         painter = painterResource(user.avatar),
                         contentDescription = "Avatar"
                     )
-                    Column(
-                        modifier = Modifier.padding(start = 12.dp)
-                    ) {
+                    Column(modifier = Modifier.padding(start = 12.dp)) {
                         Text(
                             text = user.nickName ?: user.name,
                             color = Black80,
@@ -121,50 +105,53 @@ fun ProfileSellerForSelf(
                             fontFamily = Inter,
                             fontWeight = FontWeight.SemiBold
                         )
-                        Row(
-                            modifier = Modifier.padding(top = 8.dp)
-                        ) {
+                        Row(modifier = Modifier.padding(top = 8.dp)) {
                             Text(
                                 modifier = Modifier.padding(end = 16.dp),
-                                text = counterText(
-                                    "$countPost", GetDeclensionOfAWord(
-                                        num = countPost,
-                                        one = "пост",
-                                        two = "поста",
-                                        five = "постов"
-                                    )
-                                ),
+                                text = counterText("$countPost", GetDeclensionOfAWord(
+                                    num = countPost,
+                                    one = "пост",
+                                    two = "поста",
+                                    five = "постов"
+                                )),
                                 color = Black80,
                                 fontSize = 14.sp,
                                 fontFamily = Inter,
                                 fontWeight = FontWeight.SemiBold
                             )
-
                             Text(
                                 modifier = Modifier.padding(end = 16.dp),
-                                text = counterText(
-                                    "$countFollowed", GetDeclensionOfAWord(
-                                        num = countFollowed,
-                                        one = "фандом",
-                                        two = "фандома",
-                                        five = "фандомов"
-                                    )
-                                ),
+                                text = counterText("$followingCount", GetDeclensionOfAWord(
+                                    num = followingCount,
+                                    one = "фандом",
+                                    two = "фандома",
+                                    five = "фандомов"
+                                )),
                                 color = Black80,
                                 fontSize = 14.sp,
                                 fontFamily = Inter,
                                 fontWeight = FontWeight.SemiBold
                             )
-
                             Text(
-                                text = counterText(
-                                    "$countProducts", GetDeclensionOfAWord(
-                                        num = countProducts,
-                                        one = "товар",
-                                        two = "товара",
-                                        five = "товаров"
-                                    )
-                                ),
+                                modifier = Modifier.padding(end = 16.dp),
+                                text = counterText("$countProducts", GetDeclensionOfAWord(
+                                    num = countProducts,
+                                    one = "товар",
+                                    two = "товара",
+                                    five = "товаров"
+                                )),
+                                color = Black80,
+                                fontSize = 14.sp,
+                                fontFamily = Inter,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = counterText("$followersCount", GetDeclensionOfAWord(
+                                    num = followersCount,
+                                    one = "подписчик",
+                                    two = "подписчика",
+                                    five = "подписчиков"
+                                )),
                                 color = Black80,
                                 fontSize = 14.sp,
                                 fontFamily = Inter,
@@ -183,11 +170,8 @@ fun ProfileSellerForSelf(
                         ArtistCircleCard(
                             data = data,
                             onPlusClick = {
-                                if (authUserIdLong == -1L) {
-                                    setShowOops(true)
-                                } else {
-                                    navToSearch()
-                                }
+                                if (authUserIdLong == -1L) setShowOops(true)
+                                else navToSearch()
                             }
                         )
                     }
@@ -195,100 +179,73 @@ fun ProfileSellerForSelf(
 
                 SwitchButtons(
                     modifier = Modifier.padding(top = 24.dp),
-                    selectedTab = currentContent,
-                    changeToPosts = {
-                        coroutineScope.launch {
-                            pagerState.animateScrollToPage(tabItemsSeller.indexOf(ProfileType.POSTS))
-                        }
-                    },
-                    changeToProducts = {
-                        coroutineScope.launch {
-                            pagerState.animateScrollToPage(tabItemsSeller.indexOf(ProfileType.PRODUCTS))
-                        }
-                    },
-                    changeToRepost = {
-                        coroutineScope.launch {
-                            pagerState.animateScrollToPage(tabItemsSeller.indexOf(ProfileType.REPOST))
-                        }
-                    },
-                    changeToBookmark = {
-                        coroutineScope.launch {
-                            pagerState.animateScrollToPage(tabItemsSeller.indexOf(ProfileType.BOOKMARK))
-                        }
-                    },
+                    selectedTab = selectedTab,
+                    onTabSelected = { selectedTab = it }
                 )
+            }
+        }
 
-                HorizontalPager(
-                    state = pagerState,
-                    modifier = Modifier
-                        .fillMaxSize(),
-                    verticalAlignment = Alignment.Top
-                ) { pageIndex ->
-                    val profileTab = tabItemsSeller[pageIndex]
-                    ProfileContentPage(
-                        profileTab = profileTab,
-                        postsItems = postsItems,
-                        productItems = productItems,
-                        onProductClick = navToProduct,
+        when (selectedTab) {
+            ProfileType.POSTS -> {
+                items(postsItems) { post ->
+                    PostCard(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        data = post,
+                        onLikeClick = { viewModel.toggleLike(post.id) },
+                        onBookmarkClick = { viewModel.toggleBookmark(post.id) }
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun ProfileContentPage(
-    profileTab: ProfileType,
-    postsItems: List<PostData>,
-    productItems: List<ShopCardItem>,
-    onProductClick: (Long) -> Unit,
-) {
-    when (profileTab) {
-        ProfileType.POSTS -> {
-            postsItems.forEach { post ->
-                PostCard(
-                    modifier = Modifier.padding(bottom = 16.dp),
-                    data = post
-                )
+            ProfileType.PRODUCTS -> {
+                item {
+                    Column(
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp, vertical = 16.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .border(1.dp, Black10, RoundedCornerShape(16.dp))
+                            .background(Color.White)
+                            .padding(16.dp)
+                    ) {
+                        Text(
+                            text = "Товары",
+                            color = Black80,
+                            fontSize = 18.sp,
+                            fontFamily = Inter,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        productItems.forEach { item ->
+                            Box(modifier = Modifier.padding(top = 16.dp)) {
+                                ShopProfileCard(
+                                    data = item,
+                                    onProductClick = { navToProduct(item.id) },
+                                )
+                            }
+                        }
+                    }
+                }
             }
-        }
-        ProfileType.PRODUCTS -> {
-            Column(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .border(
-                        width = 1.dp,
-                        color = Black10,
-                        shape = RoundedCornerShape(16.dp)
-                    )
-                    .background(Color.White)
-                    .padding(16.dp)
-            ){
-                Text(
-                    text = "BTS",
-                    color = Black80,
-                    fontSize = 18.sp,
-                    fontFamily = Inter,
-                    fontWeight = FontWeight.SemiBold
-                )
-                productItems.forEach { item ->
-                    Box(
-                        modifier = Modifier.padding(top = 16.dp),
-                    ){
-                        ShopProfileCard(
-                            data = item,
-                            onProductClick = { onProductClick(item.id) },
+            ProfileType.REPOST -> {
+                item {
+                    Text(text = "Репосты отсутствуют", modifier = Modifier.padding(16.dp))
+                }
+            }
+            ProfileType.BOOKMARK -> {
+                if (bookmarkedPosts.isEmpty()) {
+                    item {
+                        Text(text = "Закладки отсутствуют", modifier = Modifier.padding(16.dp))
+                    }
+                } else {
+                    items(bookmarkedPosts) { post ->
+                        PostCard(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            data = post,
+                            onLikeClick = { viewModel.toggleLike(post.id) },
+                            onBookmarkClick = { viewModel.toggleBookmark(post.id) }
                         )
                     }
                 }
             }
-        }
-        ProfileType.REPOST -> {
-            Text(text = "", modifier = Modifier.padding(16.dp))
-        }
-        ProfileType.BOOKMARK -> {
-            Text(text = "", modifier = Modifier.padding(16.dp))
+            else -> {}
         }
     }
 }
@@ -302,7 +259,7 @@ private fun Header(
         modifier = modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(vertical = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -327,14 +284,9 @@ private fun Header(
 private fun SwitchButtons(
     modifier: Modifier = Modifier,
     selectedTab: ProfileType,
-    changeToPosts: () -> Unit,
-    changeToProducts: () -> Unit,
-    changeToRepost: () -> Unit,
-    changeToBookmark: () -> Unit
+    onTabSelected: (ProfileType) -> Unit
 ) {
-    Column(
-        modifier = modifier.fillMaxWidth()
-    ){
+    Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -343,23 +295,23 @@ private fun SwitchButtons(
                 modifier = Modifier.padding(start = 16.dp),
                 iconRes = R.drawable.posts_prodile,
                 isSelected = selectedTab == ProfileType.POSTS,
-                onClick = changeToPosts
+                onClick = { onTabSelected(ProfileType.POSTS) }
             )
             TabIcon(
                 iconRes = R.drawable.shop_profile,
                 isSelected = selectedTab == ProfileType.PRODUCTS,
-                onClick = changeToProducts
+                onClick = { onTabSelected(ProfileType.PRODUCTS) }
             )
             TabIcon(
                 iconRes = R.drawable.repost_profile,
                 isSelected = selectedTab == ProfileType.REPOST,
-                onClick = changeToRepost
+                onClick = { onTabSelected(ProfileType.REPOST) }
             )
             TabIcon(
                 modifier = Modifier.padding(end = 16.dp),
                 iconRes = R.drawable.bookmark_prodile,
                 isSelected = selectedTab == ProfileType.BOOKMARK,
-                onClick = changeToBookmark
+                onClick = { onTabSelected(ProfileType.BOOKMARK) }
             )
         }
         HorizontalDivider(

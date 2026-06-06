@@ -1,7 +1,5 @@
 package com.cdlzrn.kwave.presentation.asset.card
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -46,12 +44,13 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gray100
 import com.cdlzrn.kwave.presentation.theme.ui.Gray70
 import com.cdlzrn.kwave.presentation.theme.ui.PurpleText
 import com.cdlzrn.kwave.presentation.theme.ui.RobotoMono
-import java.time.LocalDateTime
 
 @Composable
 fun PostCard(
     modifier: Modifier = Modifier,
     data: PostData,
+    onLikeClick: () -> Unit = {},
+    onBookmarkClick: () -> Unit = {},
 ) {
     var isExpanded by remember { mutableStateOf(false) }
     var showMoreButton by remember { mutableStateOf(false) }
@@ -71,22 +70,22 @@ fun PostCard(
                 shape = RoundedCornerShape(16.dp)
             )
             .background(Color.White)
-    ){
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 24.dp)
+                .padding(vertical = 24.dp)
                 .animateContentSize(animationSpec = contentSizeAnimate),
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start
-        ){
+        ) {
             Header(
-                modifier = Modifier.padding(bottom = 14.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
                 data = data
             )
             Text(
                 modifier = Modifier
-                    .padding(bottom = 4.dp)
+                    .padding(start = 16.dp, end = 16.dp, bottom = 4.dp)
                     .animateContentSize(animationSpec = contentSizeAnimate),
                 text = data.description,
                 color = Gray100,
@@ -101,12 +100,12 @@ fun PostCard(
                     }
                 }
             )
-            
+
             if (showMoreButton) {
                 Text(
                     modifier = Modifier
                         .clickable { isExpanded = !isExpanded }
-                        .padding(bottom = 14.dp),
+                        .padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
                     text = if (isExpanded) "Скрыть" else "Показать еще...",
                     color = PurpleText,
                     fontSize = 14.sp,
@@ -114,23 +113,31 @@ fun PostCard(
                     fontWeight = FontWeight.Light,
                 )
             } else {
-                Box(modifier = Modifier.height(25.dp))
+                Box(modifier = Modifier.height(14.dp).padding(horizontal = 16.dp, ))
             }
 
             Image(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(444.dp)
-                    .padding(bottom = 14.dp),
+                    .padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
                 painter = painterResource(data.image),
                 contentDescription = null,
                 contentScale = ContentScale.Crop
             )
-            
+
             Footer(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 5.dp, )
+                ,
                 countLike = data.countLike.toString(),
                 countRepost = data.countRepost.toString(),
-                countComment = data.countComment.toString()
+                countComment = data.countComment.toString(),
+                isLiked = data.isLiked,
+                isBookmarked = data.isBookmarked,
+                onLikeClick = onLikeClick,
+                onBookmarkClick = onBookmarkClick
             )
         }
     }
@@ -145,7 +152,7 @@ private fun Header(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.Start
-    ){
+    ) {
         Image(
             modifier = Modifier
                 .size(40.dp)
@@ -159,7 +166,7 @@ private fun Header(
                 .padding(start = 12.dp),
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start
-        ){
+        ) {
             Text(
                 text = data.authorName,
                 color = Gray100,
@@ -183,7 +190,11 @@ private fun Footer(
     modifier: Modifier = Modifier,
     countLike: String,
     countComment: String,
-    countRepost: String
+    countRepost: String,
+    isLiked: Boolean,
+    isBookmarked: Boolean,
+    onLikeClick: () -> Unit,
+    onBookmarkClick: () -> Unit,
 ) {
     val textStyle = TextStyle(
         fontSize = 12.sp,
@@ -196,71 +207,62 @@ private fun Footer(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
-    ){
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Start
-        ){
-            Image(
-                painter = painterResource(R.drawable.like_main),
-                contentDescription = "Like"
-            )
-            Text(
-                modifier = Modifier.padding(end = 6.dp),
-                text = countLike,
-                style = textStyle
-            )
-            Image(
-                painter = painterResource(R.drawable.comment_main),
-                contentDescription = "Comment"
-            )
-            Text(
-                modifier = Modifier.padding(end = 6.dp),
-                text = countComment,
-                style = textStyle
-            )
-            Image(
-                painter = painterResource(R.drawable.repost_main),
-                contentDescription = "Shared"
-            )
-            Text(
-                text = countRepost,
-                style = textStyle
-            )
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.clickable { onLikeClick() },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Image(
+                    painter = painterResource(if (isLiked) R.drawable.red_like else R.drawable.like_main),
+                    contentDescription = "Like"
+                )
+                Text(
+                    modifier = Modifier.padding(end = 16.dp),
+                    text = countLike,
+                    style = textStyle
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Image(
+                    painter = painterResource(R.drawable.comment_main),
+                    contentDescription = "Comment"
+                )
+                Text(
+                    modifier = Modifier.padding(end = 16.dp),
+                    text = countComment,
+                    style = textStyle
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Image(
+                    painter = painterResource(R.drawable.repost_main),
+                    contentDescription = "Shared"
+                )
+                Text(
+                    text = countRepost,
+                    style = textStyle
+                )
+            }
         }
         Image(
-            painter = painterResource(R.drawable.bookmark_main),
+            modifier = Modifier
+                .clickable { onBookmarkClick() },
+            painter = painterResource(if (isBookmarked) R.drawable.bookmark_fill else R.drawable.bookmark_main),
             contentDescription = "Bookmark"
         )
     }
 }
-
-@RequiresApi(Build.VERSION_CODES.O)
-@Preview(showSystemUi = true)
+@Preview
 @Composable
 private fun Preview() {
-    PostCard(
-        data = PostData(
-            authorName = "BTS or 방탕소년단",
-            authorImage = R.drawable.bts,
-            time = LocalDateTime.of(2024, 12, 1, 6,0, 0),
-            description = "Обновление Instagram Bazaar Korea:\n\nДжин в интервью -\n\nОн рисует букву \"V\" своими длинными пальцами и улыбается, как мальчик, но когда съемки начинаются всерьез, он возвращается к лицу красивого взрослого мужчины, как будто этого никогда раньше не случалось. Между игривостью и серьезностью. Когда-то я думал, что истинное сердце Джина находится где-то между этими двумя. Эта мысль была ошибочной. Оба были Джинами.\n\nГлавный герой сентябрьского номера Bazaar, наполненное душой интервью и фото Джина находятся в сентябрьском номере.",
-            image = R.drawable.post_0
-        )
-    )
-}
-
-@RequiresApi(Build.VERSION_CODES.O)
-@Preview(showSystemUi = true)
-@Composable
-private fun Preview2() {
-    PostCard(
-        data = PostData(
-            authorName = "BTS or 방탕소년단",
-            authorImage = R.drawable.bts,
-            time = LocalDateTime.of(2024, 12, 1, 6,0, 0),
-            description = "asdasd",
-            image = R.drawable.post_0
-        )
+    Footer(
+        countLike = "1",
+        countComment = "2",
+        countRepost = "2",
+        isLiked = false,
+        isBookmarked = false,
+        onLikeClick = {},
+        onBookmarkClick = {},
     )
 }

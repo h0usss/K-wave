@@ -1,10 +1,14 @@
 package com.cdlzrn.kwave.data.dao
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
+import com.cdlzrn.kwave.data.entity.PostBookmarkEntity
 import com.cdlzrn.kwave.data.entity.PostEntity
+import com.cdlzrn.kwave.data.entity.PostLikeEntity
 import com.cdlzrn.kwave.data.model.PostData
 import kotlinx.coroutines.flow.Flow
 
@@ -16,6 +20,7 @@ interface PostDao {
 
     @Query("""
         SELECT 
+            p.id,
             p.description, 
             p.image, 
             p.date_of_publication AS time, 
@@ -25,7 +30,9 @@ interface PostDao {
                         
             p.reposts_count AS countRepost, 
             u.name AS authorName, 
-            u.avatar AS authorImage
+            u.avatar AS authorImage,
+            EXISTS(SELECT 1 FROM post_like WHERE post_id = p.id AND user_id = :currentUserId) AS isLiked,
+            EXISTS(SELECT 1 FROM post_bookmark WHERE post_id = p.id AND user_id = :currentUserId) AS isBookmarked
             
         FROM post AS p 
         INNER JOIN user AS u ON p.author_id = u.id 
@@ -34,10 +41,11 @@ interface PostDao {
         WHERE p.author_id = :userId
         GROUP BY p.id, u.id
     """)
-    fun getPostsByUser(userId: Long): Flow<List<PostData>>
+    fun getPostsByUser(userId: Long, currentUserId: Long): Flow<List<PostData>>
 
     @Query("""
         SELECT 
+            p.id,
             p.description, 
             p.image, 
             p.date_of_publication AS time, 
@@ -47,7 +55,9 @@ interface PostDao {
                         
             p.reposts_count AS countRepost, 
             u.name AS authorName, 
-            u.avatar AS authorImage
+            u.avatar AS authorImage,
+            EXISTS(SELECT 1 FROM post_like WHERE post_id = p.id AND user_id = :userId) AS isLiked,
+            EXISTS(SELECT 1 FROM post_bookmark WHERE post_id = p.id AND user_id = :userId) AS isBookmarked
             
         FROM post AS p 
         INNER JOIN user AS u ON p.author_id = u.id 
@@ -60,4 +70,93 @@ interface PostDao {
     """)
     fun getFollowedAndUserPostWithAuthor(userId: Long): Flow<List<PostData>>
 
+    @Query("""
+        SELECT 
+            p.id,
+            p.description, 
+            p.image, 
+            p.date_of_publication AS time, 
+            p.like_count AS countLike, 
+            COUNT(DISTINCT c.id) AS countComment,
+            p.reposts_count AS countRepost, 
+            u.name AS authorName, 
+            u.avatar AS authorImage,
+            1 AS isLiked,
+            EXISTS(SELECT 1 FROM post_bookmark WHERE post_id = p.id AND user_id = :userId) AS isBookmarked
+        FROM post AS p
+        INNER JOIN user AS u ON p.author_id = u.id
+        INNER JOIN post_like AS l ON p.id = l.post_id
+        LEFT JOIN comment AS c ON c.comment_target_id = p.id AND c.comment_target_type = "POST"
+        WHERE l.user_id = :userId
+        GROUP BY p.id, u.id
+    """)
+    fun getLikedPostsByUser(userId: Long): Flow<List<PostData>>
+
+    @Query("""
+        SELECT 
+            p.id,
+            p.description, 
+            p.image, 
+            p.date_of_publication AS time, 
+            p.like_count AS countLike, 
+            COUNT(DISTINCT c.id) AS countComment,
+            p.reposts_count AS countRepost, 
+            u.name AS authorName, 
+            u.avatar AS authorImage,
+            EXISTS(SELECT 1 FROM post_like WHERE post_id = p.id AND user_id = :userId) AS isLiked,
+            1 AS isBookmarked
+        FROM post AS p
+        INNER JOIN user AS u ON p.author_id = u.id
+        INNER JOIN post_bookmark AS b ON p.id = b.post_id
+        LEFT JOIN comment AS c ON c.comment_target_id = p.id AND c.comment_target_type = "POST"
+        WHERE b.user_id = :userId
+        GROUP BY p.id, u.id
+    """)
+    fun getBookmarkedPostsByUser(userId: Long): Flow<List<PostData>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertLike(like: PostLikeEntity)
+
+    @Delete
+    suspend fun deleteLike(like: PostLikeEntity)
+
+    @Query("UPDATE post SET like_count = like_count + 1 WHERE id = :postId")
+    suspend fun incrementLikeCount(postId: Long)
+
+    @Query("UPDATE post SET like_count = like_count - 1 WHERE id = :postId")
+    suspend fun decrementLikeCount(postId: Long)
+
+    @Transaction
+    suspend fun toggleLike(userId: Long, postId: Long) {
+        val like = PostLikeEntity(userId, postId)
+        if (isPostLikedByUser(userId, postId)) {
+            deleteLike(like)
+            decrementLikeCount(postId)
+        } else {
+            insertLike(like)
+            incrementLikeCount(postId)
+        }
+    }
+
+    @Query("SELECT EXISTS(SELECT 1 FROM post_like WHERE user_id = :userId AND post_id = :postId)")
+    suspend fun isPostLikedByUser(userId: Long, postId: Long): Boolean
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertBookmark(bookmark: PostBookmarkEntity)
+
+    @Delete
+    suspend fun deleteBookmark(bookmark: PostBookmarkEntity)
+
+    @Transaction
+    suspend fun toggleBookmark(userId: Long, postId: Long) {
+        val bookmark = PostBookmarkEntity(userId, postId)
+        if (isPostBookmarkedByUser(userId, postId)) {
+            deleteBookmark(bookmark)
+        } else {
+            insertBookmark(bookmark)
+        }
+    }
+
+    @Query("SELECT EXISTS(SELECT 1 FROM post_bookmark WHERE user_id = :userId AND post_id = :postId)")
+    suspend fun isPostBookmarkedByUser(userId: Long, postId: Long): Boolean
 }

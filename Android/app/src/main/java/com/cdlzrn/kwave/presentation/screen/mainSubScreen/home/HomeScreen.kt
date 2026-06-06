@@ -123,7 +123,15 @@ fun HomeScreen(
                 items(postsItems) { post ->
                     PostCard(
                         modifier = Modifier.padding(bottom = 16.dp),
-                        data = post
+                        data = post,
+                        onLikeClick = {
+                            if (authUserIdLong == -1L) setShowOops(true)
+                            else viewModel.toggleLike(post.id)
+                        },
+                        onBookmarkClick = {
+                            if (authUserIdLong == -1L) setShowOops(true)
+                            else viewModel.toggleBookmark(post.id)
+                        }
                     )
                 }
             }

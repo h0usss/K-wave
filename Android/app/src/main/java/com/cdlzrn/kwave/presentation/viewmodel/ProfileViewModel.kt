@@ -43,7 +43,39 @@ class ProfileViewModel: ViewModel() {
     }
 
     fun getPostItems(userId: Long): Flow<List<PostData>> {
-        return postRepository.getPostsByUser(userId = userId)
+        return postRepository.getPostsByUser(userId = userId, currentUserId = authUserIdLong)
+    }
+
+    fun getBookmarkedPosts(userId: Long): Flow<List<PostData>> {
+        return postRepository.getBookmarkedPostsByUser(userId)
+    }
+
+    fun toggleLike(postId: Long) {
+        viewModelScope.launch {
+            postRepository.toggleLike(authUserIdLong, postId)
+        }
+    }
+
+    fun toggleBookmark(postId: Long) {
+        viewModelScope.launch {
+            postRepository.toggleBookmark(authUserIdLong, postId)
+        }
+    }
+
+    fun follow(followedId: Long) {
+        viewModelScope.launch {
+            userRepository.follow(authUserIdLong, followedId)
+        }
+    }
+
+    fun unfollow(followedId: Long) {
+        viewModelScope.launch {
+            userRepository.unfollow(authUserIdLong, followedId)
+        }
+    }
+
+    fun isFollowing(followedId: Long): Flow<Boolean> {
+        return userRepository.isFollowing(authUserIdLong, followedId)
     }
 
     fun getUserData(userId: Long): Flow<UserData?> {
@@ -136,6 +168,13 @@ class ProfileViewModel: ViewModel() {
             initialValue = emptyList()
         )
 
+    val bookmarkedPostState: StateFlow<List<PostData>> = getBookmarkedPosts(authUserIdLong)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
     val allProductState: StateFlow<List<ShopCardItem>> = getProductItems(authUserIdLong)
         .map { list ->
             list.map { item ->
@@ -173,4 +212,18 @@ class ProfileViewModel: ViewModel() {
                 started = SharingStarted.WhileSubscribed(5000),
                 initialValue = emptyList()
             )
+
+    val followersCountState: StateFlow<Int> = userRepository.getFollowersCount(authUserIdLong)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 0
+        )
+
+    val followingCountState: StateFlow<Int> = userRepository.getFollowingCount(authUserIdLong)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 0
+        )
 }

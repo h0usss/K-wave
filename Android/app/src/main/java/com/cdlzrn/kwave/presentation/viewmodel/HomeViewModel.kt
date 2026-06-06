@@ -45,6 +45,18 @@ class HomeViewModel: ViewModel() {
         return postRepository.getFollowedAndUserPosts(userId)
     }
 
+    fun toggleLike(postId: Long) {
+        viewModelScope.launch {
+            postRepository.toggleLike(authUserIdLong, postId)
+        }
+    }
+
+    fun toggleBookmark(postId: Long) {
+        viewModelScope.launch {
+            postRepository.toggleBookmark(authUserIdLong, postId)
+        }
+    }
+
     fun getAllProductInCartByUser(userId: Long): Flow<List<CartData>> {
         return cartRepository.getAllCartDataByUser(userId)
     }
