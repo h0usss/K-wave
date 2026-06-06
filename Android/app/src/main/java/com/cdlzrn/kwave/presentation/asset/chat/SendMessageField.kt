@@ -43,7 +43,6 @@ import androidx.compose.ui.graphics.Color.Companion.White
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
@@ -56,6 +55,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.Black50
 import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Inter
 import com.cdlzrn.kwave.presentation.theme.ui.Purple
+import kotlin.math.abs
 import kotlin.random.Random
 
 @Composable
@@ -72,7 +72,6 @@ fun SendMessageField(
     onStartRecording: () -> Unit = {},
     onStopRecording: () -> Unit = {}
 ) {
-    val focusManager = LocalFocusManager.current
     val hasContent = state.text.isNotEmpty() || attachments.isNotEmpty()
 
     Column(modifier = modifier) {
@@ -161,7 +160,6 @@ fun SendMessageField(
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
 
-
                     Image(
                         painter = painterResource(id = R.drawable.papperclip),
                         contentDescription = "Attach",
@@ -220,10 +218,16 @@ private fun VoiceRecordingUI(amplitude: Float) {
     ) {
         repeat(20) { index ->
             key(index) {
-                val heightMultiplier = remember { Random.nextFloat() * 0.7f + 0.3f }
+                val weight = remember { 0.4f + (1.0f - abs(index - 10) / 10f) * 0.6f }
+                val multiplier = remember { Random.nextFloat() * 0.5f + 0.75f }
+                val targetHeight = 6f + (amplitude * 65f * weight * multiplier)
+                
                 val animatedHeight by animateFloatAsState(
-                    targetValue = 8f + (amplitude * 50f * heightMultiplier),
-                    animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy),
+                    targetValue = targetHeight.coerceIn(4f, 32f),
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessLow
+                    ),
                     label = "barHeight"
                 )
                 Box(
