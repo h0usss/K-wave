@@ -35,6 +35,7 @@ fun ProfileMenuPopup(
     showMenu: Boolean,
     onDismiss: () -> Unit,
     onExit: () -> Unit = {},
+    onShare: () -> Unit = {},
 ) {
     if (!showMenu) return
 
@@ -79,7 +80,7 @@ fun ProfileMenuPopup(
                 icon = R.drawable.share_24,
                 text = "Поделиться",
                 color = Black80,
-                onClick = { onDismiss() }
+                onClick = { onShare() }
             )
             MenuItem(
                 icon = R.drawable.help_24,

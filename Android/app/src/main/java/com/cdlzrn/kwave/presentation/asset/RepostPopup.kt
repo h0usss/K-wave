@@ -56,6 +56,7 @@ fun RepostPopup(
     post: PostData,
     chats: List<ChatUserData>,
     isAlreadyReposted: Boolean = false,
+    showRepostToPage: Boolean = true,
     onDismiss: () -> Unit = {},
     onSendClick: (List<ChatUserData>) -> Unit = {},
     onRepostToPageClick: () -> Unit = {}
@@ -153,8 +154,8 @@ fun RepostPopup(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                            }
                         }
+                    }
                     }
 
                     Spacer(modifier = Modifier.height(24.dp))
@@ -190,9 +191,10 @@ fun RepostPopup(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    if (showRepostToPage) {
+                        Spacer(modifier = Modifier.height(8.dp))
 
-                    Button(
+                        Button(
                         onClick = { onRepostToPageClick() },
                         enabled = !isAlreadyReposted,
                         modifier = Modifier
@@ -220,6 +222,7 @@ fun RepostPopup(
                                 fontWeight = FontWeight.SemiBold,
                                 color = if (isAlreadyReposted) Black80.copy(alpha = 0.4f) else Black80
                             )
+                        }
                         }
                     }
                 }

@@ -48,6 +48,7 @@ import com.cdlzrn.kwave.data.enums.ProfileType
 import com.cdlzrn.kwave.presentation.asset.ProfileMenuPopup
 import com.cdlzrn.kwave.presentation.asset.RepostPopup
 import com.cdlzrn.kwave.presentation.asset.RowSlider
+import com.cdlzrn.kwave.presentation.asset.ShareProfilePopup
 import com.cdlzrn.kwave.presentation.asset.card.ArtistCircleCard
 import com.cdlzrn.kwave.presentation.asset.card.PostCard
 import com.cdlzrn.kwave.presentation.theme.ui.Black10
@@ -79,6 +80,8 @@ fun ProfileUserForOther(
 
     val availableChats by viewModel.availableChats.collectAsStateWithLifecycle()
     var repostingPostId by remember { mutableStateOf<Long?>(null) }
+    var repostPopupShowPageButton by remember { mutableStateOf(true) }
+    var sharingUserId by remember { mutableStateOf<Long?>(null) }
 
     var selectedTab by remember { mutableStateOf(ProfileType.POSTS) }
 
@@ -250,7 +253,10 @@ fun ProfileUserForOther(
                             data = post,
                             onLikeClick = { viewModel.toggleLike(post.id) },
                             onBookmarkClick = { viewModel.toggleBookmark(post.id) },
-                            onRepostClick = { repostingPostId = post.id }
+                            onRepostClick = {
+                                repostingPostId = post.id
+                                repostPopupShowPageButton = true
+                            }
                         )
                     }
                 }
@@ -266,7 +272,10 @@ fun ProfileUserForOther(
                                 data = post,
                                 onLikeClick = { viewModel.toggleLike(post.id) },
                                 onBookmarkClick = { viewModel.toggleBookmark(post.id) },
-                                onRepostClick = { repostingPostId = post.id }
+                                onRepostClick = {
+                                repostingPostId = post.id
+                                repostPopupShowPageButton = true
+                            }
                             )
                         }
                     }
@@ -288,6 +297,7 @@ fun ProfileUserForOther(
                     post = post,
                     chats = availableChats,
                     isAlreadyReposted = isAlreadyReposted,
+                    showRepostToPage = repostPopupShowPageButton,
                     onDismiss = { repostingPostId = null },
                     onSendClick = { selectedUsers ->
                         viewModel.repostPost(postId, selectedUsers)
@@ -301,10 +311,29 @@ fun ProfileUserForOther(
             }
         }
 
+        sharingUserId?.let { sharedId ->
+            val userData by viewModel.getUserData(sharedId).collectAsStateWithLifecycle(null)
+            userData?.let { data ->
+                ShareProfilePopup(
+                    user = data,
+                    chats = availableChats,
+                    onDismiss = { sharingUserId = null },
+                    onSendClick = { selectedUsers ->
+                        viewModel.shareProfile(sharedId, selectedUsers)
+                        sharingUserId = null
+                    }
+                )
+            }
+        }
+
         ProfileMenuPopup(
             showMenu = showMenu,
             onDismiss = { showMenu = false },
-            onExit = {}
+            onExit = {},
+            onShare = {
+                showMenu = false
+                sharingUserId = user.id
+            }
         )
     }
 }

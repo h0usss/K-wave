@@ -142,6 +142,19 @@ class ProfileViewModel: ViewModel() {
         }
     }
 
+    fun shareProfile(sharedUserId: Long, selectedUsers: List<ChatUserData>) {
+        viewModelScope.launch {
+            selectedUsers.forEach { user ->
+                chatRepository.sendMessage(
+                    senderId = authUserIdLong,
+                    receiverId = user.userId,
+                    text = "",
+                    repostedUserId = sharedUserId
+                )
+            }
+        }
+    }
+
     fun repostToPage(postId: Long) {
         viewModelScope.launch {
             postRepository.toggleRepost(authUserIdLong, postId)

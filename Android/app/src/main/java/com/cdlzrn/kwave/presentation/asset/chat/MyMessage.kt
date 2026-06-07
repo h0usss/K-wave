@@ -63,7 +63,6 @@ fun MyMessage(
                 .background(Purple)
                 .padding(horizontal = 8.dp, vertical = 8.dp)
         ) {
-            // Repost of a POST
             messageData.repostedPost?.let { post ->
                 PostRepostMessage(
                     post = post,
@@ -73,7 +72,6 @@ fun MyMessage(
                 )
             }
 
-            // Repost of a USER
             messageData.repostedUser?.let { user ->
                 UserRepostMessage(
                     user = user,

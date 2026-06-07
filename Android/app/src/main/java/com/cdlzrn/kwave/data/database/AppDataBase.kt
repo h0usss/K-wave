@@ -375,6 +375,14 @@ private suspend fun fillPosts(
             description = "Обновление Instagram Bazaar Korea:\n\nДжин в интервью -\n\nОн рисует букву \"V\" своими длинными пальцами и улыбается, как мальчик, но когда съемки начинаются всерьез, он возвращается к лицу красивого взрослого мужчины, как будто этого никогда раньше не случалось. Между игривостью и серьезностью. Когда-то я думал, что истинное сердце Джина находится где-то между этими двумя. Эта мысль была ошибочной. Оба были Джинами.\n\nГлавный герой сентябрьского номера Bazaar, наполненное душой интервью и фото Джина находятся в сентябрьском номере.",
             dateOfPublication = LocalDateTime.now(),
             authorId = userIds[22]
+        ),
+        PostEntity(
+            image = listOf(R.drawable.post_0),
+            likesCount = 3,
+            repostsCount = 1,
+            description = "Новая коллекция уже в магазине! Заходите выбирать 🎵",
+            dateOfPublication = LocalDateTime.now().minusHours(6),
+            authorId = userIds[26]
         )
     )
     postDao.insertAll(initialPosts)

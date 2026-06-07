@@ -61,7 +61,7 @@ fun PostRepostMessage(
         )
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
+//            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Image(
@@ -111,7 +111,7 @@ fun PostRepostMessage(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(180.dp),
-            contentPadding = PaddingValues(start = 4.dp, end = 20.dp),
+            contentPadding = PaddingValues(start = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             items(post.images, key = { it }) { imageRes ->

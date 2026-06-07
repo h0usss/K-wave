@@ -1,12 +1,10 @@
 package com.cdlzrn.kwave.presentation.asset.chat
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,16 +32,13 @@ fun UserRepostMessage(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
-    val backgroundColor = if (isMine) Color.White.copy(alpha = 0.2f) else Color.White
     val textColor = if (isMine) Color.White else Black80
     val subTextColor = if (isMine) Color.White.copy(alpha = 0.7f) else Color.Gray
 
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(backgroundColor)
-            .clickable { onClick() }
-            .padding(12.dp),
+            .clickable { onClick() },
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(
@@ -57,7 +52,7 @@ fun UserRepostMessage(
 
         Spacer(modifier = Modifier.width(12.dp))
 
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(.7f)) {
             Text(
                 text = "@${user.nickName ?: user.name}",
                 fontSize = 15.sp,
@@ -76,7 +71,7 @@ fun UserRepostMessage(
         Image(
             painter = painterResource(id = R.drawable.ico_arrow_right),
             contentDescription = null,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(20.dp).weight(.3f),
             alpha = if (isMine) 0.7f else 1f
         )
     }
