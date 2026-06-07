@@ -57,7 +57,7 @@ import com.cdlzrn.kwave.presentation.asset.chat.OtherMessage
 import com.cdlzrn.kwave.presentation.asset.chat.SendMessageField
 import com.cdlzrn.kwave.presentation.theme.ui.Black50
 import com.cdlzrn.kwave.presentation.theme.ui.Black80
-import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
+import com.cdlzrn.kwave.presentation.theme.ui.Inter
 import com.cdlzrn.kwave.presentation.viewmodel.ChatViewModel
 import java.io.File
 import java.text.SimpleDateFormat
@@ -259,7 +259,7 @@ fun ChatScreenContent(
                 userData?.avatarRes?.let {
                     ComposeImage(
                         modifier = Modifier
-                            .size(40.dp)
+                            .size(60.dp)
                             .clip(RoundedCornerShape(8.dp))
                             .clickable { onUserClick(userData.userId) },
                         painter = painterResource(it),
@@ -271,15 +271,15 @@ fun ChatScreenContent(
                 Column(modifier = Modifier.padding(start = 12.dp)) {
                     Text(
                         text = userData?.userName ?: "",
-                        fontFamily = Gilroy,
+                        fontFamily = Inter,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 16.sp,
                         color = Black80
                     )
                     Text(
                         text = "Был(а) недавно",
-                        fontFamily = Gilroy,
-                        fontSize = 12.sp,
+                        fontFamily = Inter,
+                        fontSize = 16.sp,
                         color = Black50
                     )
                 }

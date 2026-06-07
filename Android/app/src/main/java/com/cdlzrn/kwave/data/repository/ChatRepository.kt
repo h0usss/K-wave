@@ -21,7 +21,9 @@ class ChatRepository(private val messageDao: MessageDao) {
         files: List<String> = emptyList(),
         voiceUri: String? = null,
         voiceAmplitudes: List<Float> = emptyList(),
-        voiceDuration: Int = 0
+        voiceDuration: Int = 0,
+        repostedUserId: Long? = null,
+        repostedPostId: Long? = null
     ) {
         val message = MessageEntity(
             senderId = senderId,
@@ -32,8 +34,18 @@ class ChatRepository(private val messageDao: MessageDao) {
             files = files,
             voiceUri = voiceUri,
             voiceAmplitudes = voiceAmplitudes,
-            voiceDuration = voiceDuration
+            voiceDuration = voiceDuration,
+            repostedUserId = repostedUserId,
+            repostedPostId = repostedPostId
         )
         messageDao.insert(message)
+    }
+
+    fun getChatPartnerIds(currentUserId: Long): Flow<List<Long>> {
+        return messageDao.getChatPartnerIds(currentUserId)
+    }
+
+    fun getAllMessagesForUser(userId: Long): Flow<List<MessageEntity>> {
+        return messageDao.getAllMessagesForUser(userId)
     }
 }

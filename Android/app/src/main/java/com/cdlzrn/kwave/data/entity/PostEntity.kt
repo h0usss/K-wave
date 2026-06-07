@@ -10,7 +10,7 @@ data class PostEntity(
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "id")                val id: Long = 0L,
 
-    @ColumnInfo(name = "image")             val image: Int,
+    @ColumnInfo(name = "image")             val image: List<Int>,
     @ColumnInfo(name = "like_count")        val likesCount: Int,
     @ColumnInfo(name = "reposts_count")     val repostsCount: Int,
     @ColumnInfo(name = "description")       val description: String,

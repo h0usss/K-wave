@@ -10,13 +10,17 @@ import androidx.lifecycle.viewModelScope
 import com.cdlzrn.kwave.Graph
 import com.cdlzrn.kwave.data.model.ChatUserData
 import com.cdlzrn.kwave.data.model.MessageData
+import com.cdlzrn.kwave.data.model.PostData
+import com.cdlzrn.kwave.data.model.UserData
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -71,25 +75,41 @@ class ChatViewModel : ViewModel() {
             initialValue = null
         )
 
+    private val postRepository = Graph.postRepository
+
     @OptIn(ExperimentalCoroutinesApi::class)
     val messages: StateFlow<List<MessageData>> = _otherUserId
         .flatMapLatest { id ->
             if (id == -1L) flowOf(emptyList())
-            else chatRepository.getMessagesBetweenUsers(currentUserId, id).map { messages ->
-                messages.map { entity ->
-                    MessageData(
-                        id = entity.id,
-                        text = entity.text,
-                        date = entity.timestamp,
-                        userId = entity.senderId,
-                        images = entity.images,
-                        videos = entity.videos,
-                        files = entity.files,
-                        voiceUri = entity.voiceUri,
-                        voiceAmplitudes = entity.voiceAmplitudes,
-                        voiceDuration = entity.voiceDuration
-                    )
+            else chatRepository.getMessagesBetweenUsers(currentUserId, id).flatMapLatest { messages ->
+                val flows = messages.map { entity ->
+                    val repostedPostFlow = if (entity.repostedPostId != null) {
+                        flow<PostData?> { emit(postRepository.getPostById(entity.repostedPostId, currentUserId)) }
+                    } else flowOf(null)
+
+                    val repostedUserFlow = if (entity.repostedUserId != null) {
+                        flow<UserData?> { emit(userRepository.getUserById(entity.repostedUserId)) }
+                    } else flowOf(null)
+
+                    combine(repostedPostFlow, repostedUserFlow) { post, user ->
+                        MessageData(
+                            id = entity.id,
+                            text = entity.text,
+                            date = entity.timestamp,
+                            userId = entity.senderId,
+                            images = entity.images,
+                            videos = entity.videos,
+                            files = entity.files,
+                            voiceUri = entity.voiceUri,
+                            voiceAmplitudes = entity.voiceAmplitudes,
+                            voiceDuration = entity.voiceDuration,
+                            repostedPost = post,
+                            repostedUser = user
+                        )
+                    }
                 }
+                if (flows.isEmpty()) flowOf(emptyList())
+                else combine(flows) { it.toList() }
             }
         }
         .stateIn(

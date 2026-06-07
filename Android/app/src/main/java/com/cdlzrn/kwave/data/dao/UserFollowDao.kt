@@ -29,6 +29,13 @@ interface UserFollowDao {
     """)
     fun getFollowed(userId: Long): Flow<List<UserEntity>>
 
+    @Query("""
+        SELECT DISTINCT u.* FROM user u
+        INNER JOIN user_follow uf ON (u.id = uf.followed_id AND uf.follower_id = :userId)
+                                  OR (u.id = uf.follower_id AND uf.followed_id = :userId)
+    """)
+    fun getAllRelatedUsers(userId: Long): Flow<List<UserEntity>>
+
     @Query("SELECT COUNT(*) FROM user_follow WHERE followed_id = :userId")
     fun getFollowersCount(userId: Long): Flow<Int>
 

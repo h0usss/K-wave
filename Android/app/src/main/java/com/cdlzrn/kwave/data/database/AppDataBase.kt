@@ -31,6 +31,7 @@ import com.cdlzrn.kwave.data.entity.MessageEntity
 import com.cdlzrn.kwave.data.entity.PostBookmarkEntity
 import com.cdlzrn.kwave.data.entity.PostEntity
 import com.cdlzrn.kwave.data.entity.PostLikeEntity
+import com.cdlzrn.kwave.data.entity.PostRepostEntity
 import com.cdlzrn.kwave.data.entity.ProductEntity
 import com.cdlzrn.kwave.data.entity.PurchaseEntity
 import com.cdlzrn.kwave.data.entity.ReviewEntity
@@ -65,8 +66,9 @@ import kotlin.random.Random
         PurchaseEntity::class,
         ReviewEntity::class,
         PostLikeEntity::class,
-        PostBookmarkEntity::class],
-    version = 2,
+        PostBookmarkEntity::class,
+        PostRepostEntity::class],
+    version = 1,
     exportSchema = false
 )
 abstract class AppDataBase: RoomDatabase() {
@@ -281,7 +283,8 @@ private suspend fun fillUsers(userDao: UserDao): List<Long> {
             nickName = names[i],
             passwordHash = BCrypt.hashpw("a1!", BCrypt.gensalt(12)),
             dateOfBirth = LocalDate.parse("2018-10-24"),
-            isArtist = i >= 25
+            isArtist = i >= 25,
+            description = if (i == 26) "я супер Крутая" else ""
         )
     }.toMutableList()
 
@@ -353,16 +356,26 @@ private suspend fun fillPosts(
     postDao: PostDao,
     userIds: List<Long>
 ) {
-    val image = listOf(R.drawable.post_0, R.drawable.post_1)
-    val initialPosts = image.indices.map { i ->
+    val initialPosts = listOf(
         PostEntity(
-            image = image[i],
+            image = listOf(R.drawable.post_1),
+            likesCount = 8,
+            repostsCount = 5,
+            description = "Are You Sure?! уже доступен с английскими и русскими авто субтитрами. Ссылки для скачивания добавлены в раздел для донатов.\n" +
+                    "\n" +
+                    "Следующая серия выйдет 15 августа после 10:00 МСК\n" +
+                    "Всем приятного просмотра.",
+            dateOfPublication = LocalDateTime.now().minusDays(1),
+            authorId = userIds[22]
+        ),
+        PostEntity(
+            image = listOf(R.drawable.post_0, R.drawable.post_1),
             likesCount = 12,
             repostsCount = 12,
-            description = "Обновление Instagram Bazaar Korea: Джин в интервью - Он рисует букву \"V\" своими длинными пальцами и улыбается, как мальчик, но когда съемки начинаются всерьез, он возвращается к лицу красивого взрослого мужчины, как будто этого никогда раньше не случалось.",
+            description = "Обновление Instagram Bazaar Korea:\n\nДжин в интервью -\n\nОн рисует букву \"V\" своими длинными пальцами и улыбается, как мальчик, но когда съемки начинаются всерьез, он возвращается к лицу красивого взрослого мужчины, как будто этого никогда раньше не случалось. Между игривостью и серьезностью. Когда-то я думал, что истинное сердце Джина находится где-то между этими двумя. Эта мысль была ошибочной. Оба были Джинами.\n\nГлавный герой сентябрьского номера Bazaar, наполненное душой интервью и фото Джина находятся в сентябрьском номере.",
             dateOfPublication = LocalDateTime.now(),
             authorId = userIds[22]
         )
-    }
+    )
     postDao.insertAll(initialPosts)
 }

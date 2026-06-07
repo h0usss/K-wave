@@ -25,4 +25,15 @@ interface MessageDao {
 
     @Query("SELECT * FROM messages WHERE sender_id = :userId OR receiver_id = :userId ORDER BY timestamp DESC")
     fun getAllMessagesForUser(userId: Long): Flow<List<MessageEntity>>
+
+    @Query("""
+        SELECT DISTINCT 
+            CASE 
+                WHEN sender_id = :currentUserId THEN receiver_id 
+                ELSE sender_id 
+            END as partner_id
+        FROM messages 
+        WHERE sender_id = :currentUserId OR receiver_id = :currentUserId
+    """)
+    fun getChatPartnerIds(currentUserId: Long): Flow<List<Long>>
 }

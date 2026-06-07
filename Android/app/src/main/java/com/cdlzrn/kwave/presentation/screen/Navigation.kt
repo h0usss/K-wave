@@ -177,6 +177,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
                             )
                         }
                         composable<CreateOrLogin> {
+                            isBottomNavBarShow = false
                             CreateOrLogin(
                                 navigateToLogin = { navController.navigate(Login) },
                                 navigateToCreate = { navController.navigate(Register) },

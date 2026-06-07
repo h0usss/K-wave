@@ -42,5 +42,7 @@ data class MessageEntity(
     val files: List<String> = emptyList(),
     val voiceUri: String? = null,
     val voiceAmplitudes: List<Float> = emptyList(),
-    val voiceDuration: Int = 0
+    val voiceDuration: Int = 0,
+    @ColumnInfo(name = "reposted_user_id") val repostedUserId: Long? = null,
+    @ColumnInfo(name = "reposted_post_id") val repostedPostId: Long? = null
 )

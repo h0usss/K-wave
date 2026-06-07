@@ -67,7 +67,8 @@ interface UserDao {
             u.rate AS rate,
             u.date_of_birth AS dateOfBirth,
             u.is_group AS isGroup,
-            u.is_artist AS isArtist
+            u.is_artist AS isArtist,
+            u.description AS description
         FROM user AS u
         WHERE u.id = :id
     """)
@@ -111,7 +112,8 @@ interface UserDao {
             u.rate, 
             u.date_of_birth AS dateOfBirth,
             u.is_group AS isGroup,
-            u.is_artist AS isArtist
+            u.is_artist AS isArtist,
+            u.description AS description
             
         FROM user_follow AS f1
         INNER JOIN user_follow AS f2 ON f1.followed_id = f2.follower_id
@@ -121,4 +123,21 @@ interface UserDao {
             AND f2.followed_id = :userId
     """)
     fun getFriendUserById(userId: Long): Flow<List<UserData>>
+
+    @Query("""
+        SELECT
+            u.id AS id,
+            u.name AS name,
+            u.avatar AS avatar,
+            u.mail AS mail,
+            u.nick_name AS nickName,
+            u.rate AS rate,
+            u.date_of_birth AS dateOfBirth,
+            u.is_group AS isGroup,
+            u.is_artist AS isArtist,
+            u.description AS description
+        FROM user AS u
+        WHERE u.id IN (:ids)
+    """)
+    fun getUserDataByIds(ids: List<Long>): Flow<List<UserData>>
 }

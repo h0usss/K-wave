@@ -12,4 +12,5 @@ data class UserData(
     val dateOfBirth: LocalDate,
     val isArtist: Boolean = false,
     val isGroup: Boolean = false,
+    val description: String = "",
 )

@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,9 +21,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,12 +37,16 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.cdlzrn.kwave.Graph
 import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.enums.ProfileType
+import com.cdlzrn.kwave.presentation.asset.ProfileMenuPopup
+import com.cdlzrn.kwave.presentation.asset.RepostPopup
 import com.cdlzrn.kwave.presentation.asset.RowSlider
 import com.cdlzrn.kwave.presentation.asset.card.ArtistCircleCard
 import com.cdlzrn.kwave.presentation.asset.card.PostCard
@@ -48,6 +55,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Inter
 import com.cdlzrn.kwave.presentation.utils.GetDeclensionOfAWord
 import com.cdlzrn.kwave.presentation.viewmodel.ProfileViewModel
+import kotlinx.coroutines.launch
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -55,6 +63,7 @@ fun ProfileUserForSelf(
     modifier: Modifier = Modifier,
     navToSearch: () -> Unit,
     setShowOops: (Boolean) -> Unit,
+    navToCreateOrLogin: () -> Unit = {},
     viewModel: ProfileViewModel = viewModel()
 ) {
     val userState by viewModel.userState.collectAsStateWithLifecycle()
@@ -63,144 +72,220 @@ fun ProfileUserForSelf(
     val artistsConfig by viewModel.artistsConfigState.collectAsStateWithLifecycle()
     val postsItems by viewModel.allPostState.collectAsStateWithLifecycle()
     val bookmarkedPosts by viewModel.bookmarkedPostState.collectAsStateWithLifecycle()
+    val repostedPosts by viewModel.repostedPostState.collectAsStateWithLifecycle()
     val followersCount by viewModel.followersCountState.collectAsStateWithLifecycle()
     val followingCount by viewModel.followingCountState.collectAsStateWithLifecycle()
+
+    val availableChats by viewModel.availableChats.collectAsStateWithLifecycle()
+    var repostingPostId by remember { mutableStateOf<Long?>(null) }
 
     var selectedTab by remember { mutableStateOf(ProfileType.POSTS) }
 
     val countPost = postsItems.size
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize().background(Color.White)
-    ) {
-        item {
-            Header(username = user.nickName ?: user.name)
-        }
+    var showMenu by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
-        item {
-            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                Row(
-                    modifier = Modifier.padding(top = 24.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Image(
-                        modifier = Modifier
-                            .size(80.dp)
-                            .clip(CircleShape),
-                        painter = painterResource(user.avatar),
-                        contentDescription = "Avatar"
-                    )
-                    Column(modifier = Modifier.padding(start = 12.dp)) {
+    Box(modifier = modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().background(Color.White)
+        ) {
+            item {
+                Header(
+                    username = user.nickName ?: user.name,
+                    onMenuClick = { showMenu = true }
+                )
+            }
+
+            item {
+                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    Row(
+                        modifier = Modifier.padding(top = 24.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Image(
+                            modifier = Modifier
+                                .size(80.dp)
+                                .clip(CircleShape),
+                            painter = painterResource(user.avatar),
+                            contentDescription = "Avatar"
+                        )
+                        Column(modifier = Modifier.padding(start = 12.dp)) {
+                            Text(
+                                text = user.nickName ?: user.name,
+                                color = Black80,
+                                fontSize = 14.sp,
+                                fontFamily = Inter,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Row(modifier = Modifier.padding(top = 8.dp)) {
+                                Text(
+                                    modifier = Modifier.padding(end = 16.dp),
+                                    text = counterText("$countPost", GetDeclensionOfAWord(
+                                        num = countPost,
+                                        one = "пост",
+                                        two = "поста",
+                                        five = "постов"
+                                    )),
+                                    color = Black80,
+                                    fontSize = 14.sp,
+                                    fontFamily = Inter,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+
+                                Text(
+                                    modifier = Modifier.padding(end = 16.dp),
+                                    text = counterText("$followingCount", GetDeclensionOfAWord(
+                                        num = followingCount,
+                                        one = "фандом",
+                                        two = "фандома",
+                                        five = "фандомов"
+                                    )),
+                                    color = Black80,
+                                    fontSize = 14.sp,
+                                    fontFamily = Inter,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+
+                                Text(
+                                    text = counterText("$followersCount", GetDeclensionOfAWord(
+                                        num = followersCount,
+                                        one = "подписчик",
+                                        two = "подписчика",
+                                        five = "подписчиков"
+                                    )),
+                                    color = Black80,
+                                    fontSize = 14.sp,
+                                    fontFamily = Inter,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                    }
+
+                    if (user.description.isNotBlank()) {
                         Text(
-                            text = user.nickName ?: user.name,
+                            text = user.description,
                             color = Black80,
                             fontSize = 14.sp,
                             fontFamily = Inter,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.Normal,
+                            lineHeight = 20.sp,
+                            letterSpacing = (-0.006).em,
+                            modifier = Modifier.padding(top = 16.dp, bottom = 16.dp)
                         )
-                        Row(modifier = Modifier.padding(top = 8.dp)) {
-                            Text(
-                                modifier = Modifier.padding(end = 16.dp),
-                                text = counterText("$countPost", GetDeclensionOfAWord(
-                                    num = countPost,
-                                    one = "пост",
-                                    two = "поста",
-                                    five = "постов"
-                                )),
-                                color = Black80,
-                                fontSize = 14.sp,
-                                fontFamily = Inter,
-                                fontWeight = FontWeight.SemiBold
-                            )
+                    }
 
-                            Text(
-                                modifier = Modifier.padding(end = 16.dp),
-                                text = counterText("$followingCount", GetDeclensionOfAWord(
-                                    num = followingCount,
-                                    one = "фандом",
-                                    two = "фандома",
-                                    five = "фандомов"
-                                )),
-                                color = Black80,
-                                fontSize = 14.sp,
-                                fontFamily = Inter,
-                                fontWeight = FontWeight.SemiBold
-                            )
-
-                            Text(
-                                text = counterText("$followersCount", GetDeclensionOfAWord(
-                                    num = followersCount,
-                                    one = "подписчик",
-                                    two = "подписчика",
-                                    five = "подписчиков"
-                                )),
-                                color = Black80,
-                                fontSize = 14.sp,
-                                fontFamily = Inter,
-                                fontWeight = FontWeight.SemiBold
+                    artistsConfig?.let { config ->
+                        RowSlider(
+                            modifier = Modifier.padding(top = 16.dp),
+                            contentPadding = 12.dp,
+                            config = config
+                        ) { _, data ->
+                            ArtistCircleCard(
+                                data = data,
+                                onPlusClick = {
+                                    if (authUserIdLong == -1L) setShowOops(true)
+                                    else navToSearch()
+                                }
                             )
                         }
                     }
-                }
 
-                artistsConfig?.let { config ->
-                    RowSlider(
-                        modifier = Modifier.padding(top = 16.dp),
-                        contentPadding = 12.dp,
-                        config = config
-                    ) { _, data ->
-                        ArtistCircleCard(
-                            data = data,
-                            onPlusClick = {
-                                if (authUserIdLong == -1L) setShowOops(true)
-                                else navToSearch()
-                            }
-                        )
-                    }
-                }
-
-                SwitchButtons(
-                    modifier = Modifier.padding(top = 24.dp),
-                    selectedTab = selectedTab,
-                    onTabSelected = { selectedTab = it }
-                )
-            }
-        }
-
-        when (selectedTab) {
-            ProfileType.POSTS -> {
-                items(postsItems) { post ->
-                    PostCard(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                        data = post,
-                        onLikeClick = { viewModel.toggleLike(post.id) },
-                        onBookmarkClick = { viewModel.toggleBookmark(post.id) }
+                    SwitchButtons(
+                        modifier = Modifier.padding(top = 24.dp),
+                        selectedTab = selectedTab,
+                        onTabSelected = { selectedTab = it }
                     )
                 }
             }
-            ProfileType.REPOST -> {
-                item {
-                    Text(text = "Репосты отсутствуют", modifier = Modifier.padding(16.dp))
-                }
-            }
-            ProfileType.BOOKMARK -> {
-                if (bookmarkedPosts.isEmpty()) {
-                    item {
-                        Text(text = "Закладки отсутствуют", modifier = Modifier.padding(16.dp))
-                    }
-                } else {
-                    items(bookmarkedPosts) { post ->
+
+            when (selectedTab) {
+                ProfileType.POSTS -> {
+                    items(postsItems) { post ->
                         PostCard(
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                             data = post,
                             onLikeClick = { viewModel.toggleLike(post.id) },
-                            onBookmarkClick = { viewModel.toggleBookmark(post.id) }
+                            onBookmarkClick = { viewModel.toggleBookmark(post.id) },
+                            onRepostClick = { repostingPostId = post.id }
                         )
                     }
                 }
+                ProfileType.REPOST -> {
+                    if (repostedPosts.isEmpty()) {
+                        item {
+                            Text(text = "Репосты отсутствуют", modifier = Modifier.padding(16.dp))
+                        }
+                    } else {
+                        items(repostedPosts) { post ->
+                            PostCard(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                data = post,
+                                onLikeClick = { viewModel.toggleLike(post.id) },
+                                onBookmarkClick = { viewModel.toggleBookmark(post.id) },
+                                onRepostClick = { repostingPostId = post.id }
+                            )
+                        }
+                    }
+                }
+                ProfileType.BOOKMARK -> {
+                    if (bookmarkedPosts.isEmpty()) {
+                        item {
+                            Text(text = "Закладки отсутствуют", modifier = Modifier.padding(16.dp))
+                        }
+                    } else {
+                        items(bookmarkedPosts) { post ->
+                            PostCard(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                data = post,
+                                onLikeClick = { viewModel.toggleLike(post.id) },
+                                onBookmarkClick = { viewModel.toggleBookmark(post.id) },
+                                onRepostClick = { repostingPostId = post.id }
+                            )
+                        }
+                    }
+                }
+                else -> {}
             }
-            else -> {}
         }
+
+        repostingPostId?.let { postId ->
+            val post = postsItems.find { it.id == postId } ?: repostedPosts.find { it.id == postId }
+            var isAlreadyReposted by remember { mutableStateOf(false) }
+
+            LaunchedEffect(postId) {
+                isAlreadyReposted = viewModel.isPostRepostedByUser(postId)
+            }
+
+            if (post != null) {
+                RepostPopup(
+                    post = post,
+                    chats = availableChats,
+                    isAlreadyReposted = isAlreadyReposted,
+                    onDismiss = { repostingPostId = null },
+                    onSendClick = { selectedUsers ->
+                        viewModel.repostPost(postId, selectedUsers)
+                        repostingPostId = null
+                    },
+                    onRepostToPageClick = {
+                        viewModel.repostToPage(postId)
+                        repostingPostId = null
+                    }
+                )
+            }
+        }
+
+        ProfileMenuPopup(
+            showMenu = showMenu,
+            onDismiss = { showMenu = false },
+            onExit = {
+                scope.launch {
+                    Graph.deleteUserId()
+                    navToCreateOrLogin()
+                }
+            }
+        )
     }
 }
 
@@ -208,6 +293,7 @@ fun ProfileUserForSelf(
 private fun Header(
     modifier: Modifier = Modifier,
     username: String,
+    onMenuClick: () -> Unit = {},
 ) {
     Row(
         modifier = modifier
@@ -229,7 +315,8 @@ private fun Header(
         )
         Image(
             painter = painterResource(R.drawable.menu_black_lines),
-            contentDescription = "Menu"
+            contentDescription = "Menu",
+            modifier = Modifier.clickable { onMenuClick() }
         )
     }
 }

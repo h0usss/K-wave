@@ -1,0 +1,412 @@
+package com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile
+
+import android.os.Build
+import androidx.annotation.RequiresApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.cdlzrn.kwave.Graph.authUserIdLong
+import com.cdlzrn.kwave.R
+import com.cdlzrn.kwave.data.enums.ProfileType
+import com.cdlzrn.kwave.presentation.asset.ProfileMenuPopup
+import com.cdlzrn.kwave.presentation.asset.RepostPopup
+import com.cdlzrn.kwave.presentation.asset.RowSlider
+import com.cdlzrn.kwave.presentation.asset.card.ArtistCircleCard
+import com.cdlzrn.kwave.presentation.asset.card.PostCard
+import com.cdlzrn.kwave.presentation.theme.ui.Black10
+import com.cdlzrn.kwave.presentation.theme.ui.Black80
+import com.cdlzrn.kwave.presentation.theme.ui.Inter
+import com.cdlzrn.kwave.presentation.utils.GetDeclensionOfAWord
+import com.cdlzrn.kwave.presentation.viewmodel.ProfileViewModel
+
+@RequiresApi(Build.VERSION_CODES.O)
+@Composable
+fun ProfileUserForOther(
+    userId: Long,
+    modifier: Modifier = Modifier,
+    navToSearch: () -> Unit,
+    setShowOops: (Boolean) -> Unit,
+    viewModel: ProfileViewModel = viewModel()
+) {
+    val otherUserState by viewModel.getUserData(userId).collectAsStateWithLifecycle(null)
+    val user = otherUserState ?: return
+
+    val artistsConfig by viewModel.artistsConfigState.collectAsStateWithLifecycle()
+    val postsItems by viewModel.getPostItems(userId).collectAsStateWithLifecycle(initialValue = emptyList())
+    val repostedPosts by viewModel.postRepo.getRepostedPostsByUser(userId)
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val followersCount by viewModel.userRepo.getFollowersCount(userId)
+        .collectAsStateWithLifecycle(initialValue = 0)
+    val followingCount by viewModel.userRepo.getFollowingCount(userId)
+        .collectAsStateWithLifecycle(initialValue = 0)
+
+    val availableChats by viewModel.availableChats.collectAsStateWithLifecycle()
+    var repostingPostId by remember { mutableStateOf<Long?>(null) }
+
+    var selectedTab by remember { mutableStateOf(ProfileType.POSTS) }
+
+    val countPost = postsItems.size
+
+    var showMenu by remember { mutableStateOf(false) }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().background(Color.White)
+        ) {
+            item {
+                Header(
+                    username = user.nickName ?: user.name,
+                    onMenuClick = { showMenu = true }
+                )
+            }
+
+            item {
+                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    Row(
+                        modifier = Modifier.padding(top = 24.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Image(
+                            modifier = Modifier
+                                .size(80.dp)
+                                .clip(CircleShape),
+                            painter = painterResource(user.avatar),
+                            contentDescription = "Avatar"
+                        )
+                        Column(modifier = Modifier.padding(start = 12.dp)) {
+                            Text(
+                                text = user.nickName ?: user.name,
+                                color = Black80,
+                                fontSize = 14.sp,
+                                fontFamily = Inter,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Row(modifier = Modifier.padding(top = 8.dp)) {
+                                Text(
+                                    modifier = Modifier.padding(end = 16.dp),
+                                    text = counterText("$countPost", GetDeclensionOfAWord(
+                                        num = countPost,
+                                        one = "пост",
+                                        two = "поста",
+                                        five = "постов"
+                                    )),
+                                    color = Black80,
+                                    fontSize = 14.sp,
+                                    fontFamily = Inter,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+
+                                Text(
+                                    modifier = Modifier.padding(end = 16.dp),
+                                    text = counterText("$followingCount", GetDeclensionOfAWord(
+                                        num = followingCount,
+                                        one = "фандом",
+                                        two = "фандома",
+                                        five = "фандомов"
+                                    )),
+                                    color = Black80,
+                                    fontSize = 14.sp,
+                                    fontFamily = Inter,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+
+                                Text(
+                                    text = counterText("$followersCount", GetDeclensionOfAWord(
+                                        num = followersCount,
+                                        one = "подписчик",
+                                        two = "подписчика",
+                                        five = "подписчиков"
+                                    )),
+                                    color = Black80,
+                                    fontSize = 14.sp,
+                                    fontFamily = Inter,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                    }
+
+                    if (user.description.isNotBlank()) {
+                        Text(
+                            text = user.description,
+                            color = Black80,
+                            fontSize = 14.sp,
+                            fontFamily = Inter,
+                            fontWeight = FontWeight.Normal,
+                            lineHeight = 20.sp,
+                            letterSpacing = (-0.006).em,
+                            modifier = Modifier.padding(top = 16.dp, bottom = 16.dp)
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Black10)
+                                .clickable { /* stub */ }
+                                .padding(vertical = 12.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Подписаться",
+                                color = Black80,
+                                fontSize = 14.sp,
+                                fontFamily = Inter,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Black10)
+                                .clickable { /* stub */ }
+                                .padding(vertical = 12.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Написать",
+                                color = Black80,
+                                fontSize = 14.sp,
+                                fontFamily = Inter,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+
+                    artistsConfig?.let { config ->
+                        RowSlider(
+                            modifier = Modifier.padding(top = 16.dp),
+                            contentPadding = 12.dp,
+                            config = config
+                        ) { _, data ->
+                            ArtistCircleCard(
+                                data = data,
+                                onPlusClick = {
+                                    if (authUserIdLong == -1L) setShowOops(true)
+                                    else navToSearch()
+                                }
+                            )
+                        }
+                    }
+
+                    SwitchButtons(
+                        modifier = Modifier.padding(top = 24.dp),
+                        selectedTab = selectedTab,
+                        onTabSelected = { selectedTab = it }
+                    )
+                }
+            }
+
+            when (selectedTab) {
+                ProfileType.POSTS -> {
+                    items(postsItems) { post ->
+                        PostCard(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            data = post,
+                            onLikeClick = { viewModel.toggleLike(post.id) },
+                            onBookmarkClick = { viewModel.toggleBookmark(post.id) },
+                            onRepostClick = { repostingPostId = post.id }
+                        )
+                    }
+                }
+                ProfileType.REPOST -> {
+                    if (repostedPosts.isEmpty()) {
+                        item {
+                            Text(text = "Репосты отсутствуют", modifier = Modifier.padding(16.dp))
+                        }
+                    } else {
+                        items(repostedPosts) { post ->
+                            PostCard(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                data = post,
+                                onLikeClick = { viewModel.toggleLike(post.id) },
+                                onBookmarkClick = { viewModel.toggleBookmark(post.id) },
+                                onRepostClick = { repostingPostId = post.id }
+                            )
+                        }
+                    }
+                }
+                else -> {}
+            }
+        }
+
+        repostingPostId?.let { postId ->
+            val post = postsItems.find { it.id == postId } ?: repostedPosts.find { it.id == postId }
+            var isAlreadyReposted by remember { mutableStateOf(false) }
+
+            LaunchedEffect(postId) {
+                isAlreadyReposted = viewModel.isPostRepostedByUser(postId)
+            }
+
+            if (post != null) {
+                RepostPopup(
+                    post = post,
+                    chats = availableChats,
+                    isAlreadyReposted = isAlreadyReposted,
+                    onDismiss = { repostingPostId = null },
+                    onSendClick = { selectedUsers ->
+                        viewModel.repostPost(postId, selectedUsers)
+                        repostingPostId = null
+                    },
+                    onRepostToPageClick = {
+                        viewModel.repostToPage(postId)
+                        repostingPostId = null
+                    }
+                )
+            }
+        }
+
+        ProfileMenuPopup(
+            showMenu = showMenu,
+            onDismiss = { showMenu = false },
+            onExit = {}
+        )
+    }
+}
+
+@Composable
+private fun Header(
+    username: String,
+    onMenuClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Spacer(modifier = Modifier.size(24.dp))
+
+        Text(
+            text = username,
+            fontSize = 18.sp,
+            fontFamily = Inter,
+            fontWeight = FontWeight.Bold,
+        )
+        Image(
+            painter = painterResource(R.drawable.menu_black_lines),
+            contentDescription = "Menu",
+            modifier = Modifier.clickable { onMenuClick() }
+        )
+    }
+}
+
+@Composable
+private fun SwitchButtons(
+    modifier: Modifier = Modifier,
+    selectedTab: ProfileType,
+    onTabSelected: (ProfileType) -> Unit
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            TabIcon(
+                modifier = Modifier.padding(start = 16.dp),
+                iconRes = R.drawable.posts_prodile,
+                isSelected = selectedTab == ProfileType.POSTS,
+                onClick = { onTabSelected(ProfileType.POSTS) }
+            )
+            TabIcon(
+                modifier = Modifier.padding(end = 16.dp),
+                iconRes = R.drawable.repost_profile,
+                isSelected = selectedTab == ProfileType.REPOST,
+                onClick = { onTabSelected(ProfileType.REPOST) }
+            )
+        }
+        HorizontalDivider(
+            modifier = Modifier.offset(y = (-19).dp),
+            thickness = 1.dp,
+            color = Black10
+        )
+    }
+}
+
+@Composable
+private fun TabIcon(
+    modifier: Modifier = Modifier,
+    iconRes: Int,
+    isSelected: Boolean,
+    onClick: () -> Unit
+) {
+    Column(
+        modifier = modifier.clickable { onClick() },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Image(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            modifier = Modifier.size(24.dp)
+        )
+        if (isSelected) {
+            HorizontalDivider(
+                modifier = Modifier
+                    .size(24.dp)
+                    .padding(top = 4.dp),
+                thickness = 2.dp,
+                color = Black80
+            )
+        }
+    }
+}
+
+private fun counterText(count: String, label: String) = buildAnnotatedString {
+    withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+        append(count)
+    }
+    append("\n")
+    withStyle(style = SpanStyle(
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Normal
+    )) {
+        append(label)
+    }
+}

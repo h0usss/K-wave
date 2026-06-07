@@ -13,5 +13,7 @@ data class MessageData (
     val files: List<String> = emptyList(),
     val voiceUri: String? = null,
     val voiceAmplitudes: List<Float> = emptyList(),
-    val voiceDuration: Int = 0
+    val voiceDuration: Int = 0,
+    val repostedUser: UserData? = null,
+    val repostedPost: PostData? = null
 )

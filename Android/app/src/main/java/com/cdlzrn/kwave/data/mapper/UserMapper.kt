@@ -36,6 +36,7 @@ fun toUserData(user: UserEntity): UserData{
         nickName = user.nickName,
         rate = user.rate,
         dateOfBirth = user.dateOfBirth,
+        description = user.description,
     )
 }
 

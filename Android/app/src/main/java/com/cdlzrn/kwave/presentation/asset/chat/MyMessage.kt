@@ -47,7 +47,8 @@ fun MyMessage(
     onImageClick: (String) -> Unit = {},
     onVideoClick: (String) -> Unit = {},
     onFileClick: (String) -> Unit = {},
-    onVoicePlayClick: (String) -> Unit = {}
+    onVoicePlayClick: (String) -> Unit = {},
+    onUserClick: (Long) -> Unit = {}
 ) {
     val time = messageData.date.format(DateTimeFormatter.ofPattern("HH:mm"))
 
@@ -57,11 +58,31 @@ fun MyMessage(
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = 280.dp)
+                .widthIn(max = 300.dp)
                 .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomStart = 12.dp))
                 .background(Purple)
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(horizontal = 8.dp, vertical = 8.dp)
         ) {
+            // Repost of a POST
+            messageData.repostedPost?.let { post ->
+                PostRepostMessage(
+                    post = post,
+                    isMine = true,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                    onClick = { /* Navigate to post logic if any */ }
+                )
+            }
+
+            // Repost of a USER
+            messageData.repostedUser?.let { user ->
+                UserRepostMessage(
+                    user = user,
+                    isMine = true,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                    onClick = { onUserClick(user.id) }
+                )
+            }
+
             if (messageData.images.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     messageData.images.chunked(2).forEach { rowImages ->
@@ -108,7 +129,7 @@ fun MyMessage(
 
             if (messageData.voiceUri != null) {
                 VoiceMessage(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                     amplitudes = messageData.voiceAmplitudes,
                     durationSeconds = messageData.voiceDuration,
                     isPlaying = isPlaying,

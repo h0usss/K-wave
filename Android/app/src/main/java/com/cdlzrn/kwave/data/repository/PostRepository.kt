@@ -31,4 +31,20 @@ class PostRepository (
     suspend fun toggleBookmark(userId: Long, postId: Long) {
         postDao.toggleBookmark(userId, postId)
     }
+
+    suspend fun toggleRepost(userId: Long, postId: Long) {
+        postDao.toggleRepost(userId, postId)
+    }
+
+    suspend fun getPostById(postId: Long, currentUserId: Long): PostData? {
+        return postDao.getPostById(postId, currentUserId)
+    }
+
+    suspend fun isPostRepostedByUser(userId: Long, postId: Long): Boolean {
+        return postDao.isPostRepostedByUser(userId, postId)
+    }
+
+    fun getRepostedPostsByUser(userId: Long): Flow<List<PostData>> {
+        return postDao.getRepostedPostsByUser(userId)
+    }
 }

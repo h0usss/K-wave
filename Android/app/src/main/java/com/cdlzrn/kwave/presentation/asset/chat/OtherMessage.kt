@@ -90,6 +90,24 @@ fun OtherMessage(
                     .background(Black5)
                     .padding(8.dp)
             ) {
+                messageData.repostedPost?.let { post ->
+                    PostRepostMessage(
+                        post = post,
+                        isMine = false,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                        onClick = { /* Navigate to post logic if any */ }
+                    )
+                }
+
+                messageData.repostedUser?.let { user ->
+                    UserRepostMessage(
+                        user = user,
+                        isMine = false,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                        onClick = { onUserClick(user.id) }
+                    )
+                }
+
                 if (messageData.images.isNotEmpty()) {
                     val images = messageData.images
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

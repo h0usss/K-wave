@@ -37,6 +37,7 @@ fun ArtistCircleCard(
     onPlusClick: () -> Unit = {}
 ) {
     val isHavePlus = data.name == "plus"
+    val validImageId = data.imageResId.takeIf { it > 0 }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -44,7 +45,7 @@ fun ArtistCircleCard(
             modifier = modifier
                 .size(80.dp)
                 .then(
-                    if (data.imageResId == -1) {
+                    if (validImageId == null) {
                         Modifier
                             .border(
                                 brush = getGradientBrush(),
@@ -70,10 +71,10 @@ fun ArtistCircleCard(
                 },
             contentAlignment = Alignment.Center
         ) {
-            if (data.imageResId != -1){
+            if (validImageId != null){
                 Image(
                     modifier = Modifier.fillMaxSize(),
-                    painter = painterResource(data.imageResId),
+                    painter = painterResource(validImageId),
                     contentDescription = data.name,
                     contentScale = ContentScale.Crop
                 )
@@ -85,7 +86,7 @@ fun ArtistCircleCard(
                 )
             }
         }
-        if (data.imageResId != -1){
+        if (validImageId != null){
             Text(
                 modifier = Modifier.padding(top = 8.dp),
                 text = data.name,

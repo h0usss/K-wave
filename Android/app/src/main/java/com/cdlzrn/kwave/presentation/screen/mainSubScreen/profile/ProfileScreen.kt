@@ -38,6 +38,7 @@ fun ProfileScreen(
             navToSearch = navToSearch,
             navToProduct = navToProduct,
             setShowOops = setShowOops,
+            navToCreateOrLogin = navToCreateOrLogin,
             viewModel = viewModel
         )
     } else {
@@ -45,6 +46,7 @@ fun ProfileScreen(
             modifier = modifier,
             navToSearch = navToSearch,
             setShowOops = setShowOops,
+            navToCreateOrLogin = navToCreateOrLogin,
             viewModel = viewModel
         )
     }

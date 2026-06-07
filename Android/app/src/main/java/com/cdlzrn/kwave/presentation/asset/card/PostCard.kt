@@ -10,11 +10,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -51,6 +56,7 @@ fun PostCard(
     data: PostData,
     onLikeClick: () -> Unit = {},
     onBookmarkClick: () -> Unit = {},
+    onRepostClick: () -> Unit = {},
 ) {
     var isExpanded by remember { mutableStateOf(false) }
     var showMoreButton by remember { mutableStateOf(false) }
@@ -116,28 +122,39 @@ fun PostCard(
                 Box(modifier = Modifier.height(14.dp).padding(horizontal = 16.dp, ))
             }
 
-            Image(
+            LazyRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(444.dp)
-                    .padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
-                painter = painterResource(data.image),
-                contentDescription = null,
-                contentScale = ContentScale.Crop
-            )
+                    .padding(bottom = 14.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                items(data.images, key = { it }) { imageRes ->
+                    Image(
+                        painter = painterResource(imageRes),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .fillParentMaxWidth(fraction = 0.90f)
+                            .fillParentMaxHeight()
+                            .clip(RoundedCornerShape(4.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+            }
 
             Footer(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 5.dp, )
-                ,
+                    .padding(horizontal = 12.dp),
                 countLike = data.countLike.toString(),
                 countRepost = data.countRepost.toString(),
                 countComment = data.countComment.toString(),
                 isLiked = data.isLiked,
                 isBookmarked = data.isBookmarked,
                 onLikeClick = onLikeClick,
-                onBookmarkClick = onBookmarkClick
+                onBookmarkClick = onBookmarkClick,
+                onRepostClick = onRepostClick
             )
         }
     }
@@ -195,6 +212,7 @@ private fun Footer(
     isBookmarked: Boolean,
     onLikeClick: () -> Unit,
     onBookmarkClick: () -> Unit,
+    onRepostClick: () -> Unit,
 ) {
     val textStyle = TextStyle(
         fontSize = 12.sp,
@@ -209,52 +227,70 @@ private fun Footer(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            // Like
             Row(
-                modifier = Modifier.clickable { onLikeClick() },
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { onLikeClick() }
+                    .padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
-                    modifier = Modifier.padding(start = 10.dp),
                     painter = painterResource(if (isLiked) R.drawable.red_like else R.drawable.like_main),
                     contentDescription = "Like"
                 )
-                Text(
-                    modifier = Modifier.padding(start = 8.dp, end = 16.dp),
-                    text = countLike,
-                    style = textStyle
-                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(text = countLike, style = textStyle)
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+
+            // Comment
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { /* Handle comment click */ }
+                    .padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Image(
                     painter = painterResource(R.drawable.comment_main),
                     contentDescription = "Comment"
                 )
-                Text(
-                    modifier = Modifier.padding(end = 16.dp),
-                    text = countComment,
-                    style = textStyle
-                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(text = countComment, style = textStyle)
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+
+            // Repost - Fixed clickable area
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { onRepostClick() }
+                    .padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Image(
                     painter = painterResource(R.drawable.repost_main),
                     contentDescription = "Shared"
                 )
-                Text(
-                    text = countRepost,
-                    style = textStyle
-                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(text = countRepost, style = textStyle)
             }
         }
-        Image(
+
+        // Bookmark
+        Box(
             modifier = Modifier
-                .padding(end = 10.dp)
-                .clickable { onBookmarkClick() },
-            painter = painterResource(if (isBookmarked) R.drawable.bookmark_fill else R.drawable.bookmark_main),
-            contentDescription = "Bookmark"
-        )
+                .clip(CircleShape)
+                .clickable { onBookmarkClick() }
+                .padding(8.dp)
+        ) {
+            Image(
+                painter = painterResource(if (isBookmarked) R.drawable.bookmark_fill else R.drawable.bookmark_main),
+                contentDescription = "Bookmark"
+            )
+        }
     }
 }
+
 @Preview
 @Composable
 private fun Preview() {
@@ -266,5 +302,6 @@ private fun Preview() {
         isBookmarked = false,
         onLikeClick = {},
         onBookmarkClick = {},
+        onRepostClick = {}
     )
 }

@@ -9,6 +9,7 @@ import androidx.room.Transaction
 import com.cdlzrn.kwave.data.entity.PostBookmarkEntity
 import com.cdlzrn.kwave.data.entity.PostEntity
 import com.cdlzrn.kwave.data.entity.PostLikeEntity
+import com.cdlzrn.kwave.data.entity.PostRepostEntity
 import com.cdlzrn.kwave.data.model.PostData
 import kotlinx.coroutines.flow.Flow
 
@@ -22,7 +23,7 @@ interface PostDao {
         SELECT 
             p.id,
             p.description, 
-            p.image, 
+            p.image AS images, 
             p.date_of_publication AS time, 
             p.like_count AS countLike, 
             
@@ -47,7 +48,7 @@ interface PostDao {
         SELECT 
             p.id,
             p.description, 
-            p.image, 
+            p.image AS images, 
             p.date_of_publication AS time, 
             p.like_count AS countLike, 
             
@@ -74,7 +75,7 @@ interface PostDao {
         SELECT 
             p.id,
             p.description, 
-            p.image, 
+            p.image AS images, 
             p.date_of_publication AS time, 
             p.like_count AS countLike, 
             COUNT(DISTINCT c.id) AS countComment,
@@ -96,7 +97,7 @@ interface PostDao {
         SELECT 
             p.id,
             p.description, 
-            p.image, 
+            p.image AS images, 
             p.date_of_publication AS time, 
             p.like_count AS countLike, 
             COUNT(DISTINCT c.id) AS countComment,
@@ -113,6 +114,25 @@ interface PostDao {
         GROUP BY p.id, u.id
     """)
     fun getBookmarkedPostsByUser(userId: Long): Flow<List<PostData>>
+
+    @Query("""
+        SELECT 
+            p.id,
+            p.description, 
+            p.image AS images, 
+            p.date_of_publication AS time, 
+            p.like_count AS countLike, 
+            COALESCE((SELECT COUNT(*) FROM comment WHERE comment_target_id = p.id AND comment_target_type = 'POST'), 0) AS countComment,
+            p.reposts_count AS countRepost, 
+            u.name AS authorName, 
+            u.avatar AS authorImage,
+            EXISTS(SELECT 1 FROM post_like WHERE post_id = p.id AND user_id = :currentUserId) AS isLiked,
+            EXISTS(SELECT 1 FROM post_bookmark WHERE post_id = p.id AND user_id = :currentUserId) AS isBookmarked
+        FROM post AS p 
+        INNER JOIN user AS u ON p.author_id = u.id 
+        WHERE p.id = :postId
+    """)
+    suspend fun getPostById(postId: Long, currentUserId: Long): PostData?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertLike(like: PostLikeEntity)
@@ -159,4 +179,53 @@ interface PostDao {
 
     @Query("SELECT EXISTS(SELECT 1 FROM post_bookmark WHERE user_id = :userId AND post_id = :postId)")
     suspend fun isPostBookmarkedByUser(userId: Long, postId: Long): Boolean
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertRepost(repost: PostRepostEntity)
+
+    @Delete
+    suspend fun deleteRepost(repost: PostRepostEntity)
+
+    @Query("UPDATE post SET reposts_count = reposts_count + 1 WHERE id = :postId")
+    suspend fun incrementRepostCount(postId: Long)
+
+    @Query("UPDATE post SET reposts_count = reposts_count - 1 WHERE id = :postId")
+    suspend fun decrementRepostCount(postId: Long)
+
+    @Query("SELECT EXISTS(SELECT 1 FROM post_repost WHERE user_id = :userId AND post_id = :postId)")
+    suspend fun isPostRepostedByUser(userId: Long, postId: Long): Boolean
+
+    @Transaction
+    suspend fun toggleRepost(userId: Long, postId: Long) {
+        val repost = PostRepostEntity(userId, postId)
+        if (isPostRepostedByUser(userId, postId)) {
+            deleteRepost(repost)
+            decrementRepostCount(postId)
+        } else {
+            insertRepost(repost)
+            incrementRepostCount(postId)
+        }
+    }
+
+    @Query("""
+        SELECT 
+            p.id,
+            p.description, 
+            p.image AS images, 
+            p.date_of_publication AS time, 
+            p.like_count AS countLike, 
+            COUNT(DISTINCT c.id) AS countComment,
+            p.reposts_count AS countRepost, 
+            u.name AS authorName, 
+            u.avatar AS authorImage,
+            EXISTS(SELECT 1 FROM post_like WHERE post_id = p.id AND user_id = :userId) AS isLiked,
+            EXISTS(SELECT 1 FROM post_bookmark WHERE post_id = p.id AND user_id = :userId) AS isBookmarked
+        FROM post AS p
+        INNER JOIN user AS u ON p.author_id = u.id
+        INNER JOIN post_repost AS r ON p.id = r.post_id
+        LEFT JOIN comment AS c ON c.comment_target_id = p.id AND c.comment_target_type = "POST"
+        WHERE r.user_id = :userId
+        GROUP BY p.id, u.id
+    """)
+    fun getRepostedPostsByUser(userId: Long): Flow<List<PostData>>
 }

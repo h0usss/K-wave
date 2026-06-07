@@ -27,4 +27,5 @@ data class UserEntity(
     @ColumnInfo(name = "date_of_birth") val dateOfBirth: LocalDate,
     @ColumnInfo(name = "is_artist")     val isArtist: Boolean = false,
     @ColumnInfo(name = "is_group")      val isGroup: Boolean = false,
+    @ColumnInfo(name = "description")   val description: String = "",
 )

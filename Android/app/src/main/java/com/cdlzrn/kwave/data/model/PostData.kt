@@ -5,7 +5,7 @@ import java.time.LocalDateTime
 data class PostData (
     val id: Long,
     val description: String,
-    val image: Int,
+    val images: List<Int>,
     val time: LocalDateTime,
     val countLike: Int = 0,
     val countComment: Int = 0,

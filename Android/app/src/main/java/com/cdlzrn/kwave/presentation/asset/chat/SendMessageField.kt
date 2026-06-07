@@ -160,6 +160,15 @@ fun SendMessageField(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
+
+                    Image(
+                        painter = painterResource(id = R.drawable.papperclip),
+                        contentDescription = null,
+                        modifier = Modifier.clickable { onAttachmentClick() }
+                    )
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
                     Box(
                         modifier = Modifier
                             .size(32.dp)
@@ -186,20 +195,12 @@ fun SendMessageField(
                     ) {
                         Image(
                             painter = painterResource(
-                                id = if (!hasContent || isRecording) R.drawable.mic else R.drawable.send
+                                id = if (!hasContent || isRecording) R.drawable.mic else R.drawable.send_32_black
                             ),
                             contentDescription = null,
                             modifier = Modifier.fillMaxSize()
                         )
                     }
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Image(
-                        painter = painterResource(id = R.drawable.papperclip),
-                        contentDescription = null,
-                        modifier = Modifier.clickable { onAttachmentClick() }
-                    )
                 }
             }
         }

@@ -6,24 +6,30 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.Graph.cartRepository
+import com.cdlzrn.kwave.Graph.chatRepository
 import com.cdlzrn.kwave.Graph.postRepository
 import com.cdlzrn.kwave.Graph.productRepository
 import com.cdlzrn.kwave.Graph.userRepository
 import com.cdlzrn.kwave.data.model.ArtistCardItem
 import com.cdlzrn.kwave.data.model.CartData
+import com.cdlzrn.kwave.data.model.ChatUserData
 import com.cdlzrn.kwave.data.model.PostData
 import com.cdlzrn.kwave.data.model.ProductData
 import com.cdlzrn.kwave.data.model.ShopCardItem
 import com.cdlzrn.kwave.data.model.SliderConfig
 import com.cdlzrn.kwave.data.model.UserData
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 @RequiresApi(Build.VERSION_CODES.O)
+@OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModel: ViewModel() {
 
     private var navToShop: (() -> Unit)? = null
@@ -152,4 +158,45 @@ class HomeViewModel: ViewModel() {
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
+
+    val availableChats: StateFlow<List<ChatUserData>> =
+        chatRepository.getChatPartnerIds(authUserIdLong)
+            .flatMapLatest { partnerIds ->
+                if (partnerIds.isEmpty()) flowOf(emptyList())
+                else userRepository.getUserDataByIds(partnerIds).map { users ->
+                    users.map { user ->
+                        ChatUserData(
+                            userId = user.id,
+                            userName = user.nickName ?: user.name,
+                            avatarRes = user.avatar
+                        )
+                    }
+                }
+            }
+            .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    fun repostPost(postId: Long, selectedUsers: List<ChatUserData>) {
+        viewModelScope.launch {
+            selectedUsers.forEach { user ->
+                chatRepository.sendMessage(
+                    senderId = authUserIdLong,
+                    receiverId = user.userId,
+                    text = "",
+                    repostedPostId = postId
+                )
+            }
+        }
+    }
+
+    fun repostToPage(postId: Long) {
+        viewModelScope.launch {
+            postRepository.toggleRepost(authUserIdLong, postId)
+        }
+    }
+
+    suspend fun isPostRepostedByUser(postId: Long) = postRepository.isPostRepostedByUser(authUserIdLong, postId)
 }
