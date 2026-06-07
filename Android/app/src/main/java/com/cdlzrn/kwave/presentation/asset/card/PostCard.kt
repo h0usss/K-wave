@@ -219,7 +219,7 @@ private fun Footer(
                     contentDescription = "Like"
                 )
                 Text(
-                    modifier = Modifier.padding(end = 16.dp),
+                    modifier = Modifier.padding(start = 8.dp, end = 16.dp),
                     text = countLike,
                     style = textStyle
                 )

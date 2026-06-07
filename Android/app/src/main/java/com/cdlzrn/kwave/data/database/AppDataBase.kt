@@ -197,6 +197,8 @@ private suspend fun fillFollows(followDao: UserFollowDao, userIds: List<Long>) {
             follows.add(UserFollowEntity(followerId = userIds[j], followedId = userIds[i]))
         }
     }
+    follows.add(UserFollowEntity(followerId = userIds[26], followedId = userIds[22]))
+//    follows.add(UserFollowEntity(followerId = userIds[j], followedId = userIds[i]))
     followDao.insertAllFollows(follows)
 }
 
@@ -359,7 +361,7 @@ private suspend fun fillPosts(
             repostsCount = 12,
             description = "Обновление Instagram Bazaar Korea: Джин в интервью - Он рисует букву \"V\" своими длинными пальцами и улыбается, как мальчик, но когда съемки начинаются всерьез, он возвращается к лицу красивого взрослого мужчины, как будто этого никогда раньше не случалось.",
             dateOfPublication = LocalDateTime.now(),
-            authorId = userIds[26]
+            authorId = userIds[22]
         )
     }
     postDao.insertAll(initialPosts)
