@@ -119,10 +119,10 @@ fun PostRepostMessage(
                     painter = painterResource(id = imageRes),
                     contentDescription = null,
                     modifier = Modifier
-                        .fillParentMaxWidth(fraction = 0.90f)
-                        .fillParentMaxHeight()
-                        .clip(RoundedCornerShape(4.dp)),
-                    contentScale = ContentScale.Crop
+                .fillParentMaxWidth(fraction = if (post.images.size == 1) 1f else 0.90f)
+                .fillParentMaxHeight()
+                .clip(RoundedCornerShape(4.dp)),
+            contentScale = ContentScale.Crop
                 )
             }
         }

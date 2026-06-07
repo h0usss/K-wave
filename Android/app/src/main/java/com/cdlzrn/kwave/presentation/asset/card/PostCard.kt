@@ -134,8 +134,8 @@ fun PostCard(
                     Image(
                         painter = painterResource(imageRes),
                         contentDescription = null,
-                        modifier = Modifier
-                            .fillParentMaxWidth(fraction = 0.90f)
+                        modifier =                 Modifier
+                            .fillParentMaxWidth(fraction = if (data.images.size == 1) 1f else 0.90f)
                             .fillParentMaxHeight()
                             .clip(RoundedCornerShape(4.dp)),
                         contentScale = ContentScale.Crop
