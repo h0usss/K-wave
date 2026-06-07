@@ -67,3 +67,13 @@ data class ReviewPurchase(
 ):ScreensRoutes
 @Serializable
 object ReviewDone:ScreensRoutes
+
+@Serializable
+data class SellerProfile(
+    val userId: Long
+):ScreensRoutes
+
+@Serializable
+data class UserProfile(
+    val userId: Long
+):ScreensRoutes

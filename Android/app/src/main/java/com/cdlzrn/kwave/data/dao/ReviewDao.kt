@@ -39,4 +39,18 @@ interface ReviewDao {
 
     @Query("SELECT COUNT(*) FROM review WHERE product_id = :productId")
     fun getReviewCountForProduct(productId: Long): Flow<Int>
+
+    @Query("""
+        SELECT AVG(r.rating) FROM review r
+        INNER JOIN product p ON r.product_id = p.id
+        WHERE p.seller_id = :sellerId
+    """)
+    fun getAverageRatingForSeller(sellerId: Long): Flow<Float?>
+
+    @Query("""
+        SELECT COUNT(*) FROM review r
+        INNER JOIN product p ON r.product_id = p.id
+        WHERE p.seller_id = :sellerId
+    """)
+    fun getReviewCountForSeller(sellerId: Long): Flow<Int>
 }

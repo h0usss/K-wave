@@ -23,4 +23,8 @@ class PurchaseRepository(
     fun getPurchasesByProduct(productId: Long): Flow<List<PurchaseEntity>> {
         return purchaseDao.getPurchasesByProduct(productId)
     }
+
+    fun getDealCountForSeller(sellerId: Long): Flow<Int> {
+        return purchaseDao.getDealCountForSeller(sellerId)
+    }
 }

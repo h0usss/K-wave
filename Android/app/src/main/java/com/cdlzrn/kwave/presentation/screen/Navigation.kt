@@ -18,6 +18,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +31,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.cdlzrn.kwave.Graph
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.BottomNavBarItem
 import com.cdlzrn.kwave.presentation.asset.BottomNavBar
@@ -38,6 +40,8 @@ import com.cdlzrn.kwave.presentation.screen.mainSubScreen.chat.AllChatsScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.chat.ChatScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.home.HomeScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileScreen
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileSellerForOther
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileUserForOther
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.search.SearchScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.ShopHome
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.ShopProduct
@@ -49,6 +53,8 @@ import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.review.MyPurchase
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.review.ReviewDone
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.review.ReviewPurchase
 import com.cdlzrn.kwave.presentation.theme.ui.Gray100
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 @SuppressLint("AutoboxingStateCreation")
 @RequiresApi(Build.VERSION_CODES.O)
@@ -247,7 +253,8 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                 )
                             }
                             composable<Search> { SearchScreen() }
-                            composable<Chat> { 
+                            composable<Chat> {
+                                isBottomNavBarShow = true
                                 AllChatsScreen(
                                     onChatClick = { userId ->
                                         navController.navigate(ChatDetail(userId = userId))
@@ -256,21 +263,27 @@ fun Navigation( modifier: Modifier = Modifier ) {
                             }
                             composable<ChatDetail> {
                                 val userId = it.toRoute<ChatDetail>().userId
-                                
-                                DisposableEffect(Unit) {
-                                    isBottomNavBarShow = false
-                                    onDispose {
-                                        isBottomNavBarShow = true
-                                    }
-                                }
+                                val scope = rememberCoroutineScope()
+
+                                isBottomNavBarShow = false
                                 
                                 ChatScreen(
                                     otherUserId = userId,
                                     onBackClick = { navController.popBackStack() },
-                                    onUserClick = { /* TODO: Nav to user profile */ }
+                                    onUserClick = { clickedUserId ->
+                                        scope.launch {
+                                            val products = Graph.productRepository.getProductsForShopByUser(clickedUserId).first()
+                                            if (products.isNotEmpty()) {
+                                                navController.navigate(SellerProfile(userId = clickedUserId))
+                                            } else {
+                                                navController.navigate(UserProfile(userId = clickedUserId))
+                                            }
+                                        }
+                                    }
                                 )
                             }
                             composable<Profile> {
+                                isBottomNavBarShow = true
                                 ProfileScreen(
                                     navToProduct = { productId ->
                                         navController.navigate(ShopProduct(productId = productId))
@@ -290,6 +303,28 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                         }
                                     },
                                     setVisibleBottomBar = { isBottomNavBarShow = it }
+                                )
+                            }
+                            composable<SellerProfile> {
+                                val userId = it.toRoute<SellerProfile>().userId
+
+                                isBottomNavBarShow = true
+                                ProfileSellerForOther(
+                                    userId = userId,
+                                    navToProduct = { productId ->
+                                        navController.navigate(ShopProduct(productId = productId))
+                                    },
+                                    setShowOops = setShowOops
+                                )
+                            }
+                            composable<UserProfile> {
+                                val userId = it.toRoute<UserProfile>().userId
+
+                                isBottomNavBarShow = true
+                                ProfileUserForOther(
+                                    userId = userId,
+                                    navToSearch = { navController.navigate(Search) },
+                                    setShowOops = setShowOops
                                 )
                             }
 
@@ -323,7 +358,9 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                         navToChatUser = { userId -> 
                                             navController.navigate(ChatDetail(userId = userId))
                                         },
-                                        navToSeller = { userId -> },
+                                        navToSeller = { userId ->
+                                            navController.navigate(SellerProfile(userId = userId))
+                                        },
                                         setShowOops = setShowOops
                                     )
                                 }

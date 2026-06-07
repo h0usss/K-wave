@@ -27,4 +27,12 @@ class ReviewRepository(
     fun getReviewCountForProduct(productId: Long): Flow<Int> {
         return reviewDao.getReviewCountForProduct(productId)
     }
+
+    fun getAverageRatingForSeller(sellerId: Long): Flow<Float?> {
+        return reviewDao.getAverageRatingForSeller(sellerId)
+    }
+
+    fun getReviewCountForSeller(sellerId: Long): Flow<Int> {
+        return reviewDao.getReviewCountForSeller(sellerId)
+    }
 }

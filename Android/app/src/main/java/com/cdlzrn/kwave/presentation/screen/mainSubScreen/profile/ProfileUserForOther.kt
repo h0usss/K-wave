@@ -42,14 +42,11 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.enums.ProfileType
-import com.cdlzrn.kwave.presentation.asset.ProfileMenuPopup
+import com.cdlzrn.kwave.presentation.asset.ProfileMenuPopupOther
 import com.cdlzrn.kwave.presentation.asset.RepostPopup
-import com.cdlzrn.kwave.presentation.asset.RowSlider
 import com.cdlzrn.kwave.presentation.asset.ShareProfilePopup
-import com.cdlzrn.kwave.presentation.asset.card.ArtistCircleCard
 import com.cdlzrn.kwave.presentation.asset.card.PostCard
 import com.cdlzrn.kwave.presentation.theme.ui.Black10
 import com.cdlzrn.kwave.presentation.theme.ui.Black80
@@ -221,22 +218,6 @@ fun ProfileUserForOther(
                         }
                     }
 
-                    artistsConfig?.let { config ->
-                        RowSlider(
-                            modifier = Modifier.padding(top = 16.dp),
-                            contentPadding = 12.dp,
-                            config = config
-                        ) { _, data ->
-                            ArtistCircleCard(
-                                data = data,
-                                onPlusClick = {
-                                    if (authUserIdLong == -1L) setShowOops(true)
-                                    else navToSearch()
-                                }
-                            )
-                        }
-                    }
-
                     SwitchButtons(
                         modifier = Modifier.padding(top = 24.dp),
                         selectedTab = selectedTab,
@@ -326,10 +307,9 @@ fun ProfileUserForOther(
             }
         }
 
-        ProfileMenuPopup(
+        ProfileMenuPopupOther(
             showMenu = showMenu,
             onDismiss = { showMenu = false },
-            onExit = {},
             onShare = {
                 showMenu = false
                 sharingUserId = user.id
@@ -376,16 +356,16 @@ private fun SwitchButtons(
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.Center,
         ) {
             TabIcon(
-                modifier = Modifier.padding(start = 16.dp),
+                modifier = Modifier.padding(end = 40.dp),
                 iconRes = R.drawable.posts_prodile,
                 isSelected = selectedTab == ProfileType.POSTS,
                 onClick = { onTabSelected(ProfileType.POSTS) }
             )
             TabIcon(
-                modifier = Modifier.padding(end = 16.dp),
+                modifier = Modifier.padding(start = 40.dp),
                 iconRes = R.drawable.repost_profile,
                 isSelected = selectedTab == ProfileType.REPOST,
                 onClick = { onTabSelected(ProfileType.REPOST) }

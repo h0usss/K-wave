@@ -34,4 +34,11 @@ interface PurchaseDao {
 
     @Query("SELECT * FROM purchase WHERE product_id = :productId")
     fun getPurchasesByProduct(productId: Long): Flow<List<PurchaseEntity>>
+
+    @Query("""
+        SELECT COUNT(*) FROM purchase p
+        INNER JOIN product pr ON p.product_id = pr.id
+        WHERE pr.seller_id = :sellerId
+    """)
+    fun getDealCountForSeller(sellerId: Long): Flow<Int>
 }
