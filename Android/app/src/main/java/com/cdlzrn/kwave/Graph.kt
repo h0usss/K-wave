@@ -13,6 +13,7 @@ import com.cdlzrn.kwave.data.repository.ProductRepository
 import com.cdlzrn.kwave.data.repository.PurchaseRepository
 import com.cdlzrn.kwave.data.repository.ReviewRepository
 import com.cdlzrn.kwave.data.repository.UserRepository
+import com.cdlzrn.kwave.presentation.utils.AndroidAudioPlayer
 import com.cdlzrn.kwave.presentation.utils.AndroidAudioRecorder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -30,6 +31,10 @@ object Graph {
     lateinit var session: SessionManager
         private set
     lateinit var audioRecorder: AndroidAudioRecorder
+        private set
+    lateinit var audioPlayer: AndroidAudioPlayer
+        private set
+    lateinit var context: Context
         private set
 
 
@@ -99,9 +104,11 @@ object Graph {
     }
 
     fun provide(context: Context){
+        this.context = context.applicationContext
         db = AppDataBase.getDataBase(context, applicationScope)
         session = SessionManager().init(context.applicationContext)
         audioRecorder = AndroidAudioRecorder(context.applicationContext)
+        audioPlayer = AndroidAudioPlayer(context.applicationContext)
 
         applicationScope.launch {
             val savedId = session.userId.firstOrNull()?.toLongOrNull() ?: -1L

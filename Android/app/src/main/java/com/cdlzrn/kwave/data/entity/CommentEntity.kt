@@ -19,8 +19,3 @@ data class CommentEntity(
     @ColumnInfo(name = "comment_target_id") val targetId: Long,
     @ColumnInfo(name = "comment_target_type") val targetType: CommentTarget,
 )
-
-//data class CommentWithAllData(
-//    @Embedded val comment: CommentEntity,
-//    @Relation(parentColumn = "author_id", entityColumn = "id") val author: UserEntity
-//)

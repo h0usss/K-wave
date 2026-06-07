@@ -36,5 +36,11 @@ data class MessageEntity(
     @ColumnInfo(name = "sender_id") val senderId: Long,
     @ColumnInfo(name = "receiver_id") val receiverId: Long,
     val text: String,
-    val timestamp: LocalDateTime = LocalDateTime.now()
+    val timestamp: LocalDateTime = LocalDateTime.now(),
+    val images: List<String> = emptyList(),
+    val videos: List<String> = emptyList(),
+    val files: List<String> = emptyList(),
+    val voiceUri: String? = null,
+    val voiceAmplitudes: List<Float> = emptyList(),
+    val voiceDuration: Int = 0
 )

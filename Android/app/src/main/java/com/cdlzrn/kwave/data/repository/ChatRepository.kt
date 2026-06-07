@@ -1,5 +1,7 @@
 package com.cdlzrn.kwave.data.repository
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import com.cdlzrn.kwave.data.dao.MessageDao
 import com.cdlzrn.kwave.data.entity.MessageEntity
 import kotlinx.coroutines.flow.Flow
@@ -9,11 +11,28 @@ class ChatRepository(private val messageDao: MessageDao) {
         return messageDao.getMessagesBetweenUsers(userId, otherId)
     }
 
-    suspend fun sendMessage(senderId: Long, receiverId: Long, text: String) {
+    @RequiresApi(Build.VERSION_CODES.O)
+    suspend fun sendMessage(
+        senderId: Long, 
+        receiverId: Long, 
+        text: String,
+        images: List<String> = emptyList(),
+        videos: List<String> = emptyList(),
+        files: List<String> = emptyList(),
+        voiceUri: String? = null,
+        voiceAmplitudes: List<Float> = emptyList(),
+        voiceDuration: Int = 0
+    ) {
         val message = MessageEntity(
             senderId = senderId,
             receiverId = receiverId,
-            text = text
+            text = text,
+            images = images,
+            videos = videos,
+            files = files,
+            voiceUri = voiceUri,
+            voiceAmplitudes = voiceAmplitudes,
+            voiceDuration = voiceDuration
         )
         messageDao.insert(message)
     }

@@ -30,14 +30,22 @@ class ChatViewModel : ViewModel() {
     private val userRepository = Graph.userRepository
     private val currentUserId = Graph.authUserIdLong
     private val audioRecorder = Graph.audioRecorder
+    val audioPlayer = Graph.audioPlayer
 
     private val _otherUserId = MutableStateFlow(-1L)
     private var recordingJob: Job? = null
+    private var lastRecordedFile: File? = null
+    
+    private val recordingAmplitudes = mutableListOf<Float>()
+    private var recordingStartTime = 0L
 
-    // attachments state
     val selectedAttachments = mutableStateListOf<Uri>()
     val isRecording = mutableStateOf(false)
     val amplitude = mutableStateOf(0f)
+
+    val playingVoiceUri = mutableStateOf<String?>(null)
+    val playbackProgress = mutableStateOf(0f)
+    val isActuallyPlaying = mutableStateOf(false)
 
     fun initChat(otherUserId: Long) {
         _otherUserId.value = otherUserId
@@ -70,9 +78,16 @@ class ChatViewModel : ViewModel() {
             else chatRepository.getMessagesBetweenUsers(currentUserId, id).map { messages ->
                 messages.map { entity ->
                     MessageData(
+                        id = entity.id,
                         text = entity.text,
                         date = entity.timestamp,
-                        userId = entity.senderId
+                        userId = entity.senderId,
+                        images = entity.images,
+                        videos = entity.videos,
+                        files = entity.files,
+                        voiceUri = entity.voiceUri,
+                        voiceAmplitudes = entity.voiceAmplitudes,
+                        voiceDuration = entity.voiceDuration
                     )
                 }
             }
@@ -85,9 +100,23 @@ class ChatViewModel : ViewModel() {
 
     fun sendMessage(text: String) {
         val otherId = _otherUserId.value
-        if ((text.isBlank() && selectedAttachments.isEmpty()) || otherId == -1L) return
+        if (otherId == -1L) return
+        
+        val images = selectedAttachments.filter { it.toString().contains("image") || it.toString().contains("JPEG") }.map { it.toString() }
+        val videos = selectedAttachments.filter { it.toString().contains("video") }.map { it.toString() }
+        val files = selectedAttachments.filter { !it.toString().contains("image") && !it.toString().contains("video") && !it.toString().contains("JPEG") }.map { it.toString() }
+
+        if (text.isBlank() && images.isEmpty() && videos.isEmpty() && files.isEmpty()) return
+
         viewModelScope.launch {
-            chatRepository.sendMessage(currentUserId, otherId, text)
+            chatRepository.sendMessage(
+                senderId = currentUserId,
+                receiverId = otherId,
+                text = text,
+                images = images,
+                videos = videos,
+                files = files
+            )
             selectedAttachments.clear()
         }
     }
@@ -103,17 +132,21 @@ class ChatViewModel : ViewModel() {
     }
 
     fun startRecording(file: File) {
+        lastRecordedFile = file
+        recordingAmplitudes.clear()
+        recordingStartTime = System.currentTimeMillis()
         try {
             audioRecorder.start(file)
             isRecording.value = true
             recordingJob = viewModelScope.launch {
                 while (isActive) {
-                    amplitude.value = audioRecorder.getAmplitude()
-                    delay(50) // More frequent updates for smooth animation
+                    val amp = audioRecorder.getAmplitude()
+                    amplitude.value = amp
+                    recordingAmplitudes.add(amp)
+                    delay(100)
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
             isRecording.value = false
         }
     }
@@ -122,13 +155,94 @@ class ChatViewModel : ViewModel() {
         if (isRecording.value) {
             isRecording.value = false
             recordingJob?.cancel()
+            val duration = ((System.currentTimeMillis() - recordingStartTime) / 1000).toInt()
             amplitude.value = 0f
             try {
                 audioRecorder.stop()
-                // TODO: Logic for sending the recorded file
+                val otherId = _otherUserId.value
+                if (otherId != -1L && lastRecordedFile != null) {
+                    viewModelScope.launch {
+                        chatRepository.sendMessage(
+                            senderId = currentUserId,
+                            receiverId = otherId,
+                            text = "",
+                            voiceUri = Uri.fromFile(lastRecordedFile).toString(),
+                            voiceAmplitudes = recordingAmplitudes.toList(),
+                            voiceDuration = duration
+                        )
+                    }
+                }
             } catch (e: Exception) {
                 e.printStackTrace()
             }
         }
+    }
+
+    private var playbackJob: Job? = null
+
+    fun playVoice(uriString: String) {
+        if (playingVoiceUri.value == uriString) {
+            if (isActuallyPlaying.value) {
+                pauseVoicePlayback()
+            } else {
+                resumeVoicePlayback(uriString)
+            }
+        } else {
+            startVoicePlayback(uriString)
+        }
+    }
+
+    private fun startVoicePlayback(uriString: String) {
+        stopVoicePlayback()
+        playingVoiceUri.value = uriString
+        isActuallyPlaying.value = true
+        audioPlayer.playFile(Uri.parse(uriString))
+        startProgressJob()
+    }
+
+    private fun pauseVoicePlayback() {
+        playbackJob?.cancel()
+        audioPlayer.pause()
+        isActuallyPlaying.value = false
+    }
+
+    private fun resumeVoicePlayback(uriString: String) {
+        isActuallyPlaying.value = true
+        audioPlayer.playFile(Uri.parse(uriString))
+        startProgressJob()
+    }
+
+    private fun startProgressJob() {
+        playbackJob?.cancel()
+        playbackJob = viewModelScope.launch {
+            while (isActive && (audioPlayer.isPlaying || isActuallyPlaying.value)) {
+                val duration = audioPlayer.duration.toFloat()
+                if (duration > 0) {
+                    val pos = audioPlayer.currentPosition.toFloat()
+                    playbackProgress.value = (pos / duration).coerceIn(0f, 1f)
+                    
+                    if (pos >= duration - 50 && !audioPlayer.isPlaying) {
+                        break
+                    }
+                }
+                delay(50)
+            }
+            if (isActive && playbackProgress.value >= 0.99f) {
+                stopVoicePlayback()
+            }
+        }
+    }
+
+    private fun stopVoicePlayback() {
+        playbackJob?.cancel()
+        audioPlayer.stop()
+        playingVoiceUri.value = null
+        playbackProgress.value = 0f
+        isActuallyPlaying.value = false
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        audioPlayer.stop()
     }
 }

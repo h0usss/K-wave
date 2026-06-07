@@ -1,14 +1,14 @@
 package com.cdlzrn.kwave.presentation.screen.mainSubScreen.chat
 
 import android.Manifest
+import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.os.Environment
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,17 +35,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color.Companion.Black
 import androidx.compose.ui.graphics.Color.Companion.White
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.ChatUserData
@@ -59,9 +61,9 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.viewmodel.ChatViewModel
 import java.io.File
 import java.text.SimpleDateFormat
-import java.time.LocalDateTime
 import java.util.Date
 import java.util.Locale
+import androidx.compose.foundation.Image as ComposeImage
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -77,12 +79,16 @@ fun ChatScreen(
     val messages by viewModel.messages.collectAsStateWithLifecycle()
     var isAttachmentMenuVisible by remember { mutableStateOf(false) }
     
+    var fullScreenImageUri by remember { mutableStateOf<String?>(null) }
     var tempCameraUri by remember { mutableStateOf<Uri?>(null) }
+
+    val playingVoiceUri = viewModel.playingVoiceUri.value
+    val playbackProgress = viewModel.playbackProgress.value
+    val isActuallyPlaying = viewModel.isActuallyPlaying.value
 
     fun createTempFile(extension: String): File {
         val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-        val storageDir = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
-        return File.createTempFile("${extension.uppercase()}_${timeStamp}_", ".$extension", storageDir)
+        return File.createTempFile("${extension.uppercase()}_${timeStamp}_", ".$extension", context.cacheDir)
     }
 
     val galleryLauncher = rememberLauncherForActivityResult(
@@ -105,14 +111,21 @@ fun ChatScreen(
         uri?.let { viewModel.addAttachment(it) }
     }
 
-    // Permission launcher for audio
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        if (isGranted) {
-            // Permission granted, can record
+    val openSystemLauncher = { uriString: String, type: String ->
+        try {
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uriString.toUri(), type)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(intent)
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { _ -> }
 
     LaunchedEffect(Unit) {
         permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
@@ -129,6 +142,9 @@ fun ChatScreen(
             attachments = viewModel.selectedAttachments,
             isRecording = viewModel.isRecording.value,
             amplitude = viewModel.amplitude.value,
+            playingVoiceUri = playingVoiceUri,
+            playbackProgress = playbackProgress,
+            isActuallyPlaying = isActuallyPlaying,
             onBackClick = onBackClick,
             onUserClick = onUserClick,
             onSendMessage = { text -> viewModel.sendMessage(text) },
@@ -138,7 +154,11 @@ fun ChatScreen(
                 val audioFile = createTempFile("m4a")
                 viewModel.startRecording(audioFile) 
             },
-            onStopRecording = { viewModel.stopRecording() }
+            onStopRecording = { viewModel.stopRecording() },
+            onImageClick = { fullScreenImageUri = it },
+            onVideoClick = { openSystemLauncher(it, "video/*") },
+            onFileClick = { openSystemLauncher(it, "*/*") },
+            onVoicePlayClick = { viewModel.playVoice(it) }
         )
 
         if (isAttachmentMenuVisible) {
@@ -164,6 +184,29 @@ fun ChatScreen(
                 }
             )
         }
+
+        fullScreenImageUri?.let { uri ->
+            FullScreenImage(uri = uri, onDismiss = { fullScreenImageUri = null })
+        }
+    }
+}
+
+@Composable
+private fun FullScreenImage(uri: String, onDismiss: () -> Unit) {
+    BackHandler { onDismiss() }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Black)
+            .clickable { onDismiss() },
+        contentAlignment = Alignment.Center
+    ) {
+        AsyncImage(
+            model = uri,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Fit
+        )
     }
 }
 
@@ -175,13 +218,20 @@ fun ChatScreenContent(
     attachments: List<Uri> = emptyList(),
     isRecording: Boolean = false,
     amplitude: Float = 0f,
+    playingVoiceUri: String? = null,
+    playbackProgress: Float = 0f,
+    isActuallyPlaying: Boolean = false,
     onBackClick: () -> Unit = {},
     onUserClick: (Long) -> Unit = {},
     onSendMessage: (String) -> Unit = {},
     onAttachmentClick: () -> Unit = {},
     onRemoveAttachment: (Uri) -> Unit = {},
     onStartRecording: () -> Unit = {},
-    onStopRecording: () -> Unit = {}
+    onStopRecording: () -> Unit = {},
+    onImageClick: (String) -> Unit = {},
+    onVideoClick: (String) -> Unit = {},
+    onFileClick: (String) -> Unit = {},
+    onVoicePlayClick: (String) -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -196,7 +246,7 @@ fun ChatScreenContent(
                 .padding(vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Image(
+            ComposeImage(
                 modifier = Modifier.clickable { onBackClick() },
                 painter = painterResource(R.drawable.arrow_left_black),
                 contentDescription = "Back"
@@ -207,7 +257,7 @@ fun ChatScreenContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 userData?.avatarRes?.let {
-                    Image(
+                    ComposeImage(
                         modifier = Modifier
                             .size(40.dp)
                             .clip(RoundedCornerShape(8.dp))
@@ -238,18 +288,34 @@ fun ChatScreenContent(
 
         LazyColumn(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(
-                space = 14.dp,
-                alignment = Alignment.Bottom
-            ),
+            verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.Bottom),
             reverseLayout = true
         ) {
             item { Spacer(modifier = Modifier.height(8.dp)) }
             items(messages) { message ->
+                val isActive = message.voiceUri != null && message.voiceUri == playingVoiceUri
+                val isPlaying = isActive && isActuallyPlaying
                 if (message.userId == authUserIdLong) {
-                    MyMessage(messageData = message)
+                    MyMessage(
+                        messageData = message,
+                        isPlaying = isPlaying,
+                        progress = if (isActive) playbackProgress else 0f,
+                        onImageClick = onImageClick,
+                        onVideoClick = onVideoClick,
+                        onFileClick = onFileClick,
+                        onVoicePlayClick = onVoicePlayClick
+                    )
                 } else {
-                    OtherMessage(messageData = message, onUserClick = onUserClick)
+                    OtherMessage(
+                        messageData = message,
+                        isPlaying = isPlaying,
+                        progress = if (isActive) playbackProgress else 0f,
+                        onUserClick = onUserClick,
+                        onImageClick = onImageClick,
+                        onVideoClick = onVideoClick,
+                        onFileClick = onFileClick,
+                        onVoicePlayClick = onVoicePlayClick
+                    )
                 }
             }
             item { Spacer(modifier = Modifier.height(8.dp)) }
@@ -269,32 +335,4 @@ fun ChatScreenContent(
             onStopRecording = onStopRecording
         )
     }
-}
-
-@RequiresApi(Build.VERSION_CODES.O)
-@Preview(showBackground = true)
-@Composable
-private fun Preview_Full() {
-    ChatScreenContent(
-        userData = ChatUserData(
-            userId = 2L,
-            userName = "Тася",
-            avatarRes = R.drawable.avatar_0
-        ),
-        messages = listOf(
-            MessageData(
-                text = "Привет! Как дела?",
-                date = LocalDateTime.now(),
-                userId = 2L,
-            ),
-            MessageData(
-                text = "Все отлично, спасибо!",
-                date = LocalDateTime.now(),
-                userId = -1L,
-            ),
-        ),
-        onBackClick = {},
-        onUserClick = {},
-        onSendMessage = {}
-    )
 }

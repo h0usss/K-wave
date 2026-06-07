@@ -214,6 +214,7 @@ private fun Footer(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
+                    modifier = Modifier.padding(start = 10.dp),
                     painter = painterResource(if (isLiked) R.drawable.red_like else R.drawable.like_main),
                     contentDescription = "Like"
                 )
@@ -247,6 +248,7 @@ private fun Footer(
         }
         Image(
             modifier = Modifier
+                .padding(end = 10.dp)
                 .clickable { onBookmarkClick() },
             painter = painterResource(if (isBookmarked) R.drawable.bookmark_fill else R.drawable.bookmark_main),
             contentDescription = "Bookmark"

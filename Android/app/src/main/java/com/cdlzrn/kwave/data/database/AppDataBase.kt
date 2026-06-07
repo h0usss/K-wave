@@ -12,6 +12,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.converter.CommentTargetConverter
 import com.cdlzrn.kwave.data.converter.CurrencyConverter
+import com.cdlzrn.kwave.data.converter.FloatListConverter
 import com.cdlzrn.kwave.data.converter.IntListConverter
 import com.cdlzrn.kwave.data.converter.LocalDateConverter
 import com.cdlzrn.kwave.data.converter.LocalDateTimeConverter
@@ -50,7 +51,8 @@ import kotlin.random.Random
     CommentTargetConverter::class,
     CurrencyConverter::class,
     IntListConverter::class,
-    StringListConverter::class] )
+    StringListConverter::class,
+    FloatListConverter::class] )
 @Database(
     entities = [
         UserEntity::class,
@@ -64,7 +66,7 @@ import kotlin.random.Random
         ReviewEntity::class,
         PostLikeEntity::class,
         PostBookmarkEntity::class],
-    version = 4,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDataBase: RoomDatabase() {

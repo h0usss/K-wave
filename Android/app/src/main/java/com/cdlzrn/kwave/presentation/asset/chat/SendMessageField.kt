@@ -8,7 +8,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.forEachGesture
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -99,16 +101,15 @@ fun SendMessageField(
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
                                 .offset(x = 4.dp, y = (-4).dp)
-                                .size(16.dp)
                                 .background(White, CircleShape)
                                 .border(1.dp, Black10, CircleShape)
-                                .clickable { onRemoveAttachment(uri) },
+                                .clickable { onRemoveAttachment(uri) }
+                                .padding(2.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Image(
                                 painter = painterResource(id = R.drawable.close_gray),
-                                contentDescription = "Remove",
-                                modifier = Modifier.size(10.dp)
+                                contentDescription = null
                             )
                         }
                     }
@@ -159,32 +160,20 @@ fun SendMessageField(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-
-                    Image(
-                        painter = painterResource(id = R.drawable.papperclip),
-                        contentDescription = "Attach",
-                        modifier = Modifier
-                            .clickable { onAttachmentClick() }
-                    )
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
                     Box(
                         modifier = Modifier
                             .size(32.dp)
                             .then(
                                 if (!hasContent || isRecording) {
                                     Modifier.pointerInput(Unit) {
-                                        detectTapGestures(
-                                            onPress = {
+                                        forEachGesture {
+                                            awaitPointerEventScope {
+                                                awaitFirstDown()
                                                 onStartRecording()
-                                                try {
-                                                    awaitRelease()
-                                                } finally {
-                                                    onStopRecording()
-                                                }
+                                                waitForUpOrCancellation()
+                                                onStopRecording()
                                             }
-                                        )
+                                        }
                                     }
                                 } else {
                                     Modifier.clickable {
@@ -199,10 +188,18 @@ fun SendMessageField(
                             painter = painterResource(
                                 id = if (!hasContent || isRecording) R.drawable.mic else R.drawable.send
                             ),
-                            contentDescription = "Action",
+                            contentDescription = null,
                             modifier = Modifier.fillMaxSize()
                         )
                     }
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    Image(
+                        painter = painterResource(id = R.drawable.papperclip),
+                        contentDescription = null,
+                        modifier = Modifier.clickable { onAttachmentClick() }
+                    )
                 }
             }
         }
@@ -218,22 +215,23 @@ private fun VoiceRecordingUI(amplitude: Float) {
     ) {
         repeat(20) { index ->
             key(index) {
-                val weight = remember { 0.4f + (1.0f - abs(index - 10) / 10f) * 0.6f }
-                val multiplier = remember { Random.nextFloat() * 0.5f + 0.75f }
-                val targetHeight = 6f + (amplitude * 65f * weight * multiplier)
+                val weight = remember { 0.2f + (1.0f - abs(index - 10) / 10f) * 0.8f }
+                val multiplier = remember { Random.nextFloat() * 0.4f + 0.8f }
+                val ampFactor = kotlin.math.sqrt(amplitude.toDouble()).toFloat()
+                val targetHeight = 4f + (ampFactor * 80f * weight * multiplier)
                 
                 val animatedHeight by animateFloatAsState(
                     targetValue = targetHeight.coerceIn(4f, 32f),
                     animationSpec = spring(
                         dampingRatio = Spring.DampingRatioMediumBouncy,
-                        stiffness = Spring.StiffnessLow
+                        stiffness = Spring.StiffnessMedium
                     ),
-                    label = "barHeight"
+                    label = ""
                 )
                 Box(
                     modifier = Modifier
                         .padding(horizontal = 2.dp)
-                        .width(3.5.dp)
+                        .width(3.dp)
                         .height(animatedHeight.dp)
                         .clip(CircleShape)
                         .background(Purple)
