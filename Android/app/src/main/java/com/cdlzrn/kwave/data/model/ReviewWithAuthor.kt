@@ -6,7 +6,7 @@ data class ReviewWithAuthor(
     val id: Long,
     val authorId: Long,
     val authorName: String,
-    val authorAvatar: Int,
+    val authorAvatarUri: String?,
     val productId: Long,
     val rating: Int,
     val text: String,

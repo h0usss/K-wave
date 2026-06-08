@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import com.cdlzrn.kwave.Graph
 import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.R
@@ -57,6 +59,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.Inter
 import com.cdlzrn.kwave.presentation.utils.GetDeclensionOfAWord
 import com.cdlzrn.kwave.presentation.viewmodel.ProfileViewModel
 import kotlinx.coroutines.launch
+import java.io.File
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -66,6 +69,7 @@ fun ProfileUserForSelf(
     navToUserProfile: (Long) -> Unit = {},
     setShowOops: (Boolean) -> Unit,
     navToCreateOrLogin: () -> Unit = {},
+    navToEditProfile: () -> Unit = {},
     viewModel: ProfileViewModel = viewModel()
 ) {
     val userState by viewModel.userState.collectAsStateWithLifecycle()
@@ -96,7 +100,7 @@ fun ProfileUserForSelf(
         ) {
             item {
                 Header(
-                    username = user.nickName ?: user.name,
+                    username = user.nickName,
                     onMenuClick = { showMenu = true }
                 )
             }
@@ -107,16 +111,27 @@ fun ProfileUserForSelf(
                         modifier = Modifier.padding(top = 24.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Image(
-                            modifier = Modifier
-                                .size(80.dp)
-                                .clip(CircleShape),
-                            painter = painterResource(user.avatar),
-                            contentDescription = "Avatar"
-                        )
+                        val avatarMod = Modifier
+                            .size(80.dp)
+                            .clip(CircleShape)
+                        if (user.avatarUri != null && File(user.avatarUri!!).exists()) {
+                            AsyncImage(
+                                model = File(user.avatarUri!!),
+                                contentDescription = "Avatar",
+                                modifier = avatarMod,
+                                contentScale = ContentScale.Crop,
+                                error = painterResource(R.drawable.new_user)
+                            )
+                        } else {
+                            Image(
+                                modifier = avatarMod,
+                                painter = painterResource(R.drawable.new_user),
+                                contentDescription = "Avatar"
+                            )
+                        }
                         Column(modifier = Modifier.padding(start = 12.dp)) {
                             Text(
-                                text = user.nickName ?: user.name,
+                                text = user.name,
                                 color = Black80,
                                 fontSize = 14.sp,
                                 fontFamily = Inter,
@@ -320,6 +335,10 @@ fun ProfileUserForSelf(
             onShare = {
                 showMenu = false
                 sharingUserId = user.id
+            },
+            onEditProfile = {
+                showMenu = false
+                navToEditProfile()
             }
         )
     }

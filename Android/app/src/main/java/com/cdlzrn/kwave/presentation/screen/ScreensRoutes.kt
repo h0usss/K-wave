@@ -83,3 +83,6 @@ data class SellerProfile(
 data class UserProfile(
     val userId: Long
 ):ScreensRoutes
+
+@Serializable
+object UserEdit:ScreensRoutes

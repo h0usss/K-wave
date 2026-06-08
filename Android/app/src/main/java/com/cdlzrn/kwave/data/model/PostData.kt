@@ -11,7 +11,7 @@ data class PostData (
     val countComment: Int = 0,
     val countRepost: Int = 0,
     val authorName: String,
-    val authorImage: Int,
+    val authorAvatarUri: String?,
     val authorId: Long = 0,
     val isLiked: Boolean = false,
     val isBookmarked: Boolean = false

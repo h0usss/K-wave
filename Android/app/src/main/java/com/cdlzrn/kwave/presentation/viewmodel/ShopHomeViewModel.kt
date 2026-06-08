@@ -66,7 +66,7 @@ class ShopHomeViewModel: ViewModel() {
                     ArtistCardItem(
                         id = artist.id,
                         name = artist.name,
-                        imageResId = artist.avatar
+                        avatarUri = artist.avatarUri
                     )
                 })
 

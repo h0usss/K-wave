@@ -3,8 +3,7 @@ package com.cdlzrn.kwave.data.model
 //TODO: Со временем разобраться
 data class ChatPreviewItem(
     val id: Long,
-//    val imageUrl: String,
-    val image: Int,
+    val avatarUri: String? = null,
     val title: String,
     val lastMessage: String,
     val time: String,

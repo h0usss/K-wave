@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import coil.compose.AsyncImage
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.ChatUserData
 import com.cdlzrn.kwave.data.model.PostData
@@ -131,8 +132,8 @@ fun RepostPopup(
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Box {
-                                    Image(
-                                        painter = painterResource(id = user.avatarRes ?: R.drawable.new_user),
+                                    AsyncImage(
+                                        model = user.avatarUri,
                                         contentDescription = user.userName,
                                         modifier = Modifier
                                             .size(80.dp)
@@ -141,7 +142,8 @@ fun RepostPopup(
                                                 if (isSelected) Modifier.border(2.dp, Purple, RoundedCornerShape(8.dp))
                                                 else Modifier
                                             ),
-                                        contentScale = ContentScale.Crop
+                                        contentScale = ContentScale.Crop,
+                                        error = painterResource(R.drawable.new_user)
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
@@ -252,8 +254,8 @@ private fun PostRepostPreview(post: PostData) {
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Image(
-                    painter = painterResource(id = post.authorImage),
+                AsyncImage(
+                    model = post.authorAvatarUri,
                     contentDescription = null,
                     modifier = Modifier
                         .size(16.dp)
@@ -296,13 +298,13 @@ private fun Preview() {
             images = listOf(R.drawable.avatar_0),
             time = LocalDateTime.now(),
             authorName = "Тася",
-            authorImage = R.drawable.avatar_0
+            authorAvatarUri = null
         ),
         chats = listOf(
-            ChatUserData(userId = 1L, userName = "Тася", avatarRes = R.drawable.avatar_0),
-            ChatUserData(userId = 1L, userName = "Тася", avatarRes = R.drawable.avatar_0),
-            ChatUserData(userId = 1L, userName = "Тася", avatarRes = R.drawable.avatar_0),
-            ChatUserData(userId = 1L, userName = "Тася", avatarRes = R.drawable.avatar_0)
+            ChatUserData(userId = 1L, userName = "Тася"),
+            ChatUserData(userId = 1L, userName = "Тася"),
+            ChatUserData(userId = 1L, userName = "Тася"),
+            ChatUserData(userId = 1L, userName = "Тася")
         )
     )
 }

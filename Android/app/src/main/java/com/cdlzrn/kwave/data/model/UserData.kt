@@ -5,12 +5,14 @@ import java.time.LocalDate
 data class UserData(
     val id: Long,
     val name: String,
-    val avatar: Int,
     val mail: String?,
-    val nickName: String?,
+    val nickName: String,
     val rate: Float,
     val dateOfBirth: LocalDate,
     val isArtist: Boolean = false,
     val isGroup: Boolean = false,
     val description: String = "",
+    val phone: String? = null,
+    val lastNickChangeDate: Long? = null,
+    val avatarUri: String? = null,
 )

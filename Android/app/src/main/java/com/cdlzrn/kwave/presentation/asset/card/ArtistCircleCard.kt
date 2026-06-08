@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.ArtistCardItem
 import com.cdlzrn.kwave.presentation.asset.getGradientBrush
@@ -37,7 +38,7 @@ fun ArtistCircleCard(
     onPlusClick: () -> Unit = {}
 ) {
     val isHavePlus = data.name == "plus"
-    val validImageId = data.imageResId.takeIf { it > 0 }
+    val hasAvatar = data.avatarUri != null
     Column(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -45,7 +46,7 @@ fun ArtistCircleCard(
             modifier = modifier
                 .size(80.dp)
                 .then(
-                    if (validImageId == null) {
+                    if (!hasAvatar) {
                         Modifier
                             .border(
                                 brush = getGradientBrush(),
@@ -71,10 +72,10 @@ fun ArtistCircleCard(
                 },
             contentAlignment = Alignment.Center
         ) {
-            if (validImageId != null){
-                Image(
+            if (hasAvatar){
+                AsyncImage(
                     modifier = Modifier.fillMaxSize(),
-                    painter = painterResource(validImageId),
+                    model = data.avatarUri,
                     contentDescription = data.name,
                     contentScale = ContentScale.Crop
                 )
@@ -86,7 +87,7 @@ fun ArtistCircleCard(
                 )
             }
         }
-        if (validImageId != null){
+        if (hasAvatar){
             Text(
                 modifier = Modifier.padding(top = 8.dp),
                 text = data.name,
@@ -113,7 +114,6 @@ private fun Preview() {
 
         ArtistCircleCard(
             data = ArtistCardItem(
-                imageResId = R.drawable.interests_16,
                 name = "PSY"
             ),
         )

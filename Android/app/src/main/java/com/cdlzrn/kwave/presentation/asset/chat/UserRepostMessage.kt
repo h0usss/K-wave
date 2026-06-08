@@ -19,6 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.UserData
 import com.cdlzrn.kwave.presentation.theme.ui.Black80
@@ -41,13 +42,14 @@ fun UserRepostMessage(
             .clickable { onClick() },
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Image(
-            painter = painterResource(id = user.avatar),
+        AsyncImage(
+            model = user.avatarUri,
             contentDescription = null,
             modifier = Modifier
                 .size(48.dp)
                 .clip(RoundedCornerShape(8.dp)),
-            contentScale = ContentScale.Crop
+            contentScale = ContentScale.Crop,
+            error = painterResource(R.drawable.new_user)
         )
 
         Spacer(modifier = Modifier.width(12.dp))

@@ -6,7 +6,7 @@ data class MessageData (
     val id: Long = 0,
     val text: String,
     val date: LocalDateTime,
-    val avatarRes: Int? = null,
+    val avatarUri: String? = null,
     val userId: Long = -1L,
     val images: List<String> = emptyList(),
     val videos: List<String> = emptyList(),

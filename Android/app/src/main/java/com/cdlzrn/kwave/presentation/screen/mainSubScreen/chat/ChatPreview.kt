@@ -1,6 +1,5 @@
 package com.cdlzrn.kwave.presentation.screen.mainSubScreen.chat
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.ChatPreviewItem
 import com.cdlzrn.kwave.data.model.ChatType
@@ -43,13 +43,14 @@ fun ChatPreview(
                 .fillMaxWidth()
                 .padding(bottom = 8.dp),
         ){
-            Image(
+            AsyncImage(
                 modifier = Modifier
                     .size(52.dp)
                     .clip(RoundedCornerShape(10.dp)),
-                painter = painterResource(data.image),
+                model = data.avatarUri,
                 contentDescription = data.title,
-                contentScale = ContentScale.Crop
+                contentScale = ContentScale.Crop,
+                error = painterResource(R.drawable.new_user)
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -109,7 +110,7 @@ private fun Preview() {
             modifier = Modifier.padding(bottom = 8.dp),
             data = ChatPreviewItem(
                 id = 0,
-                image = R.drawable.avatar_0,
+                avatarUri = null,
                 title = "Тася",
                 lastMessage = "Жду твоего ответа!",
                 time = "19:48",
@@ -120,7 +121,7 @@ private fun Preview() {
         ChatPreview(
             data = ChatPreviewItem(
                 id = 0,
-                image = R.drawable.avatar_0,
+                avatarUri = null,
                 title = "Тася",
                 lastMessage = "Привет как дела это очень очень очень большая строка для проверки сокращения аээ орешки бих бох",
                 time = "19:48",

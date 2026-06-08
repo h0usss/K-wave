@@ -20,6 +20,7 @@ fun ProfileScreen(
     navToUserProfile: (Long) -> Unit = {},
     setShowOops: (Boolean) -> Unit = {},
     navToCreateOrLogin: () -> Unit = {},
+    navToEditProfile: () -> Unit = {},
     setVisibleBottomBar: (Boolean) -> Unit = {},
     viewModel: ProfileViewModel = viewModel()
 ) {
@@ -41,6 +42,7 @@ fun ProfileScreen(
             navToUserProfile = navToUserProfile,
             setShowOops = setShowOops,
             navToCreateOrLogin = navToCreateOrLogin,
+            navToEditProfile = navToEditProfile,
             viewModel = viewModel
         )
     } else {
@@ -50,6 +52,7 @@ fun ProfileScreen(
             navToUserProfile = navToUserProfile,
             setShowOops = setShowOops,
             navToCreateOrLogin = navToCreateOrLogin,
+            navToEditProfile = navToEditProfile,
             viewModel = viewModel
         )
     }

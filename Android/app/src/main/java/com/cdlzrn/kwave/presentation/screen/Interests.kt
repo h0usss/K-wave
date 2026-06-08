@@ -48,6 +48,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.rememberAsyncImagePainter
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.viewmodel.InterestViewModel
@@ -115,10 +116,11 @@ fun Interests(
                         if (itemIndex < initialInterests.size) {
                             val item = initialInterests[itemIndex]
 
+                            val imgPainter = rememberAsyncImagePainter(model = item.avatarUri)
                             Artist(
                                 modifier = Modifier
                                     .offset(if (i % 2 == 0) offsetActor else 0.dp),
-                                painter = painterResource(id = item.imageResId),
+                                painter = imgPainter,
                                 description = item.name,
                                 isSelected = item.isSelected,
                                 onClick = { viewModel.onInterestClick(item.id) }

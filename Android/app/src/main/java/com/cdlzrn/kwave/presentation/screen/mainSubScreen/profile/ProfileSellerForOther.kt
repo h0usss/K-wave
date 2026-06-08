@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -45,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.enums.ProfileType
 import com.cdlzrn.kwave.data.model.ShopCardItem
@@ -60,6 +62,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Inter
 import com.cdlzrn.kwave.presentation.utils.GetDeclensionOfAWord
 import com.cdlzrn.kwave.presentation.viewmodel.ProfileSellerForOtherViewModel
+import java.io.File
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -115,7 +118,7 @@ fun ProfileSellerForOther(
         ) {
             item {
                 Header(
-                    username = user.nickName ?: user.name,
+                    username = user.nickName,
                     onMenuClick = { showMenu = true }
                 )
             }
@@ -126,16 +129,27 @@ fun ProfileSellerForOther(
                     modifier = Modifier.padding(top = 24.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Image(
-                        modifier = Modifier
-                            .size(80.dp)
-                            .clip(CircleShape),
-                        painter = painterResource(user.avatar),
-                        contentDescription = "Avatar"
-                    )
+                    val avatarMod = Modifier
+                        .size(80.dp)
+                        .clip(CircleShape)
+                    if (user.avatarUri != null && File(user.avatarUri!!).exists()) {
+                        AsyncImage(
+                            model = File(user.avatarUri!!),
+                            contentDescription = "Avatar",
+                            modifier = avatarMod,
+                            contentScale = ContentScale.Crop,
+                            error = painterResource(R.drawable.new_user)
+                        )
+                    } else {
+                        Image(
+                            modifier = avatarMod,
+                            painter = painterResource(R.drawable.new_user),
+                            contentDescription = "Avatar"
+                        )
+                    }
                     Column(modifier = Modifier.padding(start = 12.dp)) {
                         Text(
-                            text = user.nickName ?: user.name,
+                            text = user.name,
                             color = Black80,
                             fontSize = 14.sp,
                             fontFamily = Inter,

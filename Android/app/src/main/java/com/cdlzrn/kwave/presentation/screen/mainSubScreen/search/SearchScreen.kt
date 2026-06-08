@@ -19,7 +19,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.ArtistCardItem
 import com.cdlzrn.kwave.data.model.SliderConfig
 import com.cdlzrn.kwave.presentation.asset.RowSlider
@@ -35,25 +34,25 @@ fun SearchScreen(modifier: Modifier = Modifier) {
     val scrollState = rememberScrollState()
 
     val items1 = listOf(
-        ArtistCardItem(id = 0, name = "Le sserafim", imageResId = R.drawable.female_0),
-        ArtistCardItem(id = 1, name = "Blackpink", imageResId = R.drawable.female_1),
-        ArtistCardItem(id = 2, name = "(G)I-DLE", imageResId = R.drawable.female_2),
-        ArtistCardItem(id = 3, name = "Jessi", imageResId = R.drawable.female_3),
+        ArtistCardItem(id = 0, name = "Le sserafim"),
+        ArtistCardItem(id = 1, name = "Blackpink"),
+        ArtistCardItem(id = 2, name = "(G)I-DLE"),
+        ArtistCardItem(id = 3, name = "Jessi"),
     )
 
     val items2 = listOf(
-        ArtistCardItem(id = 0, name = "TXT", imageResId = R.drawable.txt_group),
-        ArtistCardItem(id = 1, name = "Stray Kids", imageResId = R.drawable.male_0),
-        ArtistCardItem(id = 2, name = "ONE US", imageResId = R.drawable.male_1),
-        ArtistCardItem(id = 3, name = "Seventeen", imageResId = R.drawable.male_2),
-        ArtistCardItem(id = 4, name = "Eric Nam", imageResId = R.drawable.male_3),
+        ArtistCardItem(id = 0, name = "TXT"),
+        ArtistCardItem(id = 1, name = "Stray Kids"),
+        ArtistCardItem(id = 2, name = "ONE US"),
+        ArtistCardItem(id = 3, name = "Seventeen"),
+        ArtistCardItem(id = 4, name = "Eric Nam"),
     )
 
     val items3 = listOf(
-        ArtistCardItem(id = 0, name = "Jacksong Wang", imageResId = R.drawable.jacksong_wang),
-        ArtistCardItem(id = 1, name = "BIBI", imageResId = R.drawable.recommendation_1),
-        ArtistCardItem(id = 2, name = "Enhypen", imageResId = R.drawable.recommendation_2),
-        ArtistCardItem(id = 3, name = "ITZY", imageResId = R.drawable.recommendation_3),
+        ArtistCardItem(id = 0, name = "Jacksong Wang"),
+        ArtistCardItem(id = 1, name = "BIBI"),
+        ArtistCardItem(id = 2, name = "Enhypen"),
+        ArtistCardItem(id = 3, name = "ITZY"),
     )
 
     val sliderConfigs = listOf(

@@ -87,7 +87,7 @@ fun TextField(
                         text = placeHolder,
                         fontSize = 14.sp,
                         fontFamily = Gilroy,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Normal,
                         color = Gray55
                     )
                 innerTextField()

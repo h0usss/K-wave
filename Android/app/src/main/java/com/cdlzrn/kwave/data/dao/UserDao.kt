@@ -27,6 +27,11 @@ interface UserDao {
     suspend fun delete(user: UserEntity)
 
     @Query("""
+        DELETE FROM user WHERE id = :userId
+    """)
+    suspend fun deleteUserById(userId: Long)
+
+    @Query("""
         SELECT *
         FROM user
     """)
@@ -36,8 +41,8 @@ interface UserDao {
         SELECT
             u.id AS id,
             u.name AS name,
-            u.avatar AS avatar,
-            u.rate AS rate
+            u.rate AS rate,
+            u.avatar_uri AS avatarUri
         FROM user AS u
         WHERE id = :userId
     """)
@@ -61,14 +66,16 @@ interface UserDao {
         SELECT
             u.id AS id,
             u.name AS name,
-            u.avatar AS avatar,
             u.mail AS mail,
             u.nick_name AS nickName,
             u.rate AS rate,
             u.date_of_birth AS dateOfBirth,
             u.is_group AS isGroup,
             u.is_artist AS isArtist,
-            u.description AS description
+            u.description AS description,
+            u.phone AS phone,
+            u.last_nick_change_date AS lastNickChangeDate,
+            u.avatar_uri AS avatarUri
         FROM user AS u
         WHERE u.id = :id
     """)
@@ -84,7 +91,7 @@ interface UserDao {
     @Query("""
         SELECT * 
         FROM user 
-        WHERE user.mail = :nickName
+        WHERE user.nick_name = :nickName
     """)
     suspend fun getUserByNickName(nickName: String): UserEntity?
 
@@ -103,17 +110,19 @@ interface UserDao {
     fun getUserByIds(ids: List<Long>): List<UserEntity>
 
     @Query("""
-        SELECT 
-            u.id, 
-            u.name, 
-            u.avatar, 
-            u.mail, 
-            u.nick_name AS nickName, 
-            u.rate, 
+        SELECT
+            u.id AS id,
+            u.name AS name,
+            u.mail AS mail,
+            u.nick_name AS nickName,
+            u.rate AS rate,
             u.date_of_birth AS dateOfBirth,
             u.is_group AS isGroup,
             u.is_artist AS isArtist,
-            u.description AS description
+            u.description AS description,
+            u.phone AS phone,
+            u.last_nick_change_date AS lastNickChangeDate,
+            u.avatar_uri AS avatarUri
             
         FROM user_follow AS f1
         INNER JOIN user_follow AS f2 ON f1.followed_id = f2.follower_id
@@ -128,14 +137,16 @@ interface UserDao {
         SELECT
             u.id AS id,
             u.name AS name,
-            u.avatar AS avatar,
             u.mail AS mail,
             u.nick_name AS nickName,
             u.rate AS rate,
             u.date_of_birth AS dateOfBirth,
             u.is_group AS isGroup,
             u.is_artist AS isArtist,
-            u.description AS description
+            u.description AS description,
+            u.phone AS phone,
+            u.last_nick_change_date AS lastNickChangeDate,
+            u.avatar_uri AS avatarUri
         FROM user AS u
         WHERE u.id IN (:ids)
     """)

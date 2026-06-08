@@ -104,7 +104,7 @@ class ProfileSellerForOtherViewModel : ViewModel() {
                         ArtistCardItem(
                             id = artist.id,
                             name = artist.name,
-                            imageResId = artist.avatar
+                            avatarUri = artist.avatarUri
                         )
                     }
                 )
@@ -155,7 +155,7 @@ class ProfileSellerForOtherViewModel : ViewModel() {
                         ChatUserData(
                             userId = user.id,
                             userName = user.nickName ?: user.name,
-                            avatarRes = user.avatar
+                            avatarUri = user.avatarUri
                         )
                     }
                 }

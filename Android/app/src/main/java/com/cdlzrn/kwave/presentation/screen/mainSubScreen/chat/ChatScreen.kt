@@ -262,14 +262,14 @@ fun ChatScreenContent(
                 modifier = Modifier.padding(start = 20.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                userData?.avatarRes?.let {
-                    ComposeImage(
+                userData?.avatarUri?.let {
+                    AsyncImage(
+                        model = it,
+                        contentDescription = "Avatar",
                         modifier = Modifier
                             .size(60.dp)
                             .clip(RoundedCornerShape(8.dp))
                             .clickable { onUserClick(userData.userId) },
-                        painter = painterResource(it),
-                        contentDescription = "Avatar",
                         contentScale = ContentScale.Crop
                     )
                 }

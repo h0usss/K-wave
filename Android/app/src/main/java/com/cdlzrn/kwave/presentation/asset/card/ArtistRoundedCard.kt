@@ -24,6 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.ArtistCardItem
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
@@ -55,12 +56,12 @@ fun ArtistRoundedCard(
             modifier = Modifier.padding(top = 8.dp, bottom = 8.dp, start = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ){
-            if (data.imageResId != -1) {
-                Image(
+            if (data.avatarUri != null) {
+                AsyncImage(
                     modifier = Modifier
                         .size(48.dp)
                         .clip(CircleShape),
-                    painter = painterResource(data.imageResId),
+                    model = data.avatarUri,
                     contentDescription = data.name,
                     contentScale = ContentScale.Crop
                 )
@@ -92,7 +93,7 @@ fun ArtistRoundedCard(
 private fun Preview() {
     ArtistRoundedCard(
         data = ArtistCardItem(
-            name = "BTS", imageResId = R.drawable.bts
+            name = "BTS"
         )
     )
 }

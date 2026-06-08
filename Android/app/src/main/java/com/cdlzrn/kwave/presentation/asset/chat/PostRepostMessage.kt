@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.cdlzrn.kwave.data.model.PostData
 import com.cdlzrn.kwave.presentation.theme.ui.Inter
 import com.cdlzrn.kwave.presentation.theme.ui.RobotoMono
@@ -64,8 +65,8 @@ fun PostRepostMessage(
 //            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Image(
-                painter = painterResource(id = post.authorImage),
+            AsyncImage(
+                model = post.authorAvatarUri,
                 contentDescription = null,
                 modifier = Modifier
                     .size(32.dp)

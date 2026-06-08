@@ -1,6 +1,5 @@
 package com.cdlzrn.kwave.presentation.asset.card
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,12 +18,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.cdlzrn.kwave.R
+import coil.compose.AsyncImage
 import com.cdlzrn.kwave.data.model.ArtistCardItem
 import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
@@ -49,11 +47,11 @@ fun ArtistCard(
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.CenterHorizontally
     ){
-        Image(
+        AsyncImage(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight(.83f),
-            painter = painterResource(data.imageResId),
+            model = data.avatarUri,
             contentDescription = data.name,
             contentScale = ContentScale.Crop
         )
@@ -75,5 +73,5 @@ fun ArtistCard(
 @Preview()
 @Composable
 private fun Preview() {
-    ArtistCard( data = ArtistCardItem(imageResId = R.drawable.female_1, name ="dfsf") )
+    ArtistCard( data = ArtistCardItem(name ="dfsf") )
 }

@@ -36,6 +36,7 @@ fun ProfileMenuPopup(
     onDismiss: () -> Unit,
     onExit: () -> Unit = {},
     onShare: () -> Unit = {},
+    onEditProfile: () -> Unit = {},
 ) {
     if (!showMenu) return
 
@@ -62,7 +63,7 @@ fun ProfileMenuPopup(
                 icon = R.drawable.edit_profile,
                 text = "Профиль",
                 color = Black80,
-                onClick = { onDismiss() }
+                onClick = { onDismiss(); onEditProfile() }
             )
             MenuItem(
                 icon = R.drawable.privacy,

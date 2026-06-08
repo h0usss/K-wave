@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import coil.compose.AsyncImage
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.ChatUserData
 import com.cdlzrn.kwave.data.model.UserData
@@ -50,6 +51,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Inter
 import com.cdlzrn.kwave.presentation.theme.ui.Purple
+import java.io.File
 
 @Composable
 fun ShareProfilePopup(
@@ -128,8 +130,8 @@ fun ShareProfilePopup(
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Box {
-                                    Image(
-                                        painter = painterResource(id = chat.avatarRes ?: R.drawable.new_user),
+                                    AsyncImage(
+                                        model = chat.avatarUri,
                                         contentDescription = chat.userName,
                                         modifier = Modifier
                                             .size(80.dp)
@@ -138,7 +140,8 @@ fun ShareProfilePopup(
                                                 if (isSelected) Modifier.border(2.dp, Purple, RoundedCornerShape(8.dp))
                                                 else Modifier
                                             ),
-                                        contentScale = ContentScale.Crop
+                                        contentScale = ContentScale.Crop,
+                                        error = painterResource(R.drawable.new_user)
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
@@ -203,14 +206,25 @@ private fun UserPreview(user: UserData) {
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Image(
-            painter = painterResource(id = user.avatar),
-            contentDescription = null,
-            modifier = Modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(8.dp)),
-            contentScale = ContentScale.Crop
-        )
+        val avatarMod = Modifier
+            .size(48.dp)
+            .clip(RoundedCornerShape(8.dp))
+        if (user.avatarUri != null && File(user.avatarUri!!).exists()) {
+            AsyncImage(
+                model = File(user.avatarUri!!),
+                contentDescription = null,
+                modifier = avatarMod,
+                contentScale = ContentScale.Crop,
+                error = painterResource(R.drawable.new_user)
+            )
+        } else {
+            Image(
+                painter = painterResource(R.drawable.new_user),
+                contentDescription = null,
+                modifier = avatarMod,
+                contentScale = ContentScale.Crop
+            )
+        }
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -240,15 +254,14 @@ private fun Preview() {
             id = 1L,
             name = "Продавец",
             nickName = "seller",
-            avatar = R.drawable.seller_image,
             mail = null,
             rate = 5.0f,
             dateOfBirth = now,
             description = ""
         ),
         chats = listOf(
-            ChatUserData(userId = 2L, userName = "Тася", avatarRes = R.drawable.avatar_0),
-            ChatUserData(userId = 3L, userName = "Yuna", avatarRes = R.drawable.new_user),
+            ChatUserData(userId = 2L, userName = "Тася"),
+            ChatUserData(userId = 3L, userName = "Yuna"),
         )
     )
 }

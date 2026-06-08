@@ -40,7 +40,7 @@ class AllChatsViewModel : ViewModel() {
                 userDao.getUserDataById(otherUserId).map { userData ->
                     ChatPreviewItem(
                         id = otherUserId,
-                        image = userData?.avatar ?: com.cdlzrn.kwave.R.drawable.new_user,
+                        avatarUri = userData?.avatarUri,
                         title = userData?.name ?: "Unknown",
                         lastMessage = if (lastMsg.senderId == currentUserId) "Вы: ${lastMsg.text}" else lastMsg.text,
                         time = lastMsg.timestamp.format(timeFormatter),

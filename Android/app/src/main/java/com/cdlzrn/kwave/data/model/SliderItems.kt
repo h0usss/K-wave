@@ -29,7 +29,7 @@ data class CartItem(
 data class ArtistCardItem(
     val id: Long = 0,
     val name: String = "",
-    val imageResId: Int = -1,
+    val avatarUri: String? = null,
 ): SliderItem
 
 data class PurchaseItemData(

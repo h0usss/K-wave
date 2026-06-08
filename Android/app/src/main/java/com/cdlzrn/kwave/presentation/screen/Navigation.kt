@@ -42,6 +42,7 @@ import com.cdlzrn.kwave.presentation.screen.mainSubScreen.home.HomeScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileSellerForOther
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileUserForOther
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.UserEditScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.search.SearchScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.ShopBySeller
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.ShopHome
@@ -93,7 +94,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
             imageUnselected = painterResource(R.drawable.profile_unselected),
             label = "Профиль",
             route = Profile,
-            selectedRoutes = listOf(Profile::class)
+            selectedRoutes = listOf(Profile::class, UserEdit::class)
         ),
     )
 
@@ -316,7 +317,21 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                             ) { inclusive = true }
                                         }
                                     },
+                                    navToEditProfile = {
+                                        navController.navigate(UserEdit)
+                                    },
                                     setVisibleBottomBar = { isBottomNavBarShow = it }
+                                )
+                            }
+                            composable<UserEdit> {
+                                isBottomNavBarShow = false
+                                UserEditScreen(
+                                    navToBack = { navController.popBackStack() },
+                                    navToCreateOrLogin = {
+                                        navController.navigate(CreateOrLogin) {
+                                            popUpTo(AuthActivities) { inclusive = true }
+                                        }
+                                    }
                                 )
                             }
                             composable<SellerProfile> {

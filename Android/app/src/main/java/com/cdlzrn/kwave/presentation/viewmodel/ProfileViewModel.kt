@@ -118,7 +118,7 @@ class ProfileViewModel: ViewModel() {
                         ChatUserData(
                             userId = user.id,
                             userName = user.nickName ?: user.name,
-                            avatarRes = user.avatar
+                            avatarUri = user.avatarUri
                         )
                     }
                 }
@@ -173,7 +173,7 @@ class ProfileViewModel: ViewModel() {
                     ArtistCardItem(
                         id = artist.id,
                         name = artist.name,
-                        imageResId = artist.avatar
+                        avatarUri = artist.avatarUri
                     )
                 }.toMutableList()
                 resultList.addAll(artMList)

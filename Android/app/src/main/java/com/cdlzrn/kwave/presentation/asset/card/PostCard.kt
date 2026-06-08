@@ -41,6 +41,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.PostData
 import com.cdlzrn.kwave.presentation.theme.ui.Black10
@@ -173,12 +174,12 @@ private fun Header(
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.Start
     ) {
-        Image(
+        AsyncImage(
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
                 .clickable { onUserClick() },
-            painter = painterResource(data.authorImage),
+            model = data.authorAvatarUri,
             contentDescription = data.authorName,
             contentScale = ContentScale.Crop,
         )

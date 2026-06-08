@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.ProductData
@@ -214,13 +215,14 @@ fun ShopProduct(
                         Row(
                             verticalAlignment = Alignment.CenterVertically
                         ){
-                            Image(
+                            AsyncImage(
                                 modifier = Modifier
                                     .size(60.dp)
                                     .clip(RoundedCornerShape(8.dp)),
-                                painter = painterResource(seller?.avatar ?: R.drawable.ic_launcher_background),
+                                model = seller?.avatarUri,
                                 contentDescription = product?.name,
-                                contentScale = ContentScale.Crop
+                                contentScale = ContentScale.Crop,
+                                error = painterResource(R.drawable.new_user)
                             )
                             Text(
                                 modifier = Modifier

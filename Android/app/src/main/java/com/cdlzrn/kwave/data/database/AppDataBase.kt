@@ -68,7 +68,7 @@ import kotlin.random.Random
         PostLikeEntity::class,
         PostBookmarkEntity::class,
         PostRepostEntity::class],
-    version = 1,
+    version = 4,
     exportSchema = false
 )
 abstract class AppDataBase: RoomDatabase() {
@@ -93,7 +93,7 @@ abstract class AppDataBase: RoomDatabase() {
                     name = "kwave_db"
                 )
                 .fallbackToDestructiveMigration(true)
-                .addCallback(DatabaseCallback(scope))
+                .addCallback(DatabaseCallback(context, scope))
                 .build()
 
                 INSTANCE = instance
@@ -103,6 +103,7 @@ abstract class AppDataBase: RoomDatabase() {
     }
 
     private class DatabaseCallback(
+        private val context: Context,
         private val scope: CoroutineScope
     ) : Callback() {
 
@@ -113,6 +114,7 @@ abstract class AppDataBase: RoomDatabase() {
             scope.launch(Dispatchers.IO) {
                 INSTANCE?.let { database ->
                     populateDatabase(
+                        context,
                         database.userDao(),
                         database.postDao(),
                         database.productDao(),
@@ -129,6 +131,7 @@ abstract class AppDataBase: RoomDatabase() {
 
 @RequiresApi(Build.VERSION_CODES.O)
 suspend fun populateDatabase(
+    context: Context,
     userDao: UserDao,
     postDao: PostDao,
     productDao: ProductDao,
@@ -137,7 +140,7 @@ suspend fun populateDatabase(
     purchaseDao: PurchaseDao,
     reviewDao: ReviewDao
 ) {
-    val usersIds: List<Long> = fillUsers(userDao)
+    val usersIds: List<Long> = fillUsers(context, userDao)
     val productIds = fillProducts(productDao, usersIds)
     fillPosts(postDao, usersIds)
     fillFollows(followDao, usersIds)
@@ -247,7 +250,7 @@ private suspend fun fillMessages(messageDao: MessageDao, userIds: List<Long>) {
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
-private suspend fun fillUsers(userDao: UserDao): List<Long> {
+private suspend fun fillUsers(context: Context, userDao: UserDao): List<Long> {
     val names = listOf(
         "The Boyz", "aespa", "DAY6", "TREASURE", "Kep1er", "Jay Park", "P1Harmony",
         "IVE", "Super Junior", "NCT DREAM", "RIIZE", "WINNER", "SEVENTEEN", "TAN",
@@ -274,10 +277,20 @@ private suspend fun fillUsers(userDao: UserDao): List<Long> {
         "seller@gmail.com", "im@gmail.com", "yuna@gmail.com", "jenya@gmail.com"
     )
     
+    val avatarDir = java.io.File(context.filesDir, "avatars").also { it.mkdirs() }
+
     val initialUsersList = names.indices.map { i ->
+        val avatarFile = java.io.File(avatarDir, "user_$i.png")
+        if (!avatarFile.exists()) {
+            context.resources.openRawResource(avatars[i]).use { input ->
+                avatarFile.outputStream().use { output ->
+                    input.copyTo(output)
+                }
+            }
+        }
         UserEntity(
             name = names[i],
-            avatar = avatars[i],
+            avatarUri = avatarFile.absolutePath,
             mail = mails[i],
             rate = 5.0f,
             nickName = names[i],
@@ -288,10 +301,14 @@ private suspend fun fillUsers(userDao: UserDao): List<Long> {
         )
     }.toMutableList()
 
-    initialUsersList.add(
+    val groupAvatars = mapOf(
+        "BTS Army Group" to R.drawable.bts_group,
+        "Stray Kids: new album" to R.drawable.group_1
+    )
+
+    listOf(
         UserEntity(
             name = "BTS Army Group",
-            avatar = R.drawable.bts_group,
             mail = "group_bts@gmail.com",
             rate = 5.0f,
             nickName = "BTS Group",
@@ -299,12 +316,9 @@ private suspend fun fillUsers(userDao: UserDao): List<Long> {
             dateOfBirth = LocalDate.now(),
             isArtist = false,
             isGroup = true
-        )
-    )
-    initialUsersList.add(
+        ),
         UserEntity(
             name = "Stray Kids: new album",
-            avatar = R.drawable.group_1,
             mail = "group_sk@gmail.com",
             rate = 5.0f,
             nickName = "SK Group",
@@ -313,7 +327,18 @@ private suspend fun fillUsers(userDao: UserDao): List<Long> {
             isArtist = false,
             isGroup = true
         )
-    )
+    ).forEach { entity ->
+        val groupFile = java.io.File(avatarDir, "${entity.name.replace(" ", "_")}.png")
+        val resId = groupAvatars[entity.name] ?: R.drawable.group_1
+        if (!groupFile.exists()) {
+            context.resources.openRawResource(resId).use { input ->
+                groupFile.outputStream().use { output ->
+                    input.copyTo(output)
+                }
+            }
+        }
+        initialUsersList.add(entity.copy(avatarUri = groupFile.absolutePath))
+    }
 
     return userDao.insertAll(initialUsersList)
 }

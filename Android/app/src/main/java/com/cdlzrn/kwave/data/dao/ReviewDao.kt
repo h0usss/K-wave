@@ -18,7 +18,7 @@ interface ReviewDao {
             r.id, 
             r.author_id AS authorId, 
             u.name AS authorName, 
-            u.avatar AS authorAvatar, 
+            u.avatar_uri AS authorAvatarUri, 
             r.product_id AS productId, 
             r.rating, 
             r.text, 

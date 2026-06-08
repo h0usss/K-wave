@@ -29,6 +29,7 @@ import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.presentation.theme.ui.Black10
 import com.cdlzrn.kwave.presentation.theme.ui.Black5
 import com.cdlzrn.kwave.presentation.theme.ui.Black80
+import com.cdlzrn.kwave.presentation.theme.ui.ErrorText
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Purple
 
@@ -39,6 +40,7 @@ fun GradientButton(
     border: Boolean = false,
     borderColor: Color = Black10,
     text: String,
+    textError: Boolean = false,
     fontFamily: FontFamily = Gilroy,
     fontWeight: FontWeight = FontWeight.SemiBold,
     fontSize: Int = 14,
@@ -82,7 +84,9 @@ fun GradientButton(
                 fontWeight = fontWeight,
                 fontSize = fontSize.sp,
                 style =
-                    if (fill)
+                    if (textError)
+                        TextStyle(color = ErrorText)
+                    else if (fill)
                         TextStyle(color = Color.White)
                     else
                         TextStyle(color = Black80)

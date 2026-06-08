@@ -31,12 +31,14 @@ fun toUserData(user: UserEntity): UserData{
     return UserData(
         id = user.id,
         name = user.name,
-        avatar = user.avatar,
         mail = user.mail,
         nickName = user.nickName,
         rate = user.rate,
         dateOfBirth = user.dateOfBirth,
         description = user.description,
+        phone = user.phone,
+        lastNickChangeDate = user.lastNickChangeDate,
+        avatarUri = user.avatarUri,
     )
 }
 

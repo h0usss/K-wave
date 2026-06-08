@@ -5,6 +5,7 @@ import androidx.annotation.RequiresApi
 import com.cdlzrn.kwave.Graph.applicationScope
 import com.cdlzrn.kwave.data.dao.UserDao
 import com.cdlzrn.kwave.data.dao.UserFollowDao
+import com.cdlzrn.kwave.data.entity.UserEntity
 import com.cdlzrn.kwave.data.entity.UserFollowEntity
 import com.cdlzrn.kwave.data.mapper.toUserData
 import com.cdlzrn.kwave.data.mapper.toUserEntity
@@ -107,5 +108,17 @@ class UserRepository(
 
     fun getUserDataByIds(ids: List<Long>): Flow<List<UserData>> {
         return userDao.getUserDataByIds(ids)
+    }
+
+    suspend fun getUserEntityById(userId: Long): UserEntity? {
+        return userDao.getUserById(userId)
+    }
+
+    suspend fun updateUserEntity(user: UserEntity) {
+        userDao.update(user)
+    }
+
+    suspend fun deleteUserById(userId: Long) {
+        userDao.deleteUserById(userId)
     }
 }

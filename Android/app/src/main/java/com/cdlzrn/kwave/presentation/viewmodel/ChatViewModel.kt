@@ -64,7 +64,7 @@ class ChatViewModel : ViewModel() {
                     ChatUserData(
                         userId = it.id,
                         userName = it.nickName ?: it.name,
-                        avatarRes = it.avatar
+                        avatarUri = it.avatarUri
                     )
                 }
             }
@@ -128,12 +128,12 @@ class ChatViewModel : ViewModel() {
 
                         val senderAvatarFlow = if (entity.senderId == currentUserId) {
                             if (isGroup) {
-                                userRepository.getUserDataById(entity.senderId).map { it?.avatar }
+                                userRepository.getUserDataById(entity.senderId).map { it?.avatarUri }
                             } else {
-                                flowOf<Int?>(null)
+                                flowOf<String?>(null)
                             }
                         } else {
-                            userRepository.getUserDataById(entity.senderId).map { it?.avatar }
+                            userRepository.getUserDataById(entity.senderId).map { it?.avatarUri }
                         }
 
                         combine(repostedPostFlow, repostedUserFlow, senderAvatarFlow) { post, user, avatar ->
@@ -142,7 +142,7 @@ class ChatViewModel : ViewModel() {
                                 text = entity.text,
                                 date = entity.timestamp,
                                 userId = entity.senderId,
-                                avatarRes = avatar,
+                                avatarUri = avatar,
                                 images = entity.images,
                                 videos = entity.videos,
                                 files = entity.files,

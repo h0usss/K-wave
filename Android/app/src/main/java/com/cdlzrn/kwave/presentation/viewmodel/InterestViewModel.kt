@@ -39,7 +39,7 @@ class InterestViewModel: ViewModel() {
                         InterestItem(
                             id = artist.id,
                             name = artist.name,
-                            imageResId = artist.avatar,
+                            avatarUri = artist.avatarUri,
                             isSelected = currentSelectionMap[artist.id] ?: false
                         )
                     }

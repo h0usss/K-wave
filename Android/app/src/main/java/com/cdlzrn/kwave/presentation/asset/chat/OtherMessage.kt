@@ -61,15 +61,15 @@ fun OtherMessage(
         horizontalAlignment = Alignment.Start
     ) {
         Row(verticalAlignment = Alignment.Bottom) {
-            if (messageData.avatarRes != null) {
-                Image(
+            if (messageData.avatarUri != null) {
+                AsyncImage(
                     modifier = Modifier
                         .size(32.dp)
                         .clip(CircleShape)
                         .clickable { onUserClick(messageData.userId) }
                         .background(Black5)
                         .border(1.dp, Black10, CircleShape),
-                    painter = painterResource(messageData.avatarRes),
+                    model = messageData.avatarUri,
                     contentDescription = null,
                     contentScale = ContentScale.Crop
                 )
