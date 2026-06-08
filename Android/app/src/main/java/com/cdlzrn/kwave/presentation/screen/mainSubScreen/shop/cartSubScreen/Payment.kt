@@ -193,8 +193,8 @@ private fun Header(
         Text(
             text = "Оформление заказа",
             color = Gray100,
-            fontSize = 16.sp,
-            fontFamily = Gilroy,
+            fontSize = 18.sp,
+            fontFamily = Inter,
             fontWeight = FontWeight.SemiBold
         )
         Image(

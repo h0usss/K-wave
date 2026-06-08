@@ -47,6 +47,7 @@ fun HomeScreen(
     navToShop: () -> Unit,
     navToProduct: (Long) -> Unit,
     navToSearch: () -> Unit,
+    navToUserProfile: (Long) -> Unit = {},
     setShowOops: (Boolean) -> Unit,
     viewModel: HomeViewModel = viewModel<HomeViewModel>()
 ) {
@@ -123,7 +124,8 @@ fun HomeScreen(
                         onRepostClick = {
                             if (authUserIdLong == -1L) setShowOops(true)
                             else repostingPostId = post.id
-                        }
+                        },
+                        onUserClick = { navToUserProfile(post.authorId) }
                     )
                 }
             }

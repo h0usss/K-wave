@@ -32,6 +32,7 @@ interface PostDao {
             p.reposts_count AS countRepost, 
             u.name AS authorName, 
             u.avatar AS authorImage,
+            u.id AS authorId,
             EXISTS(SELECT 1 FROM post_like WHERE post_id = p.id AND user_id = :currentUserId) AS isLiked,
             EXISTS(SELECT 1 FROM post_bookmark WHERE post_id = p.id AND user_id = :currentUserId) AS isBookmarked
             
@@ -57,6 +58,7 @@ interface PostDao {
             p.reposts_count AS countRepost, 
             u.name AS authorName, 
             u.avatar AS authorImage,
+            u.id AS authorId,
             EXISTS(SELECT 1 FROM post_like WHERE post_id = p.id AND user_id = :userId) AS isLiked,
             EXISTS(SELECT 1 FROM post_bookmark WHERE post_id = p.id AND user_id = :userId) AS isBookmarked
             
@@ -82,6 +84,7 @@ interface PostDao {
             p.reposts_count AS countRepost, 
             u.name AS authorName, 
             u.avatar AS authorImage,
+            u.id AS authorId,
             1 AS isLiked,
             EXISTS(SELECT 1 FROM post_bookmark WHERE post_id = p.id AND user_id = :userId) AS isBookmarked
         FROM post AS p
@@ -104,6 +107,7 @@ interface PostDao {
             p.reposts_count AS countRepost, 
             u.name AS authorName, 
             u.avatar AS authorImage,
+            u.id AS authorId,
             EXISTS(SELECT 1 FROM post_like WHERE post_id = p.id AND user_id = :userId) AS isLiked,
             1 AS isBookmarked
         FROM post AS p
@@ -126,6 +130,7 @@ interface PostDao {
             p.reposts_count AS countRepost, 
             u.name AS authorName, 
             u.avatar AS authorImage,
+            u.id AS authorId,
             EXISTS(SELECT 1 FROM post_like WHERE post_id = p.id AND user_id = :currentUserId) AS isLiked,
             EXISTS(SELECT 1 FROM post_bookmark WHERE post_id = p.id AND user_id = :currentUserId) AS isBookmarked
         FROM post AS p 
@@ -218,6 +223,7 @@ interface PostDao {
             p.reposts_count AS countRepost, 
             u.name AS authorName, 
             u.avatar AS authorImage,
+            u.id AS authorId,
             EXISTS(SELECT 1 FROM post_like WHERE post_id = p.id AND user_id = :userId) AS isLiked,
             EXISTS(SELECT 1 FROM post_bookmark WHERE post_id = p.id AND user_id = :userId) AS isBookmarked
         FROM post AS p

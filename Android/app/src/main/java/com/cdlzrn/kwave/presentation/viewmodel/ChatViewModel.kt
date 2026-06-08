@@ -78,38 +78,85 @@ class ChatViewModel : ViewModel() {
     private val postRepository = Graph.postRepository
 
     @OptIn(ExperimentalCoroutinesApi::class)
+    val isGroupChat: StateFlow<Boolean> = _otherUserId
+        .flatMapLatest { id ->
+            if (id == -1L) flowOf(false)
+            else userRepository.getUserDataById(id).map { it?.isGroup == true }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = false
+        )
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val participantCount: StateFlow<Int> = _otherUserId
+        .flatMapLatest { id ->
+            if (id == -1L) flowOf(0)
+            else userRepository.getUserDataById(id).flatMapLatest { userData ->
+                if (userData?.isGroup == true) {
+                    chatRepository.getGroupParticipantIds(id).map { it.size }
+                } else flowOf(0)
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 0
+        )
+
+    @OptIn(ExperimentalCoroutinesApi::class)
     val messages: StateFlow<List<MessageData>> = _otherUserId
         .flatMapLatest { id ->
             if (id == -1L) flowOf(emptyList())
-            else chatRepository.getMessagesBetweenUsers(currentUserId, id).flatMapLatest { messages ->
-                val flows = messages.map { entity ->
-                    val repostedPostFlow = if (entity.repostedPostId != null) {
-                        flow<PostData?> { emit(postRepository.getPostById(entity.repostedPostId, currentUserId)) }
-                    } else flowOf(null)
-
-                    val repostedUserFlow = if (entity.repostedUserId != null) {
-                        flow<UserData?> { emit(userRepository.getUserById(entity.repostedUserId)) }
-                    } else flowOf(null)
-
-                    combine(repostedPostFlow, repostedUserFlow) { post, user ->
-                        MessageData(
-                            id = entity.id,
-                            text = entity.text,
-                            date = entity.timestamp,
-                            userId = entity.senderId,
-                            images = entity.images,
-                            videos = entity.videos,
-                            files = entity.files,
-                            voiceUri = entity.voiceUri,
-                            voiceAmplitudes = entity.voiceAmplitudes,
-                            voiceDuration = entity.voiceDuration,
-                            repostedPost = post,
-                            repostedUser = user
-                        )
-                    }
+            else userRepository.getUserDataById(id).flatMapLatest { userData ->
+                val isGroup = userData?.isGroup == true
+                val messageFlow = if (isGroup) {
+                    chatRepository.getMessagesByReceiver(id)
+                } else {
+                    chatRepository.getMessagesBetweenUsers(currentUserId, id)
                 }
-                if (flows.isEmpty()) flowOf(emptyList())
-                else combine(flows) { it.toList() }
+                messageFlow.flatMapLatest { messages ->
+                    val flows = messages.map { entity ->
+                        val repostedPostFlow = if (entity.repostedPostId != null) {
+                            flow<PostData?> { emit(postRepository.getPostById(entity.repostedPostId, currentUserId)) }
+                        } else flowOf(null)
+
+                        val repostedUserFlow = if (entity.repostedUserId != null) {
+                            flow<UserData?> { emit(userRepository.getUserById(entity.repostedUserId)) }
+                        } else flowOf(null)
+
+                        val senderAvatarFlow = if (entity.senderId == currentUserId) {
+                            if (isGroup) {
+                                userRepository.getUserDataById(entity.senderId).map { it?.avatar }
+                            } else {
+                                flowOf<Int?>(null)
+                            }
+                        } else {
+                            userRepository.getUserDataById(entity.senderId).map { it?.avatar }
+                        }
+
+                        combine(repostedPostFlow, repostedUserFlow, senderAvatarFlow) { post, user, avatar ->
+                            MessageData(
+                                id = entity.id,
+                                text = entity.text,
+                                date = entity.timestamp,
+                                userId = entity.senderId,
+                                avatarRes = avatar,
+                                images = entity.images,
+                                videos = entity.videos,
+                                files = entity.files,
+                                voiceUri = entity.voiceUri,
+                                voiceAmplitudes = entity.voiceAmplitudes,
+                                voiceDuration = entity.voiceDuration,
+                                repostedPost = post,
+                                repostedUser = user
+                            )
+                        }
+                    }
+                    if (flows.isEmpty()) flowOf(emptyList())
+                    else combine(flows) { it.toList() }
+                }
             }
         }
         .stateIn(

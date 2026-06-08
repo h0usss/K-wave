@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.enums.ProfileType
+import com.cdlzrn.kwave.presentation.asset.GradientButton
 import com.cdlzrn.kwave.presentation.asset.ProfileMenuPopupOther
 import com.cdlzrn.kwave.presentation.asset.RepostPopup
 import com.cdlzrn.kwave.presentation.asset.ShareProfilePopup
@@ -60,6 +60,8 @@ fun ProfileUserForOther(
     userId: Long,
     modifier: Modifier = Modifier,
     navToSearch: () -> Unit,
+    navToChat: (Long) -> Unit = {},
+    navToUserProfile: (Long) -> Unit = {},
     setShowOops: (Boolean) -> Unit,
     viewModel: ProfileViewModel = viewModel()
 ) {
@@ -70,10 +72,12 @@ fun ProfileUserForOther(
     val postsItems by viewModel.getPostItems(userId).collectAsStateWithLifecycle(initialValue = emptyList())
     val repostedPosts by viewModel.postRepo.getRepostedPostsByUser(userId)
         .collectAsStateWithLifecycle(initialValue = emptyList())
-    val followersCount by viewModel.userRepo.getFollowersCount(userId)
-        .collectAsStateWithLifecycle(initialValue = 0)
+    val followersCountFlow = remember(userId) { viewModel.userRepo.getFollowersCount(userId) }
+    val followersCount by followersCountFlow.collectAsStateWithLifecycle(initialValue = 0)
     val followingCount by viewModel.userRepo.getFollowingCount(userId)
         .collectAsStateWithLifecycle(initialValue = 0)
+    val isFollowing by viewModel.isFollowing(userId)
+        .collectAsStateWithLifecycle(initialValue = false)
 
     val availableChats by viewModel.availableChats.collectAsStateWithLifecycle()
     var repostingPostId by remember { mutableStateOf<Long?>(null) }
@@ -182,40 +186,21 @@ fun ProfileUserForOther(
                             .padding(top = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(Black10)
-                                .clickable { /* stub */ }
-                                .padding(vertical = 12.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "Подписаться",
-                                color = Black80,
-                                fontSize = 14.sp,
-                                fontFamily = Inter,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(Black10)
-                                .clickable { /* stub */ }
-                                .padding(vertical = 12.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "Написать",
-                                color = Black80,
-                                fontSize = 14.sp,
-                                fontFamily = Inter,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
+                        GradientButton(
+                            modifier = Modifier.weight(1f),
+                            text = if (isFollowing) "Отписаться" else "Подписаться",
+                            onClick = {
+                                if (isFollowing) viewModel.unfollow(userId)
+                                else viewModel.follow(userId)
+                            },
+                            fill = false
+                        )
+                        GradientButton(
+                            modifier = Modifier.weight(1f),
+                            text = "Написать",
+                            onClick = { navToChat(userId) },
+                            fill = true
+                        )
                     }
 
                     SwitchButtons(
@@ -237,7 +222,8 @@ fun ProfileUserForOther(
                             onRepostClick = {
                                 repostingPostId = post.id
                                 repostPopupShowPageButton = true
-                            }
+                            },
+                            onUserClick = { navToUserProfile(post.authorId) }
                         )
                     }
                 }
@@ -256,7 +242,8 @@ fun ProfileUserForOther(
                                 onRepostClick = {
                                 repostingPostId = post.id
                                 repostPopupShowPageButton = true
-                            }
+                            },
+                                onUserClick = { navToUserProfile(post.authorId) }
                             )
                         }
                     }

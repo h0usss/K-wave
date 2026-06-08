@@ -68,7 +68,7 @@ import kotlin.random.Random
         PostLikeEntity::class,
         PostBookmarkEntity::class,
         PostRepostEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDataBase: RoomDatabase() {
@@ -288,11 +288,10 @@ private suspend fun fillUsers(userDao: UserDao): List<Long> {
         )
     }.toMutableList()
 
-    // Adding Groups
     initialUsersList.add(
         UserEntity(
             name = "BTS Army Group",
-            avatar = R.drawable.bts,
+            avatar = R.drawable.bts_group,
             mail = "group_bts@gmail.com",
             rate = 5.0f,
             nickName = "BTS Group",

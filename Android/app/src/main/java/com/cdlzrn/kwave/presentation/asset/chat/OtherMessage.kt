@@ -94,7 +94,7 @@ fun OtherMessage(
                     PostRepostMessage(
                         post = post,
                         isMine = false,
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         onClick = { /* Navigate to post logic if any */ }
                     )
                 }
@@ -103,7 +103,7 @@ fun OtherMessage(
                     UserRepostMessage(
                         user = user,
                         isMine = false,
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         onClick = { onUserClick(user.id) }
                     )
                 }
@@ -139,7 +139,6 @@ fun OtherMessage(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(150.dp)
-                                .padding(top = 4.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(Color.Black)
                                 .clickable { onVideoClick(videoUrl) },

@@ -17,6 +17,7 @@ fun ProfileScreen(
     navToProduct: (Long) -> Unit = {},
     navToSearch: () -> Unit = {},
     navToBack: () -> Unit = {},
+    navToUserProfile: (Long) -> Unit = {},
     setShowOops: (Boolean) -> Unit = {},
     navToCreateOrLogin: () -> Unit = {},
     setVisibleBottomBar: (Boolean) -> Unit = {},
@@ -37,6 +38,7 @@ fun ProfileScreen(
             modifier = modifier,
             navToSearch = navToSearch,
             navToProduct = navToProduct,
+            navToUserProfile = navToUserProfile,
             setShowOops = setShowOops,
             navToCreateOrLogin = navToCreateOrLogin,
             viewModel = viewModel
@@ -45,6 +47,7 @@ fun ProfileScreen(
         ProfileUserForSelf(
             modifier = modifier,
             navToSearch = navToSearch,
+            navToUserProfile = navToUserProfile,
             setShowOops = setShowOops,
             navToCreateOrLogin = navToCreateOrLogin,
             viewModel = viewModel

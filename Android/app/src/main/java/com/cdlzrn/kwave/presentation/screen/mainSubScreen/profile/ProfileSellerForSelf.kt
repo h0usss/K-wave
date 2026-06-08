@@ -66,6 +66,7 @@ fun ProfileSellerForSelf(
     modifier: Modifier = Modifier,
     navToSearch: () -> Unit,
     navToProduct: (Long) -> Unit,
+    navToUserProfile: (Long) -> Unit = {},
     setShowOops: (Boolean) -> Unit,
     navToCreateOrLogin: () -> Unit = {},
     viewModel: ProfileViewModel = viewModel()
@@ -228,7 +229,8 @@ fun ProfileSellerForSelf(
                             onRepostClick = {
                                 repostingPostId = post.id
                                 repostPopupShowPageButton = true
-                            }
+                            },
+                            onUserClick = { navToUserProfile(post.authorId) }
                         )
                     }
                 }
@@ -275,7 +277,8 @@ fun ProfileSellerForSelf(
                                 onRepostClick = {
                                 repostingPostId = post.id
                                 repostPopupShowPageButton = true
-                            }
+                            },
+                                onUserClick = { navToUserProfile(post.authorId) }
                             )
                         }
                     }
@@ -295,7 +298,8 @@ fun ProfileSellerForSelf(
                                 onRepostClick = {
                                 repostingPostId = post.id
                                 repostPopupShowPageButton = true
-                            }
+                            },
+                                onUserClick = { navToUserProfile(post.authorId) }
                             )
                         }
                     }

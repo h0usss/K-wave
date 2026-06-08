@@ -27,6 +27,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.GochiHandCyrillic
 import com.cdlzrn.kwave.presentation.theme.ui.Gray70
+import com.cdlzrn.kwave.presentation.theme.ui.Inter
 
 @Composable
 fun EmptyCart(
@@ -102,9 +103,9 @@ private fun Header(
         Text(
             text = "Корзина",
             color = Black80,
-            fontSize = 36.sp,
-            fontFamily = GochiHandCyrillic,
-            fontWeight = FontWeight.Light
+            fontSize = 18.sp,
+            fontFamily = Inter,
+            fontWeight = FontWeight.SemiBold
         )
         Text(
             text = "",

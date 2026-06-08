@@ -97,6 +97,17 @@ fun Navigation( modifier: Modifier = Modifier ) {
     )
 
     val navController = rememberNavController()
+    val scope = rememberCoroutineScope()
+    val navToUserProfile: (Long) -> Unit = { userId ->
+        scope.launch {
+            val products = Graph.productRepository.getProductsForShopByUser(userId).first()
+            if (products.isNotEmpty()) {
+                navController.navigate(SellerProfile(userId = userId))
+            } else {
+                navController.navigate(UserProfile(userId = userId))
+            }
+        }
+    }
     var isBottomNavBarShow by remember { mutableStateOf( false ) }
 
     var isShowOops by remember { mutableStateOf(false) }
@@ -249,6 +260,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                     navToProduct = { productId ->
                                         navController.navigate(ShopProduct(productId = productId))
                                     },
+                                    navToUserProfile = navToUserProfile,
                                     setShowOops = setShowOops
                                 )
                             }
@@ -294,6 +306,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                     navToBack = {
                                         navController.popBackStack()
                                     },
+                                    navToUserProfile = navToUserProfile,
                                     setShowOops = setShowOops,
                                     navToCreateOrLogin = {
                                         navController.navigate(CreateOrLogin) {
@@ -314,6 +327,10 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                     navToProduct = { productId ->
                                         navController.navigate(ShopProduct(productId = productId))
                                     },
+                                    navToChat = { chatUserId ->
+                                        navController.navigate(ChatDetail(userId = chatUserId))
+                                    },
+                                    navToUserProfile = navToUserProfile,
                                     setShowOops = setShowOops
                                 )
                             }
@@ -324,6 +341,10 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                 ProfileUserForOther(
                                     userId = userId,
                                     navToSearch = { navController.navigate(Search) },
+                                    navToChat = { chatUserId ->
+                                        navController.navigate(ChatDetail(userId = chatUserId))
+                                    },
+                                    navToUserProfile = navToUserProfile,
                                     setShowOops = setShowOops
                                 )
                             }

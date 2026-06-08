@@ -66,7 +66,7 @@ class AuthViewModel: ViewModel() {
     fun onLoginClick(){
         viewModelScope.launch {
             val userId = getUserIdByLoginAndPassword(
-                login = login.text.toString(),
+                login = login.text.toString().trimEnd(),
                 password = password.text.toString()
             )
 

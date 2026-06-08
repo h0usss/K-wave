@@ -23,6 +23,12 @@ interface MessageDao {
     """)
     fun getMessagesBetweenUsers(userId: Long, otherId: Long): Flow<List<MessageEntity>>
 
+    @Query("SELECT * FROM messages WHERE receiver_id = :groupId ORDER BY timestamp DESC")
+    fun getMessagesByReceiver(groupId: Long): Flow<List<MessageEntity>>
+
+    @Query("SELECT DISTINCT sender_id FROM messages WHERE receiver_id = :groupId")
+    fun getGroupParticipantIds(groupId: Long): Flow<List<Long>>
+
     @Query("SELECT * FROM messages WHERE sender_id = :userId OR receiver_id = :userId ORDER BY timestamp DESC")
     fun getAllMessagesForUser(userId: Long): Flow<List<MessageEntity>>
 

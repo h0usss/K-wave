@@ -63,6 +63,7 @@ import kotlinx.coroutines.launch
 fun ProfileUserForSelf(
     modifier: Modifier = Modifier,
     navToSearch: () -> Unit,
+    navToUserProfile: (Long) -> Unit = {},
     setShowOops: (Boolean) -> Unit,
     navToCreateOrLogin: () -> Unit = {},
     viewModel: ProfileViewModel = viewModel()
@@ -214,7 +215,8 @@ fun ProfileUserForSelf(
                             onRepostClick = {
                                 repostingPostId = post.id
                                 repostPopupShowPageButton = true
-                            }
+                            },
+                            onUserClick = { navToUserProfile(post.authorId) }
                         )
                     }
                 }
@@ -233,7 +235,8 @@ fun ProfileUserForSelf(
                                 onRepostClick = {
                                     repostingPostId = post.id
                                     repostPopupShowPageButton = true
-                                }
+                                },
+                                onUserClick = { navToUserProfile(post.authorId) }
                             )
                         }
                     }
@@ -253,7 +256,8 @@ fun ProfileUserForSelf(
                                 onRepostClick = {
                                 repostingPostId = post.id
                                 repostPopupShowPageButton = true
-                            }
+                            },
+                                onUserClick = { navToUserProfile(post.authorId) }
                             )
                         }
                     }

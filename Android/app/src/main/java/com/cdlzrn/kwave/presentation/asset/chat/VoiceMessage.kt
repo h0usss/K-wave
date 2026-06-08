@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,8 +46,7 @@ fun VoiceMessage(
 
     Row(
         modifier = modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min),
+            .fillMaxWidth(),
         verticalAlignment = Alignment.Bottom
     ) {
         if (isMine) {

@@ -8,8 +8,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -35,8 +37,7 @@ import com.cdlzrn.kwave.presentation.asset.card.ArtistCircleCard
 import com.cdlzrn.kwave.presentation.asset.card.PurchaseCard
 import com.cdlzrn.kwave.presentation.asset.card.ShopCard
 import com.cdlzrn.kwave.presentation.theme.ui.Black80
-import com.cdlzrn.kwave.presentation.theme.ui.GochiHand
-import com.cdlzrn.kwave.presentation.theme.ui.GochiHandCyrillic
+import com.cdlzrn.kwave.presentation.theme.ui.Inter
 import com.cdlzrn.kwave.presentation.viewmodel.ShopHomeViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -165,19 +166,14 @@ private fun Header(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ){
-        Text(
-            text = "",
-            color = Black80,
-            fontSize = 36.sp,
-            fontFamily = GochiHand,
-            fontWeight = FontWeight.Light
-        )
+
+        Spacer(modifier = Modifier.size(36.dp))
         Text(
             text = "Магазин",
             color = Black80,
-            fontSize = 36.sp,
-            fontFamily = GochiHandCyrillic,
-            fontWeight = FontWeight.Light
+            fontSize = 18.sp,
+            fontFamily = Inter,
+            fontWeight = FontWeight.SemiBold
         )
 
         Box(

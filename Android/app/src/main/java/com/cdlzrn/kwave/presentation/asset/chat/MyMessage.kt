@@ -67,7 +67,7 @@ fun MyMessage(
                 PostRepostMessage(
                     post = post,
                     isMine = true,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     onClick = { /* Navigate to post logic if any */ }
                 )
             }
@@ -76,7 +76,7 @@ fun MyMessage(
                 UserRepostMessage(
                     user = user,
                     isMine = true,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     onClick = { onUserClick(user.id) }
                 )
             }
@@ -127,7 +127,7 @@ fun MyMessage(
 
             if (messageData.voiceUri != null) {
                 VoiceMessage(
-                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     amplitudes = messageData.voiceAmplitudes,
                     durationSeconds = messageData.voiceDuration,
                     isPlaying = isPlaying,

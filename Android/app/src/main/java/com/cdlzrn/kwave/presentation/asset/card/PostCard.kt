@@ -57,6 +57,7 @@ fun PostCard(
     onLikeClick: () -> Unit = {},
     onBookmarkClick: () -> Unit = {},
     onRepostClick: () -> Unit = {},
+    onUserClick: () -> Unit = {},
 ) {
     var isExpanded by remember { mutableStateOf(false) }
     var showMoreButton by remember { mutableStateOf(false) }
@@ -87,7 +88,8 @@ fun PostCard(
         ) {
             Header(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
-                data = data
+                data = data,
+                onUserClick = onUserClick
             )
             Text(
                 modifier = Modifier
@@ -163,7 +165,8 @@ fun PostCard(
 @Composable
 private fun Header(
     modifier: Modifier = Modifier,
-    data: PostData
+    data: PostData,
+    onUserClick: () -> Unit = {}
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -173,14 +176,16 @@ private fun Header(
         Image(
             modifier = Modifier
                 .size(40.dp)
-                .clip(CircleShape),
+                .clip(CircleShape)
+                .clickable { onUserClick() },
             painter = painterResource(data.authorImage),
             contentDescription = data.authorName,
             contentScale = ContentScale.Crop,
         )
         Column(
             modifier = Modifier
-                .padding(start = 12.dp),
+                .padding(start = 12.dp)
+                .clickable { onUserClick() },
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start
         ) {

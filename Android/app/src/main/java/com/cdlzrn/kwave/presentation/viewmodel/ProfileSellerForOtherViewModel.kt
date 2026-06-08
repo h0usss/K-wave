@@ -166,6 +166,27 @@ class ProfileSellerForOtherViewModel : ViewModel() {
                 initialValue = emptyList()
             )
 
+    fun repostPost(postId: Long, selectedUsers: List<ChatUserData>) {
+        viewModelScope.launch {
+            selectedUsers.forEach { user ->
+                chatRepository.sendMessage(
+                    senderId = authUserIdLong,
+                    receiverId = user.userId,
+                    text = "",
+                    repostedPostId = postId
+                )
+            }
+        }
+    }
+
+    fun repostToPage(postId: Long) {
+        viewModelScope.launch {
+            postRepository.toggleRepost(authUserIdLong, postId)
+        }
+    }
+
+    suspend fun isPostRepostedByUser(postId: Long) = postRepository.isPostRepostedByUser(authUserIdLong, postId)
+
     fun shareProfile(sharedUserId: Long, selectedUsers: List<ChatUserData>) {
         viewModelScope.launch {
             selectedUsers.forEach { user ->

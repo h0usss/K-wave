@@ -77,6 +77,8 @@ fun ChatScreen(
     val context = LocalContext.current
     val otherUser by viewModel.otherUser.collectAsStateWithLifecycle()
     val messages by viewModel.messages.collectAsStateWithLifecycle()
+    val isGroupChat by viewModel.isGroupChat.collectAsStateWithLifecycle()
+    val participantCount by viewModel.participantCount.collectAsStateWithLifecycle()
     var isAttachmentMenuVisible by remember { mutableStateOf(false) }
     
     var fullScreenImageUri by remember { mutableStateOf<String?>(null) }
@@ -139,6 +141,8 @@ fun ChatScreen(
         ChatScreenContent(
             userData = otherUser,
             messages = messages,
+            isGroupChat = isGroupChat,
+            participantCount = participantCount,
             attachments = viewModel.selectedAttachments,
             isRecording = viewModel.isRecording.value,
             amplitude = viewModel.amplitude.value,
@@ -215,6 +219,8 @@ private fun FullScreenImage(uri: String, onDismiss: () -> Unit) {
 fun ChatScreenContent(
     userData: ChatUserData?,
     messages: List<MessageData>,
+    isGroupChat: Boolean = false,
+    participantCount: Int = 0,
     attachments: List<Uri> = emptyList(),
     isRecording: Boolean = false,
     amplitude: Float = 0f,
@@ -277,7 +283,7 @@ fun ChatScreenContent(
                         color = Black80
                     )
                     Text(
-                        text = "Был(а) недавно",
+                        text = if (isGroupChat) "$participantCount участников" else "Был(а) недавно",
                         fontFamily = Inter,
                         fontSize = 16.sp,
                         color = Black50
@@ -300,6 +306,7 @@ fun ChatScreenContent(
                         messageData = message,
                         isPlaying = isPlaying,
                         progress = if (isActive) playbackProgress else 0f,
+                        onUserClick = onUserClick,
                         onImageClick = onImageClick,
                         onVideoClick = onVideoClick,
                         onFileClick = onFileClick,

@@ -27,7 +27,7 @@ import com.cdlzrn.kwave.presentation.asset.card.ArtistCard
 import com.cdlzrn.kwave.presentation.theme.ui.Black10
 import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
-import com.cdlzrn.kwave.presentation.theme.ui.GochiHandCyrillic
+import com.cdlzrn.kwave.presentation.theme.ui.Inter
 import com.cdlzrn.kwave.presentation.theme.ui.PurpleText
 
  @Composable
@@ -117,9 +117,9 @@ private fun Header(
         Text(
             text = "Поиск",
             color = Black80,
-            fontSize = 36.sp,
-            fontFamily = GochiHandCyrillic,
-            fontWeight = FontWeight.Normal
+            fontSize = 18.sp,
+            fontFamily = Inter,
+            fontWeight = FontWeight.SemiBold
         )
     }
 }

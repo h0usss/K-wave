@@ -69,7 +69,7 @@ fun UserRepostMessage(
         }
 
         Image(
-            painter = painterResource(id = R.drawable.ico_arrow_right),
+            painter = painterResource(id = R.drawable.black_right_arrow),
             contentDescription = null,
             modifier = Modifier.size(20.dp).weight(.3f),
             alpha = if (isMine) 0.7f else 1f

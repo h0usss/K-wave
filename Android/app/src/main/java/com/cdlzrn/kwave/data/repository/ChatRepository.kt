@@ -48,4 +48,12 @@ class ChatRepository(private val messageDao: MessageDao) {
     fun getAllMessagesForUser(userId: Long): Flow<List<MessageEntity>> {
         return messageDao.getAllMessagesForUser(userId)
     }
+
+    fun getMessagesByReceiver(receiverId: Long): Flow<List<MessageEntity>> {
+        return messageDao.getMessagesByReceiver(receiverId)
+    }
+
+    fun getGroupParticipantIds(groupId: Long): Flow<List<Long>> {
+        return messageDao.getGroupParticipantIds(groupId)
+    }
 }

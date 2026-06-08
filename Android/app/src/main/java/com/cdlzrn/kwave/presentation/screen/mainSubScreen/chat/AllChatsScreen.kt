@@ -41,7 +41,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.Black10
 import com.cdlzrn.kwave.presentation.theme.ui.Black5
 import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
-import com.cdlzrn.kwave.presentation.theme.ui.GochiHandCyrillic
+import com.cdlzrn.kwave.presentation.theme.ui.Inter
 import com.cdlzrn.kwave.presentation.viewmodel.AllChatsViewModel
 import kotlinx.coroutines.launch
 
@@ -154,9 +154,9 @@ private fun Header(
         Text(
             text = "Чаты",
             color = Black80,
-            fontSize = 36.sp,
-            fontFamily = GochiHandCyrillic,
-            fontWeight = FontWeight.Light
+            fontSize = 18.sp,
+            fontFamily = Inter,
+            fontWeight = FontWeight.SemiBold
         )
 
         Image(

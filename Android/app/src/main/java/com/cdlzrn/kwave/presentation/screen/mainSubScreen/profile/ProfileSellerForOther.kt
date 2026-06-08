@@ -10,12 +10,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,7 +48,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.enums.ProfileType
 import com.cdlzrn.kwave.data.model.ShopCardItem
+import com.cdlzrn.kwave.presentation.asset.GradientButton
 import com.cdlzrn.kwave.presentation.asset.ProfileMenuPopupOther
+import com.cdlzrn.kwave.presentation.asset.RepostPopup
 import com.cdlzrn.kwave.presentation.asset.ShareProfilePopup
 import com.cdlzrn.kwave.presentation.asset.card.PostCard
 import com.cdlzrn.kwave.presentation.asset.card.ShopCardSeller
@@ -60,12 +62,13 @@ import com.cdlzrn.kwave.presentation.utils.GetDeclensionOfAWord
 import com.cdlzrn.kwave.presentation.viewmodel.ProfileSellerForOtherViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ProfileSellerForOther(
     userId: Long,
     modifier: Modifier = Modifier,
     navToProduct: (Long) -> Unit = {},
+    navToChat: (Long) -> Unit = {},
+    navToUserProfile: (Long) -> Unit = {},
     setShowOops: (Boolean) -> Unit = {},
     viewModel: ProfileSellerForOtherViewModel = viewModel()
 ) {
@@ -84,15 +87,17 @@ fun ProfileSellerForOther(
             currency = item.currency,
         )
     }
-    val followersCount by viewModel.getFollowersCount(userId).collectAsStateWithLifecycle(initialValue = 0)
-    val followingCount by viewModel.getFollowingCount(userId).collectAsStateWithLifecycle(initialValue = 0)
-    val friendsCount by viewModel.getFriendsCount(userId).collectAsStateWithLifecycle(initialValue = 0)
-
+    val followersCountFlow = remember(userId) { viewModel.getFollowersCount(userId) }
+    val followersCount by followersCountFlow.collectAsStateWithLifecycle(initialValue = 0)
+    val followingCountFlow = remember(userId) { viewModel.getFollowingCount(userId) }
+    val followingCount by followingCountFlow.collectAsStateWithLifecycle(initialValue = 0)
     val averageRating by viewModel.getAverageRating(userId).collectAsStateWithLifecycle(null)
     val reviewCount by viewModel.getReviewCount(userId).collectAsStateWithLifecycle(initialValue = 0)
     val dealCount by viewModel.getDealCount(userId).collectAsStateWithLifecycle(initialValue = 0)
 
     val artistsConfig by viewModel.getSliderConfigArtists(userId).collectAsStateWithLifecycle(null)
+
+    val isFollowing by viewModel.isFollowing(userId).collectAsStateWithLifecycle(initialValue = false)
 
     var selectedTab by remember { mutableStateOf(ProfileType.POSTS) }
 
@@ -100,6 +105,7 @@ fun ProfileSellerForOther(
     val countProducts = productItems.size
 
     var showMenu by remember { mutableStateOf(false) }
+    var repostingPostId by remember { mutableStateOf<Long?>(null) }
     var sharingUserId by remember { mutableStateOf<Long?>(null) }
     val availableChats by viewModel.availableChats.collectAsStateWithLifecycle()
 
@@ -185,10 +191,10 @@ fun ProfileSellerForOther(
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = counterText(
-                                    "$friendsCount",
+                                text =                                 counterText(
+                                    "$followersCount",
                                     GetDeclensionOfAWord(
-                                        num = friendsCount,
+                                        num = followersCount,
                                         one = "подписчик",
                                         two = "подписчика",
                                         five = "подписчиков"
@@ -222,7 +228,11 @@ fun ProfileSellerForOther(
                 )
 
                 ActionButtons(
-                    modifier = Modifier.padding(top = 16.dp)
+                    modifier = Modifier.padding(top = 16.dp),
+                    isFollowing = isFollowing,
+                    onFollowClick = { viewModel.follow(userId) },
+                    onUnfollowClick = { viewModel.unfollow(userId) },
+                    onMessageClick = { navToChat(userId) }
                 )
 
                 SwitchButtons(
@@ -251,7 +261,8 @@ fun ProfileSellerForOther(
                             data = post,
                             onLikeClick = { viewModel.toggleLike(post.id) },
                             onBookmarkClick = { viewModel.toggleBookmark(post.id) },
-                            onRepostClick = { }
+                            onRepostClick = { repostingPostId = post.id },
+                            onUserClick = { navToUserProfile(post.authorId) }
                         )
                     }
                 }
@@ -293,13 +304,41 @@ fun ProfileSellerForOther(
                             data = post,
                             onLikeClick = { viewModel.toggleLike(post.id) },
                             onBookmarkClick = { viewModel.toggleBookmark(post.id) },
-                            onRepostClick = { }
+                            onRepostClick = { repostingPostId = post.id },
+                            onUserClick = { navToUserProfile(post.authorId) }
                         )
                     }
                 }
             }
             else -> {}
         }
+        }
+
+        repostingPostId?.let { postId ->
+            val post = postsItems.find { it.id == postId } ?: repostedPosts.find { it.id == postId }
+            var isAlreadyReposted by remember { mutableStateOf(false) }
+
+            LaunchedEffect(postId) {
+                isAlreadyReposted = viewModel.isPostRepostedByUser(postId)
+            }
+
+            if (post != null) {
+                RepostPopup(
+                    post = post,
+                    chats = availableChats,
+                    isAlreadyReposted = isAlreadyReposted,
+                    showRepostToPage = true,
+                    onDismiss = { repostingPostId = null },
+                    onSendClick = { selectedUsers ->
+                        viewModel.repostPost(postId, selectedUsers)
+                        repostingPostId = null
+                    },
+                    onRepostToPageClick = {
+                        viewModel.repostToPage(postId)
+                        repostingPostId = null
+                    }
+                )
+            }
         }
 
         sharingUserId?.let { sharedId ->
@@ -421,50 +460,31 @@ private fun StatBadge(
 
 @Composable
 private fun ActionButtons(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isFollowing: Boolean = false,
+    onFollowClick: () -> Unit = {},
+    onUnfollowClick: () -> Unit = {},
+    onMessageClick: () -> Unit = {}
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Black10)
-                .clickable { /* stub - subscribe */ }
-                .padding(vertical = 12.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "Подписаться",
-                color = Black80,
-                fontSize = 14.sp,
-                fontFamily = Inter,
-                fontWeight = FontWeight.Medium
-            )
-        }
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Black10)
-                .clickable { /* stub - message */ }
-                .padding(vertical = 12.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "Написать",
-                color = Black80,
-                fontSize = 14.sp,
-                fontFamily = Inter,
-                fontWeight = FontWeight.Medium
-            )
-        }
+        GradientButton(
+            modifier = Modifier.weight(1f),
+            text = if (isFollowing) "Отписаться" else "Подписаться",
+            fill = false,
+            onClick = if (isFollowing) onUnfollowClick else onFollowClick
+        )
+        GradientButton(
+            modifier = Modifier.weight(1f),
+            text = "Написать",
+            fill = true,
+            onClick = onMessageClick
+        )
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ProductGrid(
     products: List<ShopCardItem>,
@@ -473,29 +493,33 @@ private fun ProductGrid(
 ) {
     Column(
         modifier = Modifier
-            .padding(horizontal = 16.dp, vertical = 16.dp)
+            .padding(horizontal = 16.dp)
             .clip(RoundedCornerShape(16.dp))
             .border(1.dp, Black10, RoundedCornerShape(16.dp))
             .background(Color.White)
             .padding(16.dp)
     ) {
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            products.forEach { product ->
-                Box(
-                    modifier = Modifier
-                        .width(160.dp)
-                ) {
-                    ShopCardSeller(
-                        data = product,
-                        onCardClick = { onProductClick(product.id) },
-                        onAddToCartClick = onAddToCartClick
-                    )
+        products.chunked(2).forEach { rowItems ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                rowItems.forEach { product ->
+                    Box(
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        ShopCardSeller(
+                            data = product,
+                            onCardClick = { onProductClick(product.id) },
+                            onAddToCartClick = onAddToCartClick
+                        )
+                    }
+                }
+                if (rowItems.size < 2) {
+                    Spacer(modifier = Modifier.weight(1f))
                 }
             }
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
