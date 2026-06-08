@@ -10,7 +10,8 @@ import java.time.LocalDate
     tableName = "user",
     indices = [
         Index(value = ["mail"], unique = true),
-        Index(value = ["nick_name"], unique = true)
+        Index(value = ["nick_name"], unique = true),
+        Index(value = ["phone"], unique = true)
     ]
 )
 data class UserEntity(

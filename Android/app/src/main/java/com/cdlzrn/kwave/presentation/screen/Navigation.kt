@@ -39,6 +39,9 @@ import com.cdlzrn.kwave.presentation.asset.Oops
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.chat.AllChatsScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.chat.ChatScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.home.HomeScreen
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.NotificationsScreen
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.PrivacyDetailScreen
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.PrivacyScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileSellerForOther
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileUserForOther
@@ -94,7 +97,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
             imageUnselected = painterResource(R.drawable.profile_unselected),
             label = "Профиль",
             route = Profile,
-            selectedRoutes = listOf(Profile::class, UserEdit::class)
+            selectedRoutes = listOf(Profile::class, UserEdit::class, Privacy::class, PrivacyDetail::class, Notifications::class)
         ),
     )
 
@@ -320,6 +323,12 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                     navToEditProfile = {
                                         navController.navigate(UserEdit)
                                     },
+                                    navToPrivacy = {
+                                        navController.navigate(Privacy)
+                                    },
+                                    navToNotifications = {
+                                        navController.navigate(Notifications)
+                                    },
                                     setVisibleBottomBar = { isBottomNavBarShow = it }
                                 )
                             }
@@ -332,6 +341,29 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                             popUpTo(AuthActivities) { inclusive = true }
                                         }
                                     }
+                                )
+                            }
+                            composable<Privacy> {
+                                isBottomNavBarShow = false
+                                PrivacyScreen(
+                                    navToBack = { navController.popBackStack() },
+                                    navToDetail = { settingName ->
+                                        navController.navigate(PrivacyDetail(settingName = settingName))
+                                    }
+                                )
+                            }
+                            composable<PrivacyDetail> {
+                                val settingName = it.toRoute<PrivacyDetail>().settingName
+                                isBottomNavBarShow = false
+                                PrivacyDetailScreen(
+                                    settingName = settingName,
+                                    navToBack = { navController.popBackStack() }
+                                )
+                            }
+                            composable<Notifications> {
+                                isBottomNavBarShow = false
+                                NotificationsScreen(
+                                    navToBack = { navController.popBackStack() }
                                 )
                             }
                             composable<SellerProfile> {

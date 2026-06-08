@@ -86,3 +86,14 @@ data class UserProfile(
 
 @Serializable
 object UserEdit:ScreensRoutes
+
+@Serializable
+object Privacy:ScreensRoutes
+
+@Serializable
+data class PrivacyDetail(
+    val settingName: String
+):ScreensRoutes
+
+@Serializable
+object Notifications:ScreensRoutes

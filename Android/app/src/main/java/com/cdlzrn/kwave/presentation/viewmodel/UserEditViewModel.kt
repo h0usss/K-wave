@@ -18,6 +18,12 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
 
+enum class PhoneVerificationState {
+    PHONE_INPUT,
+    CODE_INPUT,
+    VERIFIED
+}
+
 @RequiresApi(Build.VERSION_CODES.O)
 class UserEditViewModel : ViewModel() {
 
@@ -36,21 +42,36 @@ class UserEditViewModel : ViewModel() {
     private val _nickChangeAllowed = MutableStateFlow(true)
     val nickChangeAllowed: StateFlow<Boolean> = _nickChangeAllowed.asStateFlow()
 
+    private val _phoneVerificationState = MutableStateFlow(PhoneVerificationState.PHONE_INPUT)
+    val phoneVerificationState: StateFlow<PhoneVerificationState> = _phoneVerificationState.asStateFlow()
+
+    private val _phoneError = MutableStateFlow<String?>(null)
+    val phoneError: StateFlow<String?> = _phoneError.asStateFlow()
+
+    private val _isArtist = MutableStateFlow(false)
+    val isArtist: StateFlow<Boolean> = _isArtist.asStateFlow()
+
     private var currentEntity: UserEntity? = null
     private var savedFilePath: String? = null
     private var saveFileJob: Job? = null
+    private var verifiedPhone: String? = null
 
     fun loadUser(userId: Long) {
         viewModelScope.launch {
             val entity = Graph.userRepository.getUserEntityById(userId) ?: return@launch
             currentEntity = entity
+            _isArtist.value = entity.isArtist
             name.edit { replace(0, length, entity.name) }
             description.edit { replace(0, length, entity.description) }
             nickName.edit { replace(0, length, entity.nickName ?: "") }
             email.edit { replace(0, length, entity.mail ?: "") }
-            phone.edit { replace(0, length, entity.phone ?: "+7") }
+            val phoneDigits = entity.phone?.filter { it.isDigit() } ?: ""
+            phone.edit { replace(0, length, formatPhoneForDisplay(phoneDigits).ifBlank { "7" }) }
             _dateOfBirth.value = entity.dateOfBirth
             _avatarUri.value = entity.avatarUri
+            _phoneVerificationState.value = PhoneVerificationState.PHONE_INPUT
+            _phoneError.value = null
+            verifiedPhone = null
             savedFilePath = null
             saveFileJob = null
 
@@ -67,34 +88,54 @@ class UserEditViewModel : ViewModel() {
         _nickChangeAllowed.value = daysSinceLastChange >= 60
     }
 
+    fun clearPhoneError() {
+        _phoneError.value = null
+    }
+
     fun updatePhone(value: String) {
-        val digits = value.filter { it.isDigit() }
-        if (digits.startsWith("7")) {
-            val formatted = buildString {
-                append("+7")
-                val rest = digits.drop(1).take(10)
-                if (rest.isNotEmpty()) {
-                    append(" (")
-                    append(rest.take(3))
-                    if (rest.length > 3) {
-                        append(") ")
-                        append(rest.substring(3, minOf(6, rest.length)))
-                        if (rest.length > 6) {
-                            append("-")
-                            append(rest.substring(6, minOf(8, rest.length)))
-                            if (rest.length > 8) {
-                                append("-")
-                                append(rest.substring(8, minOf(10, rest.length)))
-                            }
-                        }
-                    }
-                }
-            }
-            if (formatted.length <= 18) {
-                phone.edit { replace(0, length, formatted) }
-            }
-        } else if (digits.isEmpty()) {
-            phone.edit { replace(0, length, "+7") }
+        if (_phoneVerificationState.value != PhoneVerificationState.PHONE_INPUT) return
+        _phoneError.value = null
+        phone.edit { replace(0, length, value) }
+    }
+
+    fun verifyPhoneFormat() {
+        val phoneText = phone.text.toString()
+        val digits = phoneText.filter { it.isDigit() }
+        if (digits.length != 11) {
+            _phoneError.value = "Введите номер полностью"
+            return
+        }
+        val currentPhoneDigits = currentEntity?.phone?.filter { it.isDigit() } ?: ""
+        if (digits == currentPhoneDigits) {
+            _phoneError.value = "Номер уже используется"
+            return
+        }
+        verifiedPhone = digits
+        _phoneVerificationState.value = PhoneVerificationState.CODE_INPUT
+        _phoneError.value = null
+        phone.edit { replace(0, length, "") }
+    }
+
+    fun verifyCode(code: String) {
+        if (code.length != 4 || code.any { !it.isDigit() }) {
+            _phoneError.value = "Введите 4-значный код"
+            return
+        }
+        if (code == "0000") {
+            _phoneVerificationState.value = PhoneVerificationState.VERIFIED
+            _phoneError.value = null
+            phone.edit { replace(0, length, formatPhoneForDisplay(verifiedPhone ?: "")) }
+        } else {
+            _phoneError.value = "Неверный код"
+        }
+    }
+
+    private fun formatPhoneForDisplay(digits: String): String {
+        return if (digits.startsWith("7") && digits.length == 11) {
+            val rest = digits.drop(1)
+            "+7 (${rest.take(3)}) ${rest.substring(3, 6)}-${rest.substring(6, 8)}-${rest.drop(8)}"
+        } else {
+            digits
         }
     }
 
@@ -161,12 +202,17 @@ class UserEditViewModel : ViewModel() {
             saveFileJob = null
             _avatarUri.value = savedAvatarUri
 
+            val savedPhone = when (_phoneVerificationState.value) {
+                PhoneVerificationState.VERIFIED -> verifiedPhone
+                else -> currentEntity?.phone?.filter { it.isDigit() }?.takeIf { it.startsWith("7") && it.length == 11 }
+            }
+
             val updated = entity.copy(
                 name = name.text.toString(),
                 description = description.text.toString(),
                 nickName = nickText.ifBlank { entity.nickName },
                 mail = email.text.toString().ifBlank { null },
-                phone = phone.text.toString().takeIf { it.length > 2 },
+                phone = savedPhone,
                 dateOfBirth = _dateOfBirth.value,
                 avatarUri = savedAvatarUri,
                 lastNickChangeDate = if (nickChanged) now else entity.lastNickChangeDate,

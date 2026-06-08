@@ -7,10 +7,11 @@ import androidx.compose.foundation.text.input.insert
 fun passwordInputTransformation(): InputTransformation {
     val badList = listOf(':', ';', ' ', '\"', '\'')
     return InputTransformation {
-        var ans = this.toString()
-        ans = ans.filter { it !in badList }
-        delete(0, length)
-        insert(0, ans)
+        val ans = this.toString().filter { it !in badList }
+        if (ans.length < length) {
+            delete(0, length)
+            insert(0, ans)
+        }
     }
 }
 

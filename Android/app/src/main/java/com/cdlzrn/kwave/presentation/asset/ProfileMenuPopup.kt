@@ -37,6 +37,8 @@ fun ProfileMenuPopup(
     onExit: () -> Unit = {},
     onShare: () -> Unit = {},
     onEditProfile: () -> Unit = {},
+    onPrivacyClick: () -> Unit = {},
+    onNotificationsClick: () -> Unit = {},
 ) {
     if (!showMenu) return
 
@@ -69,13 +71,13 @@ fun ProfileMenuPopup(
                 icon = R.drawable.privacy,
                 text = "Приватность",
                 color = Black80,
-                onClick = { onDismiss() }
+                onClick = { onDismiss(); onPrivacyClick() }
             )
             MenuItem(
                 icon = R.drawable.notify_24,
                 text = "Уведомления",
                 color = Black80,
-                onClick = { onDismiss() }
+                onClick = { onDismiss(); onNotificationsClick() }
             )
             MenuItem(
                 icon = R.drawable.share_24,

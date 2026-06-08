@@ -20,6 +20,7 @@ import com.cdlzrn.kwave.data.converter.StringListConverter
 import com.cdlzrn.kwave.data.dao.CartDao
 import com.cdlzrn.kwave.data.dao.MessageDao
 import com.cdlzrn.kwave.data.dao.PostDao
+import com.cdlzrn.kwave.data.dao.PrivacySettingsDao
 import com.cdlzrn.kwave.data.dao.ProductDao
 import com.cdlzrn.kwave.data.dao.PurchaseDao
 import com.cdlzrn.kwave.data.dao.ReviewDao
@@ -32,6 +33,7 @@ import com.cdlzrn.kwave.data.entity.PostBookmarkEntity
 import com.cdlzrn.kwave.data.entity.PostEntity
 import com.cdlzrn.kwave.data.entity.PostLikeEntity
 import com.cdlzrn.kwave.data.entity.PostRepostEntity
+import com.cdlzrn.kwave.data.entity.PrivacySettingsEntity
 import com.cdlzrn.kwave.data.entity.ProductEntity
 import com.cdlzrn.kwave.data.entity.PurchaseEntity
 import com.cdlzrn.kwave.data.entity.ReviewEntity
@@ -67,8 +69,9 @@ import kotlin.random.Random
         ReviewEntity::class,
         PostLikeEntity::class,
         PostBookmarkEntity::class,
-        PostRepostEntity::class],
-    version = 4,
+        PostRepostEntity::class,
+        PrivacySettingsEntity::class],
+    version = 3,
     exportSchema = false
 )
 abstract class AppDataBase: RoomDatabase() {
@@ -80,6 +83,7 @@ abstract class AppDataBase: RoomDatabase() {
     abstract fun messageDao(): MessageDao
     abstract fun purchaseDao(): PurchaseDao
     abstract fun reviewDao(): ReviewDao
+    abstract fun privacySettingsDao(): PrivacySettingsDao
 
     companion object{
         @Volatile
@@ -121,7 +125,8 @@ abstract class AppDataBase: RoomDatabase() {
                         database.messageDao(),
                         database.followDao(),
                         database.purchaseDao(),
-                        database.reviewDao()
+                        database.reviewDao(),
+                        database.privacySettingsDao()
                     )
                 } ?: Log.e("KwaveDB", "Fatal: AppDataBase INSTANCE was null after creation.")
             }
@@ -138,15 +143,27 @@ suspend fun populateDatabase(
     messageDao: MessageDao,
     followDao: UserFollowDao,
     purchaseDao: PurchaseDao,
-    reviewDao: ReviewDao
+    reviewDao: ReviewDao,
+    privacySettingsDao: PrivacySettingsDao
 ) {
     val usersIds: List<Long> = fillUsers(context, userDao)
+    fillPrivacySettings(privacySettingsDao, usersIds)
     val productIds = fillProducts(productDao, usersIds)
     fillPosts(postDao, usersIds)
     fillFollows(followDao, usersIds)
     fillMessages(messageDao, usersIds)
     fillPurchases(purchaseDao, usersIds, productIds)
     fillReviews(reviewDao, usersIds, productIds)
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+private suspend fun fillPrivacySettings(
+    privacySettingsDao: PrivacySettingsDao,
+    userIds: List<Long>
+) {
+    userIds.forEach { userId ->
+        privacySettingsDao.upsert(PrivacySettingsEntity(userId = userId))
+    }
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -288,6 +305,15 @@ private suspend fun fillUsers(context: Context, userDao: UserDao): List<Long> {
                 }
             }
         }
+        val sellerPhones = listOf(
+            "79991111111",
+            "79992222222",
+            "79993333333",
+            "79994444444",
+            "79995555555",
+            "79996666666",
+        )
+        val phoneIndex = i - 22
         UserEntity(
             name = names[i],
             avatarUri = avatarFile.absolutePath,
@@ -297,6 +323,7 @@ private suspend fun fillUsers(context: Context, userDao: UserDao): List<Long> {
             passwordHash = BCrypt.hashpw("a1!", BCrypt.gensalt(12)),
             dateOfBirth = LocalDate.parse("2018-10-24"),
             isArtist = i >= 25,
+            phone = if (i >= 22 && i <= 26 && phoneIndex < sellerPhones.size) sellerPhones[phoneIndex] else null,
             description = if (i == 26) "я супер Крутая" else ""
         )
     }.toMutableList()

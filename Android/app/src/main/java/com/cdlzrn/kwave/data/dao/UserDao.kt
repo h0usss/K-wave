@@ -151,4 +151,9 @@ interface UserDao {
         WHERE u.id IN (:ids)
     """)
     fun getUserDataByIds(ids: List<Long>): Flow<List<UserData>>
+
+    @Query("""
+        SELECT * FROM user WHERE phone = :phone
+    """)
+    suspend fun getUserByPhone(phone: String): UserEntity?
 }

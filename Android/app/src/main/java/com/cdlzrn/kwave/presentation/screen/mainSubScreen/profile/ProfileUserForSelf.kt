@@ -70,6 +70,8 @@ fun ProfileUserForSelf(
     setShowOops: (Boolean) -> Unit,
     navToCreateOrLogin: () -> Unit = {},
     navToEditProfile: () -> Unit = {},
+    navToPrivacy: () -> Unit = {},
+    navToNotifications: () -> Unit = {},
     viewModel: ProfileViewModel = viewModel()
 ) {
     val userState by viewModel.userState.collectAsStateWithLifecycle()
@@ -339,6 +341,14 @@ fun ProfileUserForSelf(
             onEditProfile = {
                 showMenu = false
                 navToEditProfile()
+            },
+            onPrivacyClick = {
+                showMenu = false
+                navToPrivacy()
+            },
+            onNotificationsClick = {
+                showMenu = false
+                navToNotifications()
             }
         )
     }

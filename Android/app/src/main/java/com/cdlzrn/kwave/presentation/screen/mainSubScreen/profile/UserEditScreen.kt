@@ -26,7 +26,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.delete
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -66,9 +68,12 @@ import com.cdlzrn.kwave.presentation.theme.ui.Black100
 import com.cdlzrn.kwave.presentation.theme.ui.Black50
 import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.ErrorBorder
+import com.cdlzrn.kwave.presentation.theme.ui.ErrorText
 import com.cdlzrn.kwave.presentation.theme.ui.Inter
 import com.cdlzrn.kwave.presentation.theme.ui.PurpleText
+import com.cdlzrn.kwave.presentation.utils.inputTransformation.phoneInputTransformation
 import com.cdlzrn.kwave.presentation.utils.validator.DateValidator
+import com.cdlzrn.kwave.presentation.viewmodel.PhoneVerificationState
 import com.cdlzrn.kwave.presentation.viewmodel.UserEditViewModel
 import java.io.File
 import java.time.LocalDate
@@ -84,6 +89,9 @@ fun UserEditScreen(
     val dateOfBirth by viewModel.dateOfBirth.collectAsStateWithLifecycle()
     val avatarUri by viewModel.avatarUri.collectAsStateWithLifecycle()
     val nickChangeAllowed by viewModel.nickChangeAllowed.collectAsStateWithLifecycle()
+    val phoneVerificationState by viewModel.phoneVerificationState.collectAsStateWithLifecycle()
+    val phoneError by viewModel.phoneError.collectAsStateWithLifecycle()
+    val isArtist by viewModel.isArtist.collectAsStateWithLifecycle()
 
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
@@ -240,15 +248,22 @@ fun UserEditScreen(
                 )
                 Spacer(modifier = Modifier.height(10.dp))
 
-                PhoneField(viewModel = viewModel)
-                Text(
-                    modifier = Modifier.padding(top = 4.dp),
-                    text = "Если вы хотите стать продавцом, вам нужно добавить номер телефона",
-                    color = Black50,
-                    fontSize = 12.sp,
-                    fontFamily = Inter,
-                    fontWeight = FontWeight.Normal,
-                )
+                if (isArtist) {
+                    PhoneField(viewModel = viewModel, phoneVerificationState = phoneVerificationState, phoneError = phoneError)
+                    val hintText = when (phoneVerificationState) {
+                        PhoneVerificationState.VERIFIED -> ""
+                        else -> "Если вы хотите стать продавцом, вам нужно добавить номер телефона"
+                    }
+                    Text(
+                        modifier = Modifier.padding(top = 4.dp),
+                        text = hintText,
+                        color = Black50,
+                        fontSize = 12.sp,
+                        fontFamily = Inter,
+                        fontWeight = FontWeight.Normal,
+                        textAlign = TextAlign.Start
+                    )
+                }
                 Spacer(modifier = Modifier.height(80.dp))
 
                 GradientButton(
@@ -323,11 +338,21 @@ private fun Header(
 @Composable
 private fun PhoneField(
     viewModel: UserEditViewModel,
-    onPhoneConfirmClick: () -> Unit = {}
+    phoneVerificationState: PhoneVerificationState,
+    phoneError: String?,
 ) {
     val currentValue by rememberUpdatedState(viewModel.phone.text.toString())
 
     val state = remember { TextFieldState() }
+
+    val codeInputTransformation = remember {
+        InputTransformation {
+            val digits = this.toString().filter { it.isDigit() }
+            if (digits.length > 4) {
+                delete(4, digits.length)
+            }
+        }
+    }
 
     LaunchedEffect(currentValue) {
         if (state.text.toString() != currentValue) {
@@ -339,9 +364,31 @@ private fun PhoneField(
         snapshotFlow { state.text.toString() }
             .collect { text ->
                 if (text != currentValue) {
-                    viewModel.updatePhone(text)
+                    when (phoneVerificationState) {
+                        PhoneVerificationState.PHONE_INPUT -> viewModel.updatePhone(text)
+                        PhoneVerificationState.CODE_INPUT -> {
+                            viewModel.clearPhoneError()
+                            val digits = text.filter { it.isDigit() }.take(4)
+                            if (text != digits) {
+                                state.edit { replace(0, length, digits) }
+                            }
+                            viewModel.phone.edit { replace(0, length, digits) }
+                        }
+                        else -> {}
+                    }
                 }
             }
+    }
+
+    val label = when (phoneVerificationState) {
+        PhoneVerificationState.PHONE_INPUT -> "Номер телефона"
+        PhoneVerificationState.CODE_INPUT -> "Введите код"
+        PhoneVerificationState.VERIFIED -> "Номер телефона"
+    }
+    val placeholder = when (phoneVerificationState) {
+        PhoneVerificationState.PHONE_INPUT -> "Телефон"
+        PhoneVerificationState.CODE_INPUT -> "Код"
+        PhoneVerificationState.VERIFIED -> "Телефон"
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -349,28 +396,84 @@ private fun PhoneField(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 4.dp),
-            text = "Номер телефона",
+            text = label,
             color = Black80,
             fontSize = 14.sp,
             fontFamily = Inter,
             fontWeight = FontWeight.SemiBold
         )
-        Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.CenterEnd
-        ){
-            TextField(
+        if (phoneVerificationState == PhoneVerificationState.VERIFIED) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(40.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .border(1.dp, Color(0xFF4CAF50), RoundedCornerShape(6.dp))
+                    .background(Color(0xFFF1F8E9), RoundedCornerShape(6.dp))
+                    .padding(horizontal = 12.dp),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                Text(
+                    text = viewModel.phone.text.toString().ifBlank { "Телефон" },
+                    color = Black80,
+                    fontSize = 14.sp,
+                    fontFamily = Inter,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        } else {
+            Box(
                 modifier = Modifier.fillMaxWidth(),
-                state = state,
-                placeHolder = "Телефон",
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                val isError = phoneError != null && phoneVerificationState == PhoneVerificationState.CODE_INPUT
+                TextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    state = state,
+                    placeHolder = placeholder,
+                    isError = isError,
+                    inputTransformation = when (phoneVerificationState) {
+                        PhoneVerificationState.PHONE_INPUT -> phoneInputTransformation()
+                        PhoneVerificationState.CODE_INPUT -> codeInputTransformation
+                        else -> InputTransformation{}
+                    },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = when (phoneVerificationState) {
+                            PhoneVerificationState.CODE_INPUT -> KeyboardType.Number
+                            else -> KeyboardType.Phone
+                        }
+                    ),
+                )
+                GradientButton(
+                    modifier = Modifier.width(122.dp).padding(end = 4.dp),
+                    text = "Подтвердить",
+                    height = 32.dp,
+                    fill = true,
+                    onClick = {
+                        when (phoneVerificationState) {
+                            PhoneVerificationState.PHONE_INPUT -> viewModel.verifyPhoneFormat()
+                            PhoneVerificationState.CODE_INPUT -> viewModel.verifyCode(state.text.toString())
+                            else -> {}
+                        }
+                    },
+                )
+            }
+        }
+        if (phoneError != null) {
+            Text(
+                text = phoneError,
+                color = ErrorText,
+                fontSize = 12.sp,
+                fontFamily = Inter,
+                modifier = Modifier.padding(top = 4.dp)
             )
-            GradientButton(
-                modifier = Modifier.width(122.dp).padding(end = 4.dp),
-                text = "Подтвердить",
-                height = 32.dp,
-                fill = true,
-                onClick = { onPhoneConfirmClick() },
+        } else if (phoneVerificationState == PhoneVerificationState.VERIFIED) {
+            Text(
+                text = "Телефон успешно подтверждён",
+                color = Color(0xFF4CAF50),
+                fontSize = 12.sp,
+                fontFamily = Inter,
+                modifier = Modifier.padding(top = 4.dp)
             )
         }
     }

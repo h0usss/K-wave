@@ -5,18 +5,43 @@ import androidx.compose.foundation.text.input.delete
 import androidx.compose.foundation.text.input.insert
 
 fun phoneInputTransformation(): InputTransformation {
-    val goodList = listOf('1', '2', '3', '4', '5', '6', '7', '8', '9', '0')
     return InputTransformation {
-        if (length == 1) insert(0, "+7")
-        if (length == 2) delete(0, 2)
-        if (length > 11) delete(12, length)
+        var digitsOnly = this.toString().filter { it.isDigit() }
 
-        if (length > 1) {
-            var ans = this.toString().substring(1, length)
-            ans = ans.filter { it in goodList }
-            delete(1, length)
-            insert(1, ans)
+        if (digitsOnly.isEmpty()) {
+            if (this.length > 0) {
+                delete(0, length)
+            }
+            return@InputTransformation
         }
-        if (length == 2) delete(0, 2)
+
+        if (!digitsOnly.startsWith("7")) {
+            digitsOnly = "7$digitsOnly"
+        }
+
+        if (digitsOnly.length > 11) {
+            digitsOnly = digitsOnly.take(11)
+        }
+
+        val formatted = buildString {
+            append("+7")
+            if (digitsOnly.length > 1) {
+                val rest = digitsOnly.drop(1)
+                if (rest.length <= 3) {
+                    append(" ($rest")
+                } else if (rest.length <= 6) {
+                    append(" (${rest.take(3)}) ${rest.drop(3)}")
+                } else if (rest.length <= 8) {
+                    append(" (${rest.take(3)}) ${rest.substring(3, 6)}-${rest.drop(6)}")
+                } else {
+                    append(" (${rest.take(3)}) ${rest.substring(3, 6)}-${rest.substring(6, 8)}-${rest.drop(8)}")
+                }
+            }
+        }
+
+        if (this.toString() != formatted) {
+            delete(0, length)
+            insert(0, formatted)
+        }
     }
 }
