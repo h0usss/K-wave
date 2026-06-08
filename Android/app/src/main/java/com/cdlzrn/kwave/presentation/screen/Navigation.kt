@@ -43,6 +43,7 @@ import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileSellerForOther
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileUserForOther
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.search.SearchScreen
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.ShopBySeller
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.ShopHome
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.ShopProduct
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.cartSubScreen.EmptyCart
@@ -82,7 +83,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
             label = "Магазин",
             route = ShopHome,
             selectedRoutes = listOf(
-                ShopHome::class, CartActivities::class, ShopEmptyCart::class, ShopFillCart::class,
+                ShopHome::class, ShopBySeller::class, CartActivities::class, ShopEmptyCart::class, ShopFillCart::class,
                 ShopCartPayment::class, ShopCartThanks::class, ShopProduct::class,
                 ReviewActivities::class, MyPurchase::class, ReviewPurchase::class, ReviewDone::class
             )
@@ -365,6 +366,25 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                         navToReview = { productId ->
                                             navController.navigate(ReviewPurchase(productId = productId))
                                         },
+                                        navToShopBySeller = { sellerName, sellerId ->
+                                            navController.navigate(ShopBySeller(sellerId = sellerId, sellerName = sellerName))
+                                        },
+                                        setShowOops = setShowOops
+                                    )
+                                }
+
+                                composable<ShopBySeller> {
+                                    val route = it.toRoute<ShopBySeller>()
+                                    isBottomNavBarShow = true
+                                    ShopBySeller(
+                                        sellerId = route.sellerId,
+                                        sellerName = route.sellerName,
+                                        navToBack = { navController.popBackStack() },
+                                        navToProduct = { productId ->
+                                            navController.navigate(ShopProduct(productId = productId))
+                                        },
+                                        navToEmptyCart = { navController.navigate(ShopEmptyCart) },
+                                        navToFillCart = { navController.navigate(ShopFillCart) },
                                         setShowOops = setShowOops
                                     )
                                 }

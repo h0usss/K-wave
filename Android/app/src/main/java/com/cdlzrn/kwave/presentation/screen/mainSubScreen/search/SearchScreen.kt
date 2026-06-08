@@ -42,23 +42,24 @@ fun SearchScreen(modifier: Modifier = Modifier) {
     )
 
     val items2 = listOf(
-        ArtistCardItem(id = 0, name = "Stray Kids", imageResId = R.drawable.male_0),
-        ArtistCardItem(id = 1, name = "ONE US", imageResId = R.drawable.male_1),
-        ArtistCardItem(id = 2, name = "Seventeen", imageResId = R.drawable.male_2),
-        ArtistCardItem(id = 3, name = "Eric Nam", imageResId = R.drawable.male_3),
+        ArtistCardItem(id = 0, name = "TXT", imageResId = R.drawable.txt_group),
+        ArtistCardItem(id = 1, name = "Stray Kids", imageResId = R.drawable.male_0),
+        ArtistCardItem(id = 2, name = "ONE US", imageResId = R.drawable.male_1),
+        ArtistCardItem(id = 3, name = "Seventeen", imageResId = R.drawable.male_2),
+        ArtistCardItem(id = 4, name = "Eric Nam", imageResId = R.drawable.male_3),
     )
 
     val items3 = listOf(
-        ArtistCardItem(id = 0, name = "DPR IAN", imageResId = R.drawable.recommendation_0),
+        ArtistCardItem(id = 0, name = "Jacksong Wang", imageResId = R.drawable.jacksong_wang),
         ArtistCardItem(id = 1, name = "BIBI", imageResId = R.drawable.recommendation_1),
         ArtistCardItem(id = 2, name = "Enhypen", imageResId = R.drawable.recommendation_2),
         ArtistCardItem(id = 3, name = "ITZY", imageResId = R.drawable.recommendation_3),
     )
 
     val sliderConfigs = listOf(
+        SliderConfig(label = "Рекомендации", items = items3, isHaveArrow = true),
         SliderConfig(label = "Женские группы", items = items1, isHaveArrow = true),
         SliderConfig(label = "Мужские группы", items = items2, isHaveArrow = true),
-        SliderConfig(label = "Рекомендации", items = items3, isHaveArrow = true),
     )
 
     Column(

@@ -68,7 +68,7 @@ import kotlin.random.Random
         PostLikeEntity::class,
         PostBookmarkEntity::class,
         PostRepostEntity::class],
-    version = 2,
+    version = 1,
     exportSchema = false
 )
 abstract class AppDataBase: RoomDatabase() {

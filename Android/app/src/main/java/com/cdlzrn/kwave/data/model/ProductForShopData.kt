@@ -8,5 +8,6 @@ data class ProductForShopData (
     val price: Int,
     val name: String,
     val sellerName: String,
+    val sellerId: Long,
     val currency: Currency,
 )

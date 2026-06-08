@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,9 +31,13 @@ import com.cdlzrn.kwave.presentation.theme.ui.Inter
 fun ShopCardSeller(
     modifier: Modifier = Modifier,
     data: ShopCardItem,
+    inCart: Boolean = false,
     onCardClick: () -> Unit = {},
-    onAddToCartClick: (Long) -> Unit = {}
+    onAddToCartClick: (Long) -> Unit = {},
+    onRemoveFromCartClick: (Long) -> Unit = {},
 ) {
+    var buttonFill by remember(inCart) { mutableStateOf(!inCart) }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -67,13 +75,17 @@ fun ShopCardSeller(
             modifier = Modifier
                 .padding(top = 8.dp)
                 .height(32.dp),
-            fill = true,
-            text = "В корзину",
+            fill = buttonFill,
+            text = if (buttonFill) "В корзину" else "В корзине",
             fontFamily = Inter,
             fontWeight = FontWeight.Medium,
             fontSize = 12,
             roundSize = 8.dp,
-            onClick = { onAddToCartClick(data.id) }
+            onClick = {
+                if (buttonFill) onAddToCartClick(data.id)
+                else onRemoveFromCartClick(data.id)
+                buttonFill = !buttonFill
+            }
         )
     }
 }

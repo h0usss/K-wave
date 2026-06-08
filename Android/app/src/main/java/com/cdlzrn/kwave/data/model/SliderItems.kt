@@ -11,6 +11,7 @@ data class ShopCardItem(
     val name: String = "Aboba",
     val currency: Currency = Currency.RUB,
     val imageResId: Int = R.drawable.ic_launcher_background,
+    val sellerId: Long = 0L,
 ): SliderItem
 
 data class CartItem(

@@ -89,6 +89,7 @@ class ShopHomeViewModel: ViewModel() {
         getAllProducts()
             .map { productList ->
                 productList.groupBy { it.sellerName }.map { (productName, productsInGroup) ->
+                    val sellerId = productsInGroup.first().sellerId
                     SliderConfig(
                         label = productName,
                         isHaveButton = true,
@@ -99,7 +100,7 @@ class ShopHomeViewModel: ViewModel() {
                                 name = productData.name,
                                 currency = productData.currency,
                                 imageResId = productData.image,
-
+                                sellerId = productData.sellerId,
                             )
                         },
                     )

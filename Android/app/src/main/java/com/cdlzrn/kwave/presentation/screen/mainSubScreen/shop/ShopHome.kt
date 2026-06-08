@@ -50,6 +50,7 @@ fun ShopHome(
     navToSearch: () -> Unit,
     navToMyPurchase: () -> Unit,
     navToReview: (Long) -> Unit,
+    navToShopBySeller: (sellerName: String, sellerId: Long) -> Unit,
     setShowOops: (Boolean) -> Unit,
     viewModel: ShopHomeViewModel = viewModel<ShopHomeViewModel>(),
 ) {
@@ -123,9 +124,13 @@ fun ShopHome(
 
         if (productIdInCart != null && shopConfigs != null) {
             items(shopConfigs) { config ->
+                val sellerId = config.items.firstOrNull()?.sellerId ?: 0L
                 RowSlider(
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                    config = config
+                    config = config,
+                    onButtonClick = {
+                        if (sellerId != 0L) navToShopBySeller(config.label, sellerId)
+                    }
                 ) { item ->
                     ShopCard(
                         data = item,

@@ -42,6 +42,12 @@ object ShopActivities:ScreensRoutes
 object ShopHome:ScreensRoutes
 
 @Serializable
+data class ShopBySeller(
+    val sellerId: Long,
+    val sellerName: String
+):ScreensRoutes
+
+@Serializable
 data class ShopProduct(
     val productId: Long
 ):ScreensRoutes
