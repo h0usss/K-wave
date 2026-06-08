@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.ShopCardItem
 import com.cdlzrn.kwave.presentation.theme.ui.Black10
@@ -56,12 +57,12 @@ fun ShopProfileCard(
                 onProductClick(data.id)
             },
         ){
-            Image(
+            AsyncImage(
+                model = data.imageUri,
                 modifier = Modifier
                     .size(80.dp)
                     .clip(RoundedCornerShape(8.dp))
                 ,
-                painter = painterResource(data.imageResId),
                 contentDescription = "Image",
                 contentScale = ContentScale.Crop
             )

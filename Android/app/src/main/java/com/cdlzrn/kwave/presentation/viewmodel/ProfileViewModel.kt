@@ -195,7 +195,7 @@ class ProfileViewModel: ViewModel() {
                         ShopCardItem(
                             id = artist.id,
                             name = artist.name,
-                            imageResId = artist.image,
+                            imageUri = artist.image,
                             price = artist.price,
                             currency = artist.currency,
                         )
@@ -248,7 +248,7 @@ class ProfileViewModel: ViewModel() {
                 ShopCardItem(
                     id = item.id,
                     name = item.name,
-                    imageResId = item.image,
+                    imageUri = item.image,
                     price = item.price,
                     currency = item.currency,
                 )

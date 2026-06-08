@@ -4,7 +4,7 @@ import com.cdlzrn.kwave.data.enums.Currency
 
 data class ProductInCartData(
     val id: Long,
-    val image: Int,
+    val image: String,
     val price: Int,
     val name: String,
     val currency: Currency,

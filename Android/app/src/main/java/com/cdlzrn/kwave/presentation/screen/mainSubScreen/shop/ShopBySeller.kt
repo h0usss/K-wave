@@ -94,7 +94,7 @@ fun ShopBySeller(
                                 price = product.price,
                                 name = product.name,
                                 currency = product.currency,
-                                imageResId = product.image,
+                                imageUri = product.image,
                             ),
                             inCart = inCart,
                             onCardClick = { navToProduct(product.id) },

@@ -16,6 +16,9 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface PostDao {
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertPost(post: PostEntity)
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAll(posts: List<PostEntity>)
 
@@ -42,6 +45,7 @@ interface PostDao {
             
         WHERE p.author_id = :userId
         GROUP BY p.id, u.id
+        ORDER BY p.date_of_publication DESC
     """)
     fun getPostsByUser(userId: Long, currentUserId: Long): Flow<List<PostData>>
 
@@ -116,6 +120,7 @@ interface PostDao {
         LEFT JOIN comment AS c ON c.comment_target_id = p.id AND c.comment_target_type = "POST"
         WHERE b.user_id = :userId
         GROUP BY p.id, u.id
+        ORDER BY b.created_at DESC
     """)
     fun getBookmarkedPostsByUser(userId: Long): Flow<List<PostData>>
 
@@ -232,6 +237,7 @@ interface PostDao {
         LEFT JOIN comment AS c ON c.comment_target_id = p.id AND c.comment_target_type = "POST"
         WHERE r.user_id = :userId
         GROUP BY p.id, u.id
+        ORDER BY r.created_at DESC
     """)
     fun getRepostedPostsByUser(userId: Long): Flow<List<PostData>>
 }

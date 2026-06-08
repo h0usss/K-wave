@@ -97,3 +97,9 @@ data class PrivacyDetail(
 
 @Serializable
 object Notifications:ScreensRoutes
+
+@Serializable
+object PostCreate:ScreensRoutes
+
+@Serializable
+object ProductCreate:ScreensRoutes

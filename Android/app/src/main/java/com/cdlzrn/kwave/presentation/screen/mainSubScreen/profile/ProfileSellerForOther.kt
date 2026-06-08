@@ -85,7 +85,7 @@ fun ProfileSellerForOther(
         ShopCardItem(
             id = item.id,
             name = item.name,
-            imageResId = item.image,
+                imageUri = item.image,
             price = item.price,
             currency = item.currency,
         )

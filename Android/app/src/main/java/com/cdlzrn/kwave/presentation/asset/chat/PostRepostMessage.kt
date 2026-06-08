@@ -2,7 +2,6 @@ package com.cdlzrn.kwave.presentation.asset.chat
 
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -115,9 +113,9 @@ fun PostRepostMessage(
             contentPadding = PaddingValues(start = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            items(post.images, key = { it }) { imageRes ->
-                Image(
-                    painter = painterResource(id = imageRes),
+            items(post.images, key = { it }) { imageUrl ->
+                AsyncImage(
+                    model = imageUrl,
                     contentDescription = null,
                     modifier = Modifier
                 .fillParentMaxWidth(fraction = if (post.images.size == 1) 1f else 0.90f)

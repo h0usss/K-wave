@@ -71,7 +71,7 @@ import kotlin.random.Random
         PostBookmarkEntity::class,
         PostRepostEntity::class,
         PrivacySettingsEntity::class],
-    version = 3,
+    version = 1,
     exportSchema = false
 )
 abstract class AppDataBase: RoomDatabase() {
@@ -148,8 +148,8 @@ suspend fun populateDatabase(
 ) {
     val usersIds: List<Long> = fillUsers(context, userDao)
     fillPrivacySettings(privacySettingsDao, usersIds)
-    val productIds = fillProducts(productDao, usersIds)
-    fillPosts(postDao, usersIds)
+    val productIds = fillProducts(context, productDao, usersIds)
+    fillPosts(context, postDao, usersIds)
     fillFollows(followDao, usersIds)
     fillMessages(messageDao, usersIds)
     fillPurchases(purchaseDao, usersIds, productIds)
@@ -201,7 +201,7 @@ private suspend fun fillReviews(reviewDao: ReviewDao, userIds: List<Long>, produ
                     productId = productId,
                     rating = Random.nextInt(4, 6),
                     text = texts.random(),
-                    photos = listOf(R.drawable.merch_0.toString(), R.drawable.merch_5.toString()).shuffled().take(Random.nextInt(0, 3)),
+                    photos = emptyList(),
                     dateOfPublication = LocalDateTime.now().minusDays(Random.nextLong(0, 5))
                 )
             )
@@ -372,6 +372,7 @@ private suspend fun fillUsers(context: Context, userDao: UserDao): List<Long> {
 
 @RequiresApi(Build.VERSION_CODES.O)
 private suspend fun fillProducts(
+    context: Context,
     productDao: ProductDao,
     userIds: List<Long>
 ): List<Long> {
@@ -381,16 +382,30 @@ private suspend fun fillProducts(
         "Ateez брелок", "Ateez открытка", "Ateez шоппер", "Ateez брелок", "Ateez карта Ёсан"
     )
 
-    val image = listOf(
+    val imageResIds = listOf(
         R.drawable.merch_0, R.drawable.merch_5, R.drawable.merch_4, R.drawable.merch_6, R.drawable.merch_7,
         R.drawable.merch_8, R.drawable.merch_9, R.drawable.merch_10, R.drawable.merch_11, R.drawable.merch_12,
         R.drawable.merch_13, R.drawable.merch_14, R.drawable.merch_15, R.drawable.merch_16, R.drawable.merch_17,
     )
 
-    val initialProducts = image.indices.map { i ->
+    val merchDir = java.io.File(context.filesDir, "merchandise").also { it.mkdirs() }
+
+    val imageUris = imageResIds.mapIndexed { index, resId ->
+        val file = java.io.File(merchDir, "merch_$index.png")
+        if (!file.exists()) {
+            context.resources.openRawResource(resId).use { input ->
+                file.outputStream().use { output ->
+                    input.copyTo(output)
+                }
+            }
+        }
+        file.absolutePath
+    }
+
+    val initialProducts = imageUris.indices.map { i ->
         ProductEntity(
             name = name[i],
-            image = image[i],
+            image = imageUris[i],
             price = 1000,
             currency = Currency.RUB,
             description = "Описание товара '${name[i]}'",
@@ -404,12 +419,27 @@ private suspend fun fillProducts(
 
 @RequiresApi(Build.VERSION_CODES.O)
 private suspend fun fillPosts(
+    context: Context,
     postDao: PostDao,
     userIds: List<Long>
 ) {
+    val postResIds = listOf(R.drawable.post_0, R.drawable.post_1)
+    val postsDir = java.io.File(context.filesDir, "posts").also { it.mkdirs() }
+    val postUris = postResIds.mapIndexed { index, resId ->
+        val file = java.io.File(postsDir, "post_$index.png")
+        if (!file.exists()) {
+            context.resources.openRawResource(resId).use { input ->
+                file.outputStream().use { output ->
+                    input.copyTo(output)
+                }
+            }
+        }
+        file.absolutePath
+    }
+
     val initialPosts = listOf(
         PostEntity(
-            image = listOf(R.drawable.post_1),
+            image = listOf(postUris[1]),
             likesCount = 8,
             repostsCount = 5,
             description = "Are You Sure?! уже доступен с английскими и русскими авто субтитрами. Ссылки для скачивания добавлены в раздел для донатов.\n" +
@@ -420,7 +450,7 @@ private suspend fun fillPosts(
             authorId = userIds[22]
         ),
         PostEntity(
-            image = listOf(R.drawable.post_0, R.drawable.post_1),
+            image = listOf(postUris[0], postUris[1]),
             likesCount = 12,
             repostsCount = 12,
             description = "Обновление Instagram Bazaar Korea:\n\nДжин в интервью -\n\nОн рисует букву \"V\" своими длинными пальцами и улыбается, как мальчик, но когда съемки начинаются всерьез, он возвращается к лицу красивого взрослого мужчины, как будто этого никогда раньше не случалось. Между игривостью и серьезностью. Когда-то я думал, что истинное сердце Джина находится где-то между этими двумя. Эта мысль была ошибочной. Оба были Джинами.\n\nГлавный герой сентябрьского номера Bazaar, наполненное душой интервью и фото Джина находятся в сентябрьском номере.",
@@ -428,7 +458,7 @@ private suspend fun fillPosts(
             authorId = userIds[22]
         ),
         PostEntity(
-            image = listOf(R.drawable.post_0),
+            image = listOf(postUris[0]),
             likesCount = 3,
             repostsCount = 1,
             description = "Новая коллекция уже в магазине! Заходите выбирать 🎵",

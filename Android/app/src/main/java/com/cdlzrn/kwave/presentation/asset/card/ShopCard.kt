@@ -1,6 +1,5 @@
 package com.cdlzrn.kwave.presentation.asset.card
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,13 +20,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.cdlzrn.kwave.R
+import coil.compose.AsyncImage
 import com.cdlzrn.kwave.data.enums.Currency
 import com.cdlzrn.kwave.data.model.ShopCardItem
 import com.cdlzrn.kwave.presentation.asset.GradientButton
@@ -69,12 +67,12 @@ fun ShopCard(
             Box(
                 contentAlignment = Alignment.TopEnd
             ){
-                Image(
+                AsyncImage(
+                    model = data.imageUri,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(131.dp)
                         .clip(RoundedCornerShape(8.dp)),
-                    painter = painterResource(data.imageResId),
                     contentDescription = data.name,
                     contentScale = ContentScale.FillWidth
                 )
@@ -129,7 +127,7 @@ private fun Preview() {
     ShopCard(
         onCardClick = {},
         data = ShopCardItem(
-        1, 9999, "Abobus", Currency.RUB, R.drawable.ic_launcher_background,
+        1, 9999, "Abobus", Currency.RUB, "",
         ),
         inCart = true,
         onBuyClick = {d, b -> true}

@@ -121,7 +121,7 @@ class ProfileSellerForOtherViewModel : ViewModel() {
                         ShopCardItem(
                             id = product.id,
                             name = product.name,
-                            imageResId = product.image,
+                            imageUri = product.image,
                             price = product.price,
                             currency = product.currency,
                         )

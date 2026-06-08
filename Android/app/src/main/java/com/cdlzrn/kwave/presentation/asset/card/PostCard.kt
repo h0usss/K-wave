@@ -133,9 +133,9 @@ fun PostCard(
                 contentPadding = PaddingValues(start = 16.dp, end = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                items(data.images, key = { it }) { imageRes ->
-                    Image(
-                        painter = painterResource(imageRes),
+                items(data.images, key = { it }) { imageUrl ->
+                    AsyncImage(
+                        model = imageUrl,
                         contentDescription = null,
                         modifier =                 Modifier
                             .fillParentMaxWidth(fraction = if (data.images.size == 1) 1f else 0.90f)

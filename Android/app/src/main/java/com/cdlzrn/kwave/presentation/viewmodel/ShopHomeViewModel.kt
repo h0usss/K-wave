@@ -99,7 +99,7 @@ class ShopHomeViewModel: ViewModel() {
                                 price = productData.price,
                                 name = productData.name,
                                 currency = productData.currency,
-                                imageResId = productData.image,
+                                imageUri = productData.image,
                                 sellerId = productData.sellerId,
                             )
                         },

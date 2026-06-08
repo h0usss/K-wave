@@ -116,7 +116,7 @@ class HomeViewModel: ViewModel() {
                             price = product.price,
                             name = product.name,
                             currency = product.currency,
-                            imageResId = product.image
+                            imageUri = product.image
                         )
                     }
                 )

@@ -50,7 +50,7 @@ class FillCartViewModel: ViewModel() {
                         price = product.price,
                         name = product.name,
                         currency = product.currency,
-                        imageResId = product.image,
+                        imageUri = product.image,
                         countInCart = product.countInCart,
                         deliveryPrice = product.deliveryPrice,
                         isSelected = product.isSelected,

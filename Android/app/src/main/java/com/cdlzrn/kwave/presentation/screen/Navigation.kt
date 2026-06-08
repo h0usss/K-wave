@@ -46,6 +46,8 @@ import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileSellerForOther
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileUserForOther
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.UserEditScreen
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.createPost.PostCreateScreen
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.createPost.ProductCreateScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.search.SearchScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.ShopBySeller
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop.ShopHome
@@ -97,7 +99,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
             imageUnselected = painterResource(R.drawable.profile_unselected),
             label = "Профиль",
             route = Profile,
-            selectedRoutes = listOf(Profile::class, UserEdit::class, Privacy::class, PrivacyDetail::class, Notifications::class)
+            selectedRoutes = listOf(Profile::class, UserEdit::class, Privacy::class, PrivacyDetail::class, Notifications::class, PostCreate::class, ProductCreate::class)
         ),
     )
 
@@ -329,6 +331,12 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                     navToNotifications = {
                                         navController.navigate(Notifications)
                                     },
+                                    navToPostCreate = {
+                                        navController.navigate(PostCreate)
+                                    },
+                                    navToProductCreate = {
+                                        navController.navigate(ProductCreate)
+                                    },
                                     setVisibleBottomBar = { isBottomNavBarShow = it }
                                 )
                             }
@@ -363,6 +371,18 @@ fun Navigation( modifier: Modifier = Modifier ) {
                             composable<Notifications> {
                                 isBottomNavBarShow = false
                                 NotificationsScreen(
+                                    navToBack = { navController.popBackStack() }
+                                )
+                            }
+                            composable<PostCreate> {
+                                isBottomNavBarShow = false
+                                PostCreateScreen(
+                                    navToBack = { navController.popBackStack() }
+                                )
+                            }
+                            composable<ProductCreate> {
+                                isBottomNavBarShow = false
+                                ProductCreateScreen(
                                     navToBack = { navController.popBackStack() }
                                 )
                             }

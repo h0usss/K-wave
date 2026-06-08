@@ -1,6 +1,7 @@
 package com.cdlzrn.kwave.data.repository
 
 import com.cdlzrn.kwave.data.dao.ProductDao
+import com.cdlzrn.kwave.data.entity.ProductEntity
 import com.cdlzrn.kwave.data.mapper.toProductData
 import com.cdlzrn.kwave.data.model.ProductData
 import com.cdlzrn.kwave.data.model.ProductForShopData
@@ -11,6 +12,11 @@ import kotlinx.coroutines.flow.map
 class ProductRepository(
     private val productDao: ProductDao
 ) {
+
+    suspend fun insert(product: ProductEntity): Long {
+        val ids = productDao.insertAll(listOf(product))
+        return ids.firstOrNull() ?: -1L
+    }
 
     fun getAllProductsForShop(): Flow<List<ProductForShopData>>{
         return productDao.getAllProductsForShop()

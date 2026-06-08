@@ -26,7 +26,8 @@ interface ProductDao {
             p.currency AS currency,
             p.description AS description,
             p.delivery_price AS deliveryPrice,
-            p.day_before_delivery AS dayBeforeDelivery
+            p.day_before_delivery AS dayBeforeDelivery,
+            p.delivery_description AS deliveryDescription
         FROM product AS p
         WHERE p.id = :productId
     """)

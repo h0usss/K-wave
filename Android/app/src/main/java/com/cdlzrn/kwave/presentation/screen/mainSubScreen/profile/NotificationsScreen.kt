@@ -2,7 +2,6 @@ package com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile
 
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.HorizontalDivider
@@ -40,13 +38,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cdlzrn.kwave.Graph
 import com.cdlzrn.kwave.R
+import com.cdlzrn.kwave.presentation.asset.CustomSwitch
 import com.cdlzrn.kwave.presentation.asset.GradientButton
 import com.cdlzrn.kwave.presentation.asset.TextField
 import com.cdlzrn.kwave.presentation.theme.ui.Black10
 import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.ErrorText
 import com.cdlzrn.kwave.presentation.theme.ui.Inter
-import com.cdlzrn.kwave.presentation.theme.ui.Purple
 import com.cdlzrn.kwave.presentation.utils.inputTransformation.passwordInputTransformation
 import com.cdlzrn.kwave.presentation.utils.outputTransformation.passwordOutputTransformation
 import kotlinx.coroutines.launch
@@ -436,29 +434,3 @@ private fun ToggleRow(
     }
 }
 
-@Composable
-private fun CustomSwitch(
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    val trackColor by animateColorAsState(
-        targetValue = if (checked) Purple else Color(0xFFE0E0E0),
-        label = "trackColor"
-    )
-    Box(
-        modifier = Modifier
-            .size(width = 40.dp, height = 20.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(trackColor)
-            .clickable { onCheckedChange(!checked) },
-        contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart
-    ) {
-        Box(
-            modifier = Modifier
-                .padding(3.dp)
-                .size(14.dp)
-                .clip(CircleShape)
-                .background(Color.White)
-        )
-    }
-}

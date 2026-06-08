@@ -75,6 +75,7 @@ fun ProfileSellerForSelf(
     navToEditProfile: () -> Unit = {},
     navToPrivacy: () -> Unit = {},
     navToNotifications: () -> Unit = {},
+    onPlusClick: () -> Unit = {},
     viewModel: ProfileViewModel = viewModel()
 ) {
     val userState by viewModel.userState.collectAsStateWithLifecycle()
@@ -108,7 +109,8 @@ fun ProfileSellerForSelf(
             item {
                 Header(
                     username = user.nickName,
-                    onMenuClick = { showMenu = true }
+                    onMenuClick = { showMenu = true },
+                    onPlusClick = onPlusClick
                 )
             }
 
@@ -401,6 +403,7 @@ private fun Header(
     modifier: Modifier = Modifier,
     username: String,
     onMenuClick: () -> Unit = {},
+    onPlusClick: () -> Unit = {},
 ) {
     Row(
         modifier = modifier
@@ -412,7 +415,8 @@ private fun Header(
     ) {
         Image(
             painter = painterResource(R.drawable.plus_main_black),
-            contentDescription = "Add"
+            contentDescription = "Add",
+            modifier = Modifier.clickable { onPlusClick() }
         )
         Text(
             text = username,

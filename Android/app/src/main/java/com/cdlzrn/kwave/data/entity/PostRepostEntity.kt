@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
+import java.time.LocalDateTime
 
 @Entity(
     tableName = "post_repost",
@@ -26,5 +27,6 @@ import androidx.room.Index
 )
 data class PostRepostEntity(
     @ColumnInfo(name = "user_id") val userId: Long,
-    @ColumnInfo(name = "post_id") val postId: Long
+    @ColumnInfo(name = "post_id") val postId: Long,
+    @ColumnInfo(name = "created_at") val createdAt: LocalDateTime = LocalDateTime.now()
 )

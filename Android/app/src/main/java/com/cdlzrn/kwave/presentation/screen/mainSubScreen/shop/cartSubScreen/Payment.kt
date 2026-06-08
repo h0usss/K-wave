@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.enums.Currency
 import com.cdlzrn.kwave.data.model.PaymentMethod
@@ -359,11 +360,11 @@ fun ProductDeliveryInfo(
         Row(
             modifier = modifier.background(Color.White),
         ) {
-            Image(
+            AsyncImage(
+                model = product.image,
                 modifier = Modifier
                     .size(80.dp)
                     .clip(RoundedCornerShape(12.dp)),
-                painter = painterResource(product.image),
                 contentDescription = product.name,
                 contentScale = ContentScale.Crop
             )

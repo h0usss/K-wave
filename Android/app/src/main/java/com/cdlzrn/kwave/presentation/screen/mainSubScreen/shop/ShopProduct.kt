@@ -105,12 +105,12 @@ fun ShopProduct(
                     modifier = Modifier.padding(horizontal = 16.dp),
                 ) {
                     if (product != null) {
-                        Image(
+                        AsyncImage(
+                            model = product.image,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(358.dp)
                                 .clip(RoundedCornerShape(8.dp)),
-                            painter = painterResource(product.image),
                             contentDescription = product.name,
                             contentScale = ContentScale.Crop
                         )
@@ -193,7 +193,7 @@ fun ShopProduct(
                         )
                         Text(
                             modifier = Modifier.padding(top = 16.dp),
-                            text = "Доставка доступна через Яндекс.Доставка и Почту России.\nПриблизительная стоимость доставки 200 рублей",
+                            text = product?.deliveryDescription ?: "",
                             color = Black80,
                             fontSize = 14.sp,
                             fontFamily = Gilroy,

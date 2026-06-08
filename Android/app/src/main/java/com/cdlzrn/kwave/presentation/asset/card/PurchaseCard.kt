@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.enums.Currency
 import com.cdlzrn.kwave.data.model.PurchaseItemData
@@ -45,12 +46,12 @@ fun PurchaseCard(
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.Start
     ) {
-        Image(
+        AsyncImage(
+            model = data.image,
             modifier = Modifier
                 .fillMaxWidth()
                 .size(140.dp)
                 .clip(RoundedCornerShape(8.dp)),
-            painter = painterResource(data.image),
             contentDescription = data.name,
             contentScale = ContentScale.Crop
         )
@@ -100,7 +101,7 @@ private fun PreviewFull() {
             name = "Портрет Тэхёна",
             price = 123,
             currency = Currency.RUB,
-            image = R.drawable.merch_0,
+            image = "",
             rating = 4,
         )
     )

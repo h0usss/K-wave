@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.enums.Currency
 import com.cdlzrn.kwave.data.model.CartItem
@@ -300,7 +301,8 @@ private fun ProductCard(
                 checked = checked,
                 onCheckedChange = { onClickCheckbox() }
             )
-            Image(
+            AsyncImage(
+                model = product.imageUri,
                 modifier = Modifier
                     .padding(start = 12.dp)
                     .size(80.dp)
@@ -308,7 +310,6 @@ private fun ProductCard(
                     .clickable {
                         onClickToProduct()
                     },
-                painter = painterResource(product.imageResId),
                 contentDescription = product.name,
                 contentScale = ContentScale.Crop
             )
@@ -420,7 +421,7 @@ private fun Total(
 @Composable
 private fun Preview() {
     ProductCard(
-        product = CartItem(countInCart = 1, deliveryPrice = 0, isSelected = true, id = 0, price = 0, name = "", currency = Currency.RUB, imageResId = 0, sellerName = ""),
+        product = CartItem(countInCart = 1, deliveryPrice = 0, isSelected = true, id = 0, price = 0, name = "", currency = Currency.RUB, imageUri = "", sellerName = ""),
         checked = true,
         onClickToProduct = {},
         onClickCheckbox = {}

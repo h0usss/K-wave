@@ -243,8 +243,8 @@ private fun PostRepostPreview(post: PostData) {
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Image(
-            painter = painterResource(id = post.images.first()),
+        AsyncImage(
+            model = post.images.first(),
             contentDescription = null,
             modifier = Modifier
                 .size(48.dp)
@@ -295,7 +295,7 @@ private fun Preview() {
         post = PostData(
             id = 1L,
             description = "Тестовый пост",
-            images = listOf(R.drawable.avatar_0),
+            images = listOf(""),
             time = LocalDateTime.now(),
             authorName = "Тася",
             authorAvatarUri = null

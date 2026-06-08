@@ -97,12 +97,12 @@ fun ReviewPurchase(
                     contentDescription = "Back"
                 )
                 product?.let {
-                    Image(
+                    AsyncImage(
+                        model = it.image,
                         modifier = Modifier
                             .padding(start = 5.dp)
                             .size(40.dp)
                             .clip(RoundedCornerShape(8.dp)),
-                        painter = painterResource(it.image),
                         contentDescription = null,
                         contentScale = ContentScale.Crop
                     )

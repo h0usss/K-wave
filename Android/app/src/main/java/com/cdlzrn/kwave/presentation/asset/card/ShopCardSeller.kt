@@ -1,6 +1,5 @@
 package com.cdlzrn.kwave.presentation.asset.card
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,10 +16,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.cdlzrn.kwave.data.model.ShopCardItem
 import com.cdlzrn.kwave.presentation.asset.GradientButton
 import com.cdlzrn.kwave.presentation.theme.ui.Black100
@@ -45,12 +44,12 @@ fun ShopCardSeller(
             .clickable { onCardClick() },
         horizontalAlignment = Alignment.Start
     ) {
-        Image(
+        AsyncImage(
+            model = data.imageUri,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(160.dp)
                 .clip(RoundedCornerShape(8.dp)),
-            painter = painterResource(data.imageResId),
             contentDescription = data.name,
             contentScale = ContentScale.Crop
         )
