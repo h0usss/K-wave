@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -31,6 +32,7 @@ fun ShopCardSeller(
     modifier: Modifier = Modifier,
     data: ShopCardItem,
     inCart: Boolean = false,
+    isDark: Boolean = false,
     onCardClick: () -> Unit = {},
     onAddToCartClick: (Long) -> Unit = {},
     onRemoveFromCartClick: (Long) -> Unit = {},
@@ -56,7 +58,7 @@ fun ShopCardSeller(
         Text(
             modifier = Modifier.padding(top = 8.dp),
             text = data.name,
-            color = Black80,
+            color = if (isDark) Color.White else Black80,
             fontSize = 14.sp,
             fontFamily = Inter,
             fontWeight = FontWeight.Normal,
@@ -65,7 +67,7 @@ fun ShopCardSeller(
         Text(
             modifier = Modifier.padding(top = 4.dp),
             text = data.price.toString() + data.currency.symbol,
-            color = Black100,
+            color = if (isDark) Color.White else Black100,
             fontSize = 16.sp,
             fontFamily = Inter,
             fontWeight = FontWeight.SemiBold

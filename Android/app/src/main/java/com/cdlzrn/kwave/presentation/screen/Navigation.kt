@@ -120,6 +120,11 @@ fun Navigation( modifier: Modifier = Modifier ) {
     val navToArtist: (Long) -> Unit = { userId ->
         navController.navigate(com.cdlzrn.kwave.presentation.screen.ArtistCard(userId = userId))
     }
+    val navToArtistFromCard: (Long) -> Unit = { userId ->
+        navController.navigate(com.cdlzrn.kwave.presentation.screen.ArtistCard(userId = userId)) {
+            popUpTo<com.cdlzrn.kwave.presentation.screen.ArtistCard> { inclusive = true }
+        }
+    }
     var isBottomNavBarShow by remember { mutableStateOf( false ) }
 
     var isShowOops by remember { mutableStateOf(false) }
@@ -414,7 +419,8 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                 isBottomNavBarShow = false
                                 ArtistCardScreen(
                                     userId = userId,
-                                    navToBack = { navController.popBackStack() }
+                                    navToBack = { navController.popBackStack() },
+                                    navToArtist = navToArtistFromCard
                                 )
                             }
                             composable<SellerProfile> {

@@ -63,7 +63,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.ArtistMemberData
+import com.cdlzrn.kwave.data.model.PostData
+import com.cdlzrn.kwave.data.model.ProductForShopData
+import com.cdlzrn.kwave.data.model.ShopCardItem
 import com.cdlzrn.kwave.data.model.UserData
+import com.cdlzrn.kwave.presentation.asset.card.PostCard
+import com.cdlzrn.kwave.presentation.asset.card.ShopCardSeller
 import com.cdlzrn.kwave.presentation.theme.ui.BlackBlue
 import com.cdlzrn.kwave.presentation.theme.ui.DarkBlue
 import com.cdlzrn.kwave.presentation.theme.ui.Inter
@@ -78,6 +83,7 @@ import kotlin.math.abs
 fun ArtistCardScreen(
     userId: Long,
     navToBack: () -> Unit,
+    navToArtist: (Long) -> Unit,
     viewModel: ArtistCardViewModel = viewModel(),
 ) {
     val userFlow = remember(viewModel, userId) { viewModel.getUserFlow(userId) }
@@ -92,6 +98,12 @@ fun ArtistCardScreen(
 
     val membersFlow = remember(viewModel, userId) { viewModel.getMembers(userId) }
     val members by membersFlow.collectAsStateWithLifecycle(initialValue = emptyList())
+
+    val postsFlow = remember(viewModel, userId) { viewModel.getUserPosts(userId) }
+    val posts by postsFlow.collectAsStateWithLifecycle(initialValue = emptyList())
+
+    val productsFlow = remember(viewModel, userId) { viewModel.getUserProducts(userId) }
+    val products by productsFlow.collectAsStateWithLifecycle(initialValue = emptyList())
 
     var selectedTabIndex by remember { mutableIntStateOf(0) }
     var showDescriptionPopup by remember { mutableStateOf(false) }
@@ -129,10 +141,11 @@ fun ArtistCardScreen(
                     members = members,
                     otherArtists = otherArtists,
                     onShowAllDescription = { showDescriptionPopup = true },
-                    onMemberClick = { selectedMemberPopup = it }
+                    onMemberClick = { selectedMemberPopup = it },
+                    onArtistClick = navToArtist
                 )
-                1 -> PlaceholderTab("Посты")
-                2 -> PlaceholderTab("Магазин")
+                1 -> PostsTab(posts = posts)
+                2 -> ShopTab(products = products)
             }
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -313,6 +326,7 @@ private fun AboutArtistTab(
     otherArtists: List<UserData>,
     onShowAllDescription: () -> Unit,
     onMemberClick: (ArtistMemberData) -> Unit,
+    onArtistClick: (Long) -> Unit,
 ) {
     Column(
         modifier = Modifier.padding(16.dp)
@@ -328,7 +342,7 @@ private fun AboutArtistTab(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
-        FansAlsoLikeSection(artists = otherArtists)
+        FansAlsoLikeSection(artists = otherArtists, onArtistClick = onArtistClick)
     }
 }
 
@@ -434,7 +448,7 @@ private fun MembersSection(members: List<ArtistMemberData>, onMemberClick: (Arti
 }
 
 @Composable
-private fun FansAlsoLikeSection(artists: List<UserData>) {
+private fun FansAlsoLikeSection(artists: List<UserData>, onArtistClick: (Long) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -456,6 +470,7 @@ private fun FansAlsoLikeSection(artists: List<UserData>) {
         ) {
             items(artists) { artist ->
                 Column(
+                    modifier = Modifier.clickable { onArtistClick(artist.id) },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(
@@ -490,19 +505,62 @@ private fun FansAlsoLikeSection(artists: List<UserData>) {
 }
 
 @Composable
-private fun PlaceholderTab(text: String) {
-    Box(
+private fun PostsTab(posts: List<PostData>) {
+    Column(
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        posts.forEach { post ->
+            PostCard(
+                modifier = Modifier.fillMaxWidth(),
+                data = post,
+                isDark = true,
+                onLikeClick = { },
+                onBookmarkClick = { },
+                onRepostClick = { }
+            )
+        }
+    }
+}
+
+@Composable
+private fun ShopTab(products: List<ProductForShopData>) {
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(200.dp)
-            .background(DarkBlue),
-        contentAlignment = Alignment.Center
+            .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 20.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(DarkBlue)
+            .padding(start = 16.dp, top = 20.dp, end = 16.dp, bottom = 4.dp)
     ) {
-        Text(
-            text = text,
-            color = Color.White.copy(alpha = 0.5f),
-            fontSize = 16.sp
-        )
+        products.chunked(2).forEach { rowItems ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                rowItems.forEach { product ->
+                    ShopCardSeller(
+                        modifier = Modifier.weight(1f),
+                        data = ShopCardItem(
+                            id = product.id,
+                            price = product.price,
+                            name = product.name,
+                            currency = product.currency,
+                            imageUri = product.image,
+                        ),
+                        isDark = true,
+                        inCart = false,
+                        onCardClick = { },
+                        onAddToCartClick = { },
+                        onRemoveFromCartClick = { }
+                    )
+                }
+                if (rowItems.size < 2) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+        }
     }
 }
 

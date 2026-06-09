@@ -37,7 +37,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,6 +44,7 @@ import coil.compose.AsyncImage
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.PostData
 import com.cdlzrn.kwave.presentation.theme.ui.Black10
+import com.cdlzrn.kwave.presentation.theme.ui.DarkBlue
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Gray100
 import com.cdlzrn.kwave.presentation.theme.ui.Gray70
@@ -55,6 +55,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.RobotoMono
 fun PostCard(
     modifier: Modifier = Modifier,
     data: PostData,
+    isDark: Boolean = false,
     onLikeClick: () -> Unit = {},
     onBookmarkClick: () -> Unit = {},
     onRepostClick: () -> Unit = {},
@@ -68,16 +69,21 @@ fun PostCard(
         easing = FastOutSlowInEasing
     )
 
+    val bgColor = if (isDark) DarkBlue else Color.White
+    val textColor = if (isDark) Color.White else Gray100
+    val secondaryTextColor = if (isDark) Color.White.copy(alpha = 0.7f) else Gray70
+    val borderColor = if (isDark) DarkBlue else Black10
+
     Box(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .border(
                 width = 1.dp,
-                color = Black10,
+                color = borderColor,
                 shape = RoundedCornerShape(16.dp)
             )
-            .background(Color.White)
+            .background(bgColor)
     ) {
         Column(
             modifier = Modifier
@@ -90,14 +96,16 @@ fun PostCard(
             Header(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
                 data = data,
-                onUserClick = onUserClick
+                onUserClick = onUserClick,
+                textColor = textColor,
+                secondaryTextColor = secondaryTextColor
             )
             Text(
                 modifier = Modifier
                     .padding(start = 16.dp, end = 16.dp, bottom = 4.dp)
                     .animateContentSize(animationSpec = contentSizeAnimate),
                 text = data.description,
-                color = Gray100,
+                color = textColor,
                 fontSize = 14.sp,
                 fontFamily = Gilroy,
                 fontWeight = FontWeight.Light,
@@ -122,7 +130,9 @@ fun PostCard(
                     fontWeight = FontWeight.Light,
                 )
             } else {
-                Box(modifier = Modifier.height(14.dp).padding(horizontal = 16.dp, ))
+                Box(modifier = Modifier
+                    .height(14.dp)
+                    .padding(horizontal = 16.dp))
             }
 
             LazyRow(
@@ -137,7 +147,7 @@ fun PostCard(
                     AsyncImage(
                         model = imageUrl,
                         contentDescription = null,
-                        modifier =                 Modifier
+                        modifier = Modifier
                             .fillParentMaxWidth(fraction = if (data.images.size == 1) 1f else 0.90f)
                             .fillParentMaxHeight()
                             .clip(RoundedCornerShape(4.dp)),
@@ -157,7 +167,9 @@ fun PostCard(
                 isBookmarked = data.isBookmarked,
                 onLikeClick = onLikeClick,
                 onBookmarkClick = onBookmarkClick,
-                onRepostClick = onRepostClick
+                onRepostClick = onRepostClick,
+                textColor = secondaryTextColor,
+                isDark = isDark
             )
         }
     }
@@ -167,7 +179,9 @@ fun PostCard(
 private fun Header(
     modifier: Modifier = Modifier,
     data: PostData,
-    onUserClick: () -> Unit = {}
+    onUserClick: () -> Unit = {},
+    textColor: Color = Gray100,
+    secondaryTextColor: Color = Gray70,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -192,14 +206,14 @@ private fun Header(
         ) {
             Text(
                 text = data.authorName,
-                color = Gray100,
+                color = textColor,
                 fontSize = 16.sp,
                 fontFamily = Gilroy,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
                 text = "5 Мая, 16:00",
-                color = Gray70,
+                color = secondaryTextColor,
                 fontSize = 12.sp,
                 fontFamily = RobotoMono,
                 fontWeight = FontWeight.Light
@@ -219,12 +233,14 @@ private fun Footer(
     onLikeClick: () -> Unit,
     onBookmarkClick: () -> Unit,
     onRepostClick: () -> Unit,
+    textColor: Color = Gray70,
+    isDark: Boolean,
 ) {
     val textStyle = TextStyle(
         fontSize = 12.sp,
         fontFamily = Gilroy,
         fontWeight = FontWeight.Light,
-        color = Gray70
+        color = textColor
     )
 
     Row(
@@ -242,7 +258,11 @@ private fun Footer(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
-                    painter = painterResource(if (isLiked) R.drawable.red_like else R.drawable.like_main),
+                    painter = painterResource(
+                        if (isLiked) R.drawable.red_like
+                        else if (isDark) R.drawable.like_white
+                        else R.drawable.like_main
+                    ),
                     contentDescription = "Like"
                 )
                 Spacer(modifier = Modifier.width(4.dp))
@@ -258,7 +278,10 @@ private fun Footer(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
-                    painter = painterResource(R.drawable.comment_main),
+                    painter = painterResource(
+                        if (isDark) R.drawable.comment_white
+                        else R.drawable.comment_main
+                    ),
                     contentDescription = "Comment"
                 )
                 Spacer(modifier = Modifier.width(4.dp))
@@ -274,7 +297,10 @@ private fun Footer(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
-                    painter = painterResource(R.drawable.repost_main),
+                    painter = painterResource(
+                        if (isDark) R.drawable.repost_white
+                        else R.drawable.repost_main
+                    ),
                     contentDescription = "Shared"
                 )
                 Spacer(modifier = Modifier.width(4.dp))
@@ -290,24 +316,16 @@ private fun Footer(
                 .padding(8.dp)
         ) {
             Image(
-                painter = painterResource(if (isBookmarked) R.drawable.bookmark_fill else R.drawable.bookmark_main),
+                painter = painterResource(
+                    if (isBookmarked)
+                        if (isDark) R.drawable.bookmark_active_white
+                        else R.drawable.bookmark_fill
+                    else
+                        if (isDark) R.drawable.bookmark_deactive_white
+                        else R.drawable.bookmark_main
+                ),
                 contentDescription = "Bookmark"
             )
         }
     }
-}
-
-@Preview
-@Composable
-private fun Preview() {
-    Footer(
-        countLike = "1",
-        countComment = "2",
-        countRepost = "2",
-        isLiked = false,
-        isBookmarked = false,
-        onLikeClick = {},
-        onBookmarkClick = {},
-        onRepostClick = {}
-    )
 }

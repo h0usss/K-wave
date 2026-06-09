@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import com.cdlzrn.kwave.Graph
 import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.data.model.ArtistMemberData
+import com.cdlzrn.kwave.data.model.PostData
+import com.cdlzrn.kwave.data.model.ProductForShopData
 import com.cdlzrn.kwave.data.model.UserData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -41,5 +43,13 @@ class ArtistCardViewModel : ViewModel() {
 
     fun getMembers(artistId: Long): Flow<List<ArtistMemberData>> {
         return Graph.artistMemberRepository.getMembersByArtistId(artistId)
+    }
+
+    fun getUserPosts(userId: Long): Flow<List<PostData>> {
+        return Graph.postRepository.getPostsByUser(userId, authUserIdLong)
+    }
+
+    fun getUserProducts(userId: Long): Flow<List<ProductForShopData>> {
+        return Graph.productRepository.getActiveProductsForShopByUser(userId)
     }
 }
