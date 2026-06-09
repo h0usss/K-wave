@@ -35,7 +35,8 @@ import com.cdlzrn.kwave.presentation.theme.ui.PurpleText
 fun ShopProfileCard(
     modifier: Modifier = Modifier,
     data: ShopCardItem,
-    onProductClick: (Long) -> Unit = {}
+    onProductClick: (Long) -> Unit = {},
+    onEditClick: (Long) -> Unit = {},
 ) {
     Row(
        modifier = modifier
@@ -88,6 +89,7 @@ fun ShopProfileCard(
             }
         }
         Image(
+            modifier = Modifier.clickable { onEditClick(data.id) },
             painter = painterResource(R.drawable.edit),
             contentDescription = "Edit",
         )

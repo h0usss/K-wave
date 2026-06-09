@@ -102,4 +102,11 @@ object Notifications:ScreensRoutes
 object PostCreate:ScreensRoutes
 
 @Serializable
-object ProductCreate:ScreensRoutes
+data class ProductCreate(
+    val productId: Long = 0L
+):ScreensRoutes
+
+@Serializable
+data class SellerProductDetail(
+    val productId: Long
+):ScreensRoutes

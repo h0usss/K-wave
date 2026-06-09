@@ -16,12 +16,14 @@ import com.cdlzrn.kwave.data.converter.FloatListConverter
 import com.cdlzrn.kwave.data.converter.IntListConverter
 import com.cdlzrn.kwave.data.converter.LocalDateConverter
 import com.cdlzrn.kwave.data.converter.LocalDateTimeConverter
+import com.cdlzrn.kwave.data.converter.ProductStatusConverter
 import com.cdlzrn.kwave.data.converter.StringListConverter
 import com.cdlzrn.kwave.data.dao.CartDao
 import com.cdlzrn.kwave.data.dao.MessageDao
 import com.cdlzrn.kwave.data.dao.PostDao
 import com.cdlzrn.kwave.data.dao.PrivacySettingsDao
 import com.cdlzrn.kwave.data.dao.ProductDao
+import com.cdlzrn.kwave.data.dao.ProductViewDao
 import com.cdlzrn.kwave.data.dao.PurchaseDao
 import com.cdlzrn.kwave.data.dao.ReviewDao
 import com.cdlzrn.kwave.data.dao.UserDao
@@ -35,6 +37,7 @@ import com.cdlzrn.kwave.data.entity.PostLikeEntity
 import com.cdlzrn.kwave.data.entity.PostRepostEntity
 import com.cdlzrn.kwave.data.entity.PrivacySettingsEntity
 import com.cdlzrn.kwave.data.entity.ProductEntity
+import com.cdlzrn.kwave.data.entity.ProductViewEntity
 import com.cdlzrn.kwave.data.entity.PurchaseEntity
 import com.cdlzrn.kwave.data.entity.ReviewEntity
 import com.cdlzrn.kwave.data.entity.UserEntity
@@ -55,7 +58,8 @@ import kotlin.random.Random
     CurrencyConverter::class,
     IntListConverter::class,
     StringListConverter::class,
-    FloatListConverter::class] )
+    FloatListConverter::class,
+    ProductStatusConverter::class] )
 @Database(
     entities = [
         UserEntity::class,
@@ -70,8 +74,9 @@ import kotlin.random.Random
         PostLikeEntity::class,
         PostBookmarkEntity::class,
         PostRepostEntity::class,
-        PrivacySettingsEntity::class],
-    version = 1,
+        PrivacySettingsEntity::class,
+        ProductViewEntity::class],
+    version = 2,
     exportSchema = false
 )
 abstract class AppDataBase: RoomDatabase() {
@@ -79,6 +84,7 @@ abstract class AppDataBase: RoomDatabase() {
     abstract fun postDao(): PostDao
     abstract fun cartDao(): CartDao
     abstract fun productDao(): ProductDao
+    abstract fun productViewDao(): ProductViewDao
     abstract fun followDao(): UserFollowDao
     abstract fun messageDao(): MessageDao
     abstract fun purchaseDao(): PurchaseDao
@@ -402,6 +408,24 @@ private suspend fun fillProducts(
         file.absolutePath
     }
 
+    val deliveryDescriptions = listOf(
+        "Доставка по всей России 3-5 дней",
+        "Отправка в течение 2 дней после заказа",
+        "Доставляем Почтой России и СДЭК",
+        "Бесплатная доставка от 3000₽",
+        "Срок доставки от 3 до 7 дней",
+        "Отправка в день заказа до 15:00",
+        "Доставка по Москве 1-2 дня",
+        "Трекинг-номер высылаем после отправки",
+        "Возможна курьерская доставка",
+        "Отправляем в любой регион РФ",
+        "Доставка 5-10 рабочих дней",
+        "Быстрая доставка по городу",
+        "Отправка в день заказа",
+        "Срок доставки уточняйте в сообщениях",
+        "Доставка в течение недели"
+    )
+
     val initialProducts = imageUris.indices.map { i ->
         ProductEntity(
             name = name[i],
@@ -411,6 +435,7 @@ private suspend fun fillProducts(
             description = "Описание товара '${name[i]}'",
             deliveryPrice = 500,
             dayBeforeDelivery = 2,
+            deliveryDescription = deliveryDescriptions[i],
             sellerId = userIds[if (i <= 3) 26 else 22]
         )
     }

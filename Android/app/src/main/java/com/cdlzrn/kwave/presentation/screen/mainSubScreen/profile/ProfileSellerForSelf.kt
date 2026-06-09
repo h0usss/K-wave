@@ -76,6 +76,7 @@ fun ProfileSellerForSelf(
     navToPrivacy: () -> Unit = {},
     navToNotifications: () -> Unit = {},
     onPlusClick: () -> Unit = {},
+    navToSellerProductDetail: (Long) -> Unit = {},
     viewModel: ProfileViewModel = viewModel()
 ) {
     val userState by viewModel.userState.collectAsStateWithLifecycle()
@@ -275,6 +276,7 @@ fun ProfileSellerForSelf(
                                     ShopProfileCard(
                                         data = item,
                                         onProductClick = { navToProduct(item.id) },
+                                        onEditClick = { navToSellerProductDetail(item.id) },
                                     )
                                 }
                             }

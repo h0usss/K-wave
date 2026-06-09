@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.Graph.cartRepository
 import com.cdlzrn.kwave.Graph.productRepository
+import com.cdlzrn.kwave.Graph.reviewRepository
 import com.cdlzrn.kwave.Graph.userRepository
 import com.cdlzrn.kwave.data.model.CartData
 import com.cdlzrn.kwave.data.model.ProductData
@@ -18,10 +19,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlin.collections.map
 
 @RequiresApi(Build.VERSION_CODES.O)
 class ShopProductViewModel: ViewModel() {
+
+    fun averageRatingFlow(productID: Long): Flow<Float?> {
+        return reviewRepository.getAverageRatingForProduct(productID)
+    }
+
+    fun reviewCountFlow(productID: Long): Flow<Int> {
+        return reviewRepository.getReviewCountForProduct(productID)
+    }
 
     fun productFlow(productID: Long): Flow<ProductData> {
         return productRepository.getProductById(productID)

@@ -10,6 +10,7 @@ import com.cdlzrn.kwave.data.repository.CartRepository
 import com.cdlzrn.kwave.data.repository.ChatRepository
 import com.cdlzrn.kwave.data.repository.PostRepository
 import com.cdlzrn.kwave.data.repository.ProductRepository
+import com.cdlzrn.kwave.data.repository.ProductViewRepository
 import com.cdlzrn.kwave.data.repository.PurchaseRepository
 import com.cdlzrn.kwave.data.repository.ReviewRepository
 import com.cdlzrn.kwave.data.repository.UserRepository
@@ -52,6 +53,11 @@ object Graph {
     val productRepository by lazy {
         ProductRepository(
             productDao = db.productDao()
+        )
+    }
+    val productViewRepository by lazy {
+        ProductViewRepository(
+            productViewDao = db.productViewDao()
         )
     }
     val cartRepository by lazy {

@@ -45,6 +45,7 @@ import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.PrivacyScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileSellerForOther
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.ProfileUserForOther
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.SellerProductDetailScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.UserEditScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.createPost.PostCreateScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile.createPost.ProductCreateScreen
@@ -99,7 +100,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
             imageUnselected = painterResource(R.drawable.profile_unselected),
             label = "Профиль",
             route = Profile,
-            selectedRoutes = listOf(Profile::class, UserEdit::class, Privacy::class, PrivacyDetail::class, Notifications::class, PostCreate::class, ProductCreate::class)
+            selectedRoutes = listOf(Profile::class, UserEdit::class, Privacy::class, PrivacyDetail::class, Notifications::class, PostCreate::class, ProductCreate::class, com.cdlzrn.kwave.presentation.screen.SellerProductDetail::class)
         ),
     )
 
@@ -305,7 +306,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                 isBottomNavBarShow = true
                                 ProfileScreen(
                                     navToProduct = { productId ->
-                                        navController.navigate(ShopProduct(productId = productId))
+                                        navController.navigate(com.cdlzrn.kwave.presentation.screen.SellerProductDetail(productId = productId))
                                     },
                                     navToSearch = {
                                         navController.navigate(Search)
@@ -335,7 +336,10 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                         navController.navigate(PostCreate)
                                     },
                                     navToProductCreate = {
-                                        navController.navigate(ProductCreate)
+                                        navController.navigate(ProductCreate())
+                                    },
+                                    navToSellerProductDetail = { productId ->
+                                        navController.navigate(SellerProductDetail(productId = productId))
                                     },
                                     setVisibleBottomBar = { isBottomNavBarShow = it }
                                 )
@@ -380,9 +384,22 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                     navToBack = { navController.popBackStack() }
                                 )
                             }
+                            composable<com.cdlzrn.kwave.presentation.screen.SellerProductDetail> {
+                                val productId = it.toRoute<com.cdlzrn.kwave.presentation.screen.SellerProductDetail>().productId
+                                isBottomNavBarShow = false
+                                SellerProductDetailScreen(
+                                    productId = productId,
+                                    navToBack = { navController.popBackStack() },
+                                    navToEditProduct = { pid ->
+                                        navController.navigate(ProductCreate(productId = pid))
+                                    }
+                                )
+                            }
                             composable<ProductCreate> {
+                                val productId = it.toRoute<ProductCreate>().productId
                                 isBottomNavBarShow = false
                                 ProductCreateScreen(
+                                    productId = productId,
                                     navToBack = { navController.popBackStack() }
                                 )
                             }

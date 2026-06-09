@@ -32,6 +32,7 @@ fun ProfileScreen(
     navToNotifications: () -> Unit = {},
     navToPostCreate: () -> Unit = {},
     navToProductCreate: () -> Unit = {},
+    navToSellerProductDetail: (Long) -> Unit = {},
     setVisibleBottomBar: (Boolean) -> Unit = {},
     viewModel: ProfileViewModel = viewModel()
 ) {
@@ -60,6 +61,7 @@ fun ProfileScreen(
                 navToEditProfile = navToEditProfile,
                 navToPrivacy = navToPrivacy,
                 navToNotifications = navToNotifications,
+                navToSellerProductDetail = navToSellerProductDetail,
                 onPlusClick = { showPostProductPopup = true },
                 viewModel = viewModel
             )

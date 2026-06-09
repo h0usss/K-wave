@@ -13,5 +13,10 @@ fun toProductData(product: ProductEntity): ProductData{
         currency = product.currency,
         description = product.description,
         deliveryDescription = product.deliveryDescription,
+        deliveryPrice = product.deliveryPrice,
+        dayBeforeDelivery = product.dayBeforeDelivery,
+        categories = product.categories,
+        images = product.images,
+        status = product.status,
     )
 }

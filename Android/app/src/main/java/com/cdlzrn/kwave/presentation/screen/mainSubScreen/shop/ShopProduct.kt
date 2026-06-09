@@ -1,5 +1,6 @@
 package com.cdlzrn.kwave.presentation.screen.mainSubScreen.shop
 
+import android.annotation.SuppressLint
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
@@ -16,9 +17,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -34,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.cdlzrn.kwave.Graph
 import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.ProductData
@@ -46,6 +51,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gray100
 import com.cdlzrn.kwave.presentation.theme.ui.PurpleText
 import com.cdlzrn.kwave.presentation.viewmodel.ShopProductViewModel
 
+@SuppressLint("DefaultLocale")
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun ShopProduct(
@@ -78,7 +84,21 @@ fun ShopProduct(
     val productCountInCartState: Int? by viewModel.productCountInCartState.collectAsStateWithLifecycle()
     val productCountInCart = productCountInCartState
 
+    val averageRatingFlow = remember(viewModel, productID) {
+        viewModel.averageRatingFlow(productID)
+    }
+    val averageRating by averageRatingFlow.collectAsStateWithLifecycle(initialValue = null)
+    val reviewCountFlow = remember(viewModel, productID) {
+        viewModel.reviewCountFlow(productID)
+    }
+    val reviewCount by reviewCountFlow.collectAsStateWithLifecycle(initialValue = 0)
+
     val inCart = if (productIdInCart != null) productID in productIdInCart else false
+
+    LaunchedEffect(productID) {
+        Graph.productViewRepository.recordView(productID, authUserIdLong)
+    }
+
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.Center,
@@ -105,15 +125,22 @@ fun ShopProduct(
                     modifier = Modifier.padding(horizontal = 16.dp),
                 ) {
                     if (product != null) {
-                        AsyncImage(
-                            model = product.image,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(358.dp)
-                                .clip(RoundedCornerShape(8.dp)),
-                            contentDescription = product.name,
-                            contentScale = ContentScale.Crop
-                        )
+                        val displayImages = product.images.ifEmpty { listOf(product.image) }
+                        LazyRow(
+                            modifier = Modifier.height(358.dp)
+                        ) {
+                            items(displayImages.filter { it.isNotEmpty() }) { img ->
+                                AsyncImage(
+                                    model = img,
+                                    modifier = Modifier
+                                        .fillParentMaxWidth()
+                                        .fillParentMaxHeight()
+                                        .clip(RoundedCornerShape(8.dp)),
+                                    contentDescription = product.name,
+                                    contentScale = ContentScale.Crop
+                                )
+                            }
+                        }
                     }
                     Text(
                         modifier = Modifier.padding(top = 16.dp),
@@ -143,6 +170,34 @@ fun ShopProduct(
                         fontFamily = Gilroy,
                         fontWeight = FontWeight.Light
                     )
+
+                    if (product?.categories?.isNotEmpty() == true) {
+                        LazyRow(
+                            modifier = Modifier.padding(bottom = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(product.categories) { category ->
+                                Box(
+                                    modifier = Modifier
+                                        .border(
+                                            width = 1.dp,
+                                            color = Black10,
+                                            shape = RoundedCornerShape(12.dp)
+                                        )
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                                ) {
+                                    Text(
+                                        text = category,
+                                        color = Black80,
+                                        fontSize = 14.sp,
+                                        fontFamily = Gilroy,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                }
+                            }
+                        }
+                    }
 
                     Column(
                         modifier = Modifier
@@ -268,7 +323,7 @@ fun ShopProduct(
                             )
                             Text(
                                 modifier = Modifier.padding(top = 2.dp),
-                                text = seller?.rate.toString(),
+                                text = String.format("%.1f", averageRating ?: 0f),
                                 color = Gray100,
                                 fontSize = 16.sp,
                                 fontFamily = Gilroy,
@@ -297,7 +352,7 @@ fun ShopProduct(
                             )
                             Text(
                                 modifier = Modifier.padding(top = 2.dp),
-                                text = "5",
+                                text = reviewCount.toString(),
                                 color = Gray100,
                                 fontSize = 16.sp,
                                 fontFamily = Gilroy,

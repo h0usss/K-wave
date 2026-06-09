@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 class ShopBySellerViewModel : ViewModel() {
 
     fun getProductsBySeller(sellerId: Long): Flow<List<ProductForShopData>> {
-        return productRepository.getProductsForShopByUser(sellerId)
+        return productRepository.getActiveProductsForShopByUser(sellerId)
     }
 
     fun getAllProductInCartByUser(userId: Long): Flow<List<CartData>> {

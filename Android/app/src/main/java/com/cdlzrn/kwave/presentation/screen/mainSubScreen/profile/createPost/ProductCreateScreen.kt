@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,6 +61,7 @@ import com.cdlzrn.kwave.Graph
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.entity.ProductEntity
 import com.cdlzrn.kwave.data.enums.Currency
+import com.cdlzrn.kwave.data.model.ProductData
 import com.cdlzrn.kwave.presentation.asset.CustomSwitch
 import com.cdlzrn.kwave.presentation.asset.GradientButton
 import com.cdlzrn.kwave.presentation.asset.TextField
@@ -69,32 +71,61 @@ import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Error
 import com.cdlzrn.kwave.presentation.theme.ui.Inter
 import com.cdlzrn.kwave.presentation.theme.ui.Purple
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun ProductCreateScreen(
     modifier: Modifier = Modifier,
+    productId: Long = 0L,
     navToBack: () -> Unit = {}
 ) {
-    val photos = remember { mutableStateListOf<Uri>() }
-    val nameState = remember { TextFieldState("") }
-    val priceState = remember { TextFieldState("") }
-    var isDeliveryEnabled by remember { mutableStateOf(false) }
-    var deliveryPriceKey by remember { mutableStateOf(0) }
-    val deliveryPriceState = remember { mutableStateOf<TextFieldState?>(null) }
-    var categoryInput by remember { mutableStateOf("") }
-    val categories = remember { mutableStateListOf<String>() }
-    var description by remember { mutableStateOf("") }
-    var deliveryDescription by remember { mutableStateOf("") }
-    val scope = rememberCoroutineScope()
+    val isEditing = productId > 0L
+    var loadedProduct by remember { mutableStateOf<ProductData?>(null) }
+    var loadKey by remember { mutableIntStateOf(0) }
 
-    val isValid = photos.isNotEmpty() &&
-        nameState.text.isNotEmpty() &&
-        priceState.text.isNotEmpty() &&
-        description.isNotEmpty() &&
-        deliveryDescription.isNotEmpty() &&
-        (!isDeliveryEnabled || (deliveryPriceState.value?.text?.isNotEmpty() == true))
+    LaunchedEffect(productId) {
+        if (productId > 0L) {
+            Graph.productRepository.getProductById(productId).first { data ->
+                loadedProduct = data
+                loadKey++
+                true
+            }
+        }
+    }
+
+    key(loadKey) {
+        val initialDeliveryPrice = loadedProduct?.deliveryPrice ?: 0
+        val photos = remember { mutableStateListOf<Uri>() }
+        val nameState = remember { TextFieldState(loadedProduct?.name ?: "") }
+        val priceState = remember { TextFieldState(loadedProduct?.price?.toString() ?: "") }
+        var isDeliveryEnabled by remember { mutableStateOf(initialDeliveryPrice > 0) }
+        var deliveryPriceKey by remember { mutableStateOf(0) }
+        val deliveryPriceState = remember { mutableStateOf<TextFieldState?>(null) }
+        var categoryInput by remember { mutableStateOf("") }
+        val categories = remember { mutableStateListOf<String>().apply {
+            if (loadedProduct != null) addAll(loadedProduct!!.categories)
+        } }
+        var description by remember { mutableStateOf(loadedProduct?.description ?: "") }
+        var deliveryDescription by remember { mutableStateOf(loadedProduct?.deliveryDescription ?: "") }
+        val scope = rememberCoroutineScope()
+
+        LaunchedEffect(loadedProduct) {
+            if (isEditing && loadedProduct != null && photos.isEmpty()) {
+                val allImages = loadedProduct!!.images.ifEmpty {
+                    if (loadedProduct!!.image.isNotEmpty()) listOf(loadedProduct!!.image) else emptyList()
+                }
+                allImages.forEach { photos.add(Uri.parse(it)) }
+            }
+        }
+
+        val isValid = photos.isNotEmpty() &&
+            nameState.text.isNotEmpty() &&
+            priceState.text.isNotEmpty() &&
+            description.isNotEmpty() &&
+            deliveryDescription.isNotEmpty() &&
+            (!isDeliveryEnabled || (deliveryPriceState.value?.text?.isNotEmpty() == true))
 
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -112,7 +143,10 @@ fun ProductCreateScreen(
                 .fillMaxSize()
                 .statusBarsPadding()
         ) {
-            Header(onCloseClick = navToBack)
+            Header(
+                title = if (isEditing) "Редактировать товар" else "Новый товар",
+                onCloseClick = navToBack
+            )
 
             Column(
                 modifier = Modifier
@@ -304,20 +338,28 @@ fun ProductCreateScreen(
                             else 0,
                             dayBeforeDelivery = 0,
                             deliveryDescription = deliveryDescription,
+                            categories = categories.toList(),
+                            images = photos.map { it.toString() },
                             sellerId = Graph.authUserIdLong
                         )
-                        Graph.productRepository.insert(product)
+                        if (isEditing) {
+                            Graph.productRepository.update(product.copy(id = productId))
+                        } else {
+                            Graph.productRepository.insert(product)
+                        }
                         navToBack()
                     }
                 }
             )
         }
     }
+    }
 }
 
 @Composable
 private fun Header(
     modifier: Modifier = Modifier,
+    title: String = "Новый товар",
     onCloseClick: () -> Unit = {}
 ) {
     Row(
@@ -333,7 +375,7 @@ private fun Header(
             contentDescription = "Close"
         )
         Text(
-            text = "Новый товар",
+            text = title,
             color = Black80,
             fontSize = 18.sp,
             fontFamily = Inter,

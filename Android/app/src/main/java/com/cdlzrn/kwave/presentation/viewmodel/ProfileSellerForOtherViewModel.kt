@@ -46,7 +46,7 @@ class ProfileSellerForOtherViewModel : ViewModel() {
     }
 
     fun getProductItems(userId: Long): Flow<List<ProductForShopData>> {
-        return productRepository.getProductsForShopByUser(userId = userId)
+        return productRepository.getActiveProductsForShopByUser(userId = userId)
     }
 
     fun getFollowersCount(userId: Long): Flow<Int> {
