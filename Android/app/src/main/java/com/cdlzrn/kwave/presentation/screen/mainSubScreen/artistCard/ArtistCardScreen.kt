@@ -5,6 +5,7 @@ import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,7 +25,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Tab
@@ -43,11 +43,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -65,6 +71,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.Purple
 import com.cdlzrn.kwave.presentation.viewmodel.ArtistCardViewModel
 import java.time.LocalDate
 import java.time.Period
+import kotlin.math.abs
 
 @RequiresApi(26)
 @Composable
@@ -88,7 +95,7 @@ fun ArtistCardScreen(
 
     var selectedTabIndex by remember { mutableIntStateOf(0) }
     var showDescriptionPopup by remember { mutableStateOf(false) }
-    var selectedArtistPopup by remember { mutableStateOf<UserData?>(null) }
+    var selectedMemberPopup by remember { mutableStateOf<ArtistMemberData?>(null) }
 
     Column(
         modifier = Modifier
@@ -122,7 +129,7 @@ fun ArtistCardScreen(
                     members = members,
                     otherArtists = otherArtists,
                     onShowAllDescription = { showDescriptionPopup = true },
-                    onArtistClick = { selectedArtistPopup = it }
+                    onMemberClick = { selectedMemberPopup = it }
                 )
                 1 -> PlaceholderTab("Посты")
                 2 -> PlaceholderTab("Магазин")
@@ -139,11 +146,11 @@ fun ArtistCardScreen(
         )
     }
 
-    selectedArtistPopup?.let { artist ->
+    selectedMemberPopup?.let { member ->
         ArtistInfoPopup(
-            artists = otherArtists,
-            selectedArtist = artist,
-            onClose = { selectedArtistPopup = null }
+            members = members,
+            selectedMember = member,
+            onClose = { selectedMemberPopup = null }
         )
     }
 }
@@ -305,7 +312,7 @@ private fun AboutArtistTab(
     members: List<ArtistMemberData>,
     otherArtists: List<UserData>,
     onShowAllDescription: () -> Unit,
-    onArtistClick: (UserData) -> Unit,
+    onMemberClick: (ArtistMemberData) -> Unit,
 ) {
     Column(
         modifier = Modifier.padding(16.dp)
@@ -317,11 +324,11 @@ private fun AboutArtistTab(
 
         if (isGroup && members.size > 1) {
             Spacer(modifier = Modifier.height(16.dp))
-            MembersSection(members = members)
+            MembersSection(members = members, onMemberClick = onMemberClick)
         }
 
         Spacer(modifier = Modifier.height(16.dp))
-        FansAlsoLikeSection(artists = otherArtists, onArtistClick = onArtistClick)
+        FansAlsoLikeSection(artists = otherArtists)
     }
 }
 
@@ -367,7 +374,7 @@ private fun DescriptionSection(
 }
 
 @Composable
-private fun MembersSection(members: List<ArtistMemberData>) {
+private fun MembersSection(members: List<ArtistMemberData>, onMemberClick: (ArtistMemberData) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -390,7 +397,9 @@ private fun MembersSection(members: List<ArtistMemberData>) {
             items(members) { member ->
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.width(100.dp)
+                    modifier = Modifier
+                        .width(100.dp)
+                        .clickable { onMemberClick(member) }
                 ) {
                     Box(
                         modifier = Modifier
@@ -425,7 +434,7 @@ private fun MembersSection(members: List<ArtistMemberData>) {
 }
 
 @Composable
-private fun FansAlsoLikeSection(artists: List<UserData>, onArtistClick: (UserData) -> Unit) {
+private fun FansAlsoLikeSection(artists: List<UserData>) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -448,7 +457,6 @@ private fun FansAlsoLikeSection(artists: List<UserData>, onArtistClick: (UserDat
             items(artists) { artist ->
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.clickable { onArtistClick(artist) }
                 ) {
                     Box(
                         modifier = Modifier
@@ -558,7 +566,7 @@ private fun DescriptionPopup(
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(CircleShape)
+                        .clip(RoundedCornerShape(6.dp))
                         .background(Purple)
                         .clickable { onClose() },
                     contentAlignment = Alignment.Center
@@ -573,10 +581,11 @@ private fun DescriptionPopup(
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 private fun ArtistInfoPopup(
-    artists: List<UserData>,
-    selectedArtist: UserData,
+    members: List<ArtistMemberData>,
+    selectedMember: ArtistMemberData,
     onClose: () -> Unit,
 ) {
     Dialog(
@@ -596,22 +605,42 @@ private fun ArtistInfoPopup(
                     .clickable(enabled = false) {}
             ) {
                 val listState = rememberLazyListState()
-                val selectedIndex = artists.indexOf(selectedArtist).coerceAtLeast(0)
+                val snapBehavior = rememberSnapFlingBehavior(listState)
+                val density = LocalDensity.current
+                val config = LocalConfiguration.current
+                val screenWidthPx = with(density) { config.screenWidthDp.dp.toPx() }
+                val itemWidthPx = with(density) { 300.dp.toPx() }
+                val gapPx = with(density) { 0.dp.toPx() }
+                val startPaddingPx = with(density) { ((config.screenWidthDp / 2) - 150).dp.toPx() }
+                val selectedIndex = members.indexOf(selectedMember).coerceAtLeast(0)
 
-                LaunchedEffect(selectedArtist) {
+                LaunchedEffect(selectedMember) {
                     listState.scrollToItem(selectedIndex)
                 }
 
                 LazyRow(
                     state = listState,
+                    flingBehavior = snapBehavior,
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    contentPadding = PaddingValues(horizontal = (LocalConfiguration.current.screenWidthDp / 2 - 150).dp)
+                    horizontalArrangement = Arrangement.spacedBy(0.dp),
+                    contentPadding = PaddingValues(horizontal = (config.screenWidthDp / 2 - 150).dp)
                 ) {
-                    items(artists) { artist ->
-                        val isSelected = artist.id == selectedArtist.id
+                    items(members, key = { it.id }) { member ->
+                        val index = members.indexOf(member)
+                        val totalScroll = listState.firstVisibleItemIndex * (itemWidthPx + gapPx) + listState.firstVisibleItemScrollOffset
+                        val itemStart = startPaddingPx + index * (itemWidthPx + gapPx) - totalScroll
+                        val itemCenter = itemStart + itemWidthPx / 2f
+                        val distance = abs(itemCenter - screenWidthPx / 2f)
+                        val maxDist = screenWidthPx * 0.6f
+                        val scale = (1f - 0.17f * (distance / maxDist).coerceIn(0f, 1f))
+
                         Column(
-                            modifier = Modifier.width(300.dp)
+                            modifier = Modifier
+                                .width(300.dp)
+                                .graphicsLayer {
+                                    scaleX = scale.toFloat()
+                                    scaleY = scale.toFloat()
+                                }
                         ) {
                             Box(
                                 modifier = Modifier
@@ -619,9 +648,9 @@ private fun ArtistInfoPopup(
                                     .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
                                     .background(BlackBlue)
                             ) {
-                                if (artist.avatarUri != null) {
+                                if (member.avatarUri != null) {
                                     AsyncImage(
-                                        model = artist.avatarUri,
+                                        model = member.avatarUri,
                                         contentDescription = null,
                                         modifier = Modifier.fillMaxSize(),
                                         contentScale = ContentScale.Crop,
@@ -636,31 +665,52 @@ private fun ArtistInfoPopup(
                                     .background(BlackBlue)
                                     .padding(16.dp)
                             ) {
+                                val displayName = if (member.realName.isNotBlank()) {
+                                    "${member.name} (${member.realName})"
+                                } else {
+                                    member.name
+                                }
                                 Text(
-                                    text = artist.name,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    text = displayName,
                                     color = Color.White,
-                                    fontSize = 16.sp,
+                                    fontSize = 18.sp,
                                     fontFamily = Inter,
-                                    fontWeight = FontWeight.SemiBold
+                                    fontWeight = FontWeight.SemiBold,
+                                    textAlign = TextAlign.Center
                                 )
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(12.dp))
+                                if (member.role.isNotBlank()) {
+                                    Text(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        text = member.role,
+                                        color = Color.White.copy(alpha = 0.8f),
+                                        fontSize = 14.sp,
+                                        fontFamily = Inter,
+                                        fontWeight = FontWeight.Normal,
+                                        maxLines = 4,
+                                        overflow = TextOverflow.Ellipsis,
+                                        textAlign = TextAlign.Center
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                }
+                                val birthText = formatBirthday(member.birthday)
+                                val label = "День рождения:"
+                                val datePart = birthText.removePrefix(label)
                                 Text(
-                                    text = artist.description.ifBlank { "Нет описания" },
-                                    color = Color.White.copy(alpha = 0.8f),
-                                    fontSize = 14.sp,
-                                    fontFamily = Inter,
-                                    fontWeight = FontWeight.Normal,
-                                    maxLines = 4,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                val birthText = formatBirthday(artist.dateOfBirth)
-                                Text(
-                                    text = birthText,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    text = buildAnnotatedString {
+                                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) {
+                                            append(label)
+                                        }
+                                        withStyle(SpanStyle(fontWeight = FontWeight.Normal)) {
+                                            append(datePart)
+                                        }
+                                    },
                                     color = Color.White.copy(alpha = 0.7f),
                                     fontSize = 14.sp,
                                     fontFamily = Inter,
-                                    fontWeight = FontWeight.Normal
+                                    textAlign = TextAlign.Center
                                 )
                             }
                         }
@@ -671,7 +721,7 @@ private fun ArtistInfoPopup(
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(CircleShape)
+                        .clip(RoundedCornerShape(6.dp))
                         .background(Purple)
                         .clickable { onClose() },
                     contentAlignment = Alignment.Center
@@ -699,5 +749,5 @@ private fun formatBirthday(date: LocalDate): String {
         age % 10 in 2..4 && age % 100 !in 12..14 -> "года"
         else -> "лет"
     }
-    return "День рождения: ${date.dayOfMonth} $monthWord ${date.year} ($age $ageSuffix)"
+    return "День рождения: ${date.dayOfMonth} $monthWord ${date.year}\n($age $ageSuffix)"
 }
