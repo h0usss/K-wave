@@ -1,0 +1,703 @@
+package com.cdlzrn.kwave.presentation.screen.mainSubScreen.artistCard
+
+import android.os.Build
+import androidx.annotation.RequiresApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
+import com.cdlzrn.kwave.R
+import com.cdlzrn.kwave.data.model.ArtistMemberData
+import com.cdlzrn.kwave.data.model.UserData
+import com.cdlzrn.kwave.presentation.theme.ui.BlackBlue
+import com.cdlzrn.kwave.presentation.theme.ui.DarkBlue
+import com.cdlzrn.kwave.presentation.theme.ui.Inter
+import com.cdlzrn.kwave.presentation.theme.ui.Purple
+import com.cdlzrn.kwave.presentation.viewmodel.ArtistCardViewModel
+import java.time.LocalDate
+import java.time.Period
+
+@RequiresApi(26)
+@Composable
+fun ArtistCardScreen(
+    userId: Long,
+    navToBack: () -> Unit,
+    viewModel: ArtistCardViewModel = viewModel(),
+) {
+    val userFlow = remember(viewModel, userId) { viewModel.getUserFlow(userId) }
+    val user by userFlow.collectAsStateWithLifecycle(initialValue = null)
+    val currentUser = user
+
+    val isFollowingFlow = remember(viewModel, userId) { viewModel.isFollowing(userId) }
+    val isFollowing by isFollowingFlow.collectAsStateWithLifecycle(initialValue = false)
+
+    val otherArtistsFlow = remember(viewModel, userId) { viewModel.getOtherArtists(userId) }
+    val otherArtists by otherArtistsFlow.collectAsStateWithLifecycle(initialValue = emptyList())
+
+    val membersFlow = remember(viewModel, userId) { viewModel.getMembers(userId) }
+    val members by membersFlow.collectAsStateWithLifecycle(initialValue = emptyList())
+
+    var selectedTabIndex by remember { mutableIntStateOf(0) }
+    var showDescriptionPopup by remember { mutableStateOf(false) }
+    var selectedArtistPopup by remember { mutableStateOf<UserData?>(null) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(BlackBlue)
+            .statusBarsPadding()
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+        ) {
+            HeroBanner(
+                avatarUri = currentUser?.avatarUri,
+                name = currentUser?.name ?: "",
+                isFollowing = isFollowing,
+                onFollowClick = { viewModel.toggleFollow(userId, isFollowing) },
+                onBackClick = navToBack
+            )
+
+            TabBar(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                selectedIndex = selectedTabIndex,
+                onTabSelected = { selectedTabIndex = it }
+            )
+
+            when (selectedTabIndex) {
+                0 -> AboutArtistTab(
+                    description = currentUser?.description ?: "",
+                    isGroup = currentUser?.isGroup ?: false,
+                    members = members,
+                    otherArtists = otherArtists,
+                    onShowAllDescription = { showDescriptionPopup = true },
+                    onArtistClick = { selectedArtistPopup = it }
+                )
+                1 -> PlaceholderTab("Посты")
+                2 -> PlaceholderTab("Магазин")
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+        }
+    }
+
+    if (showDescriptionPopup) {
+        DescriptionPopup(
+            description = currentUser?.description ?: "",
+            onClose = { showDescriptionPopup = false }
+        )
+    }
+
+    selectedArtistPopup?.let { artist ->
+        ArtistInfoPopup(
+            artists = otherArtists,
+            selectedArtist = artist,
+            onClose = { selectedArtistPopup = null }
+        )
+    }
+}
+
+@Composable
+private fun HeroBanner(
+    avatarUri: String?,
+    name: String,
+    isFollowing: Boolean,
+    onFollowClick: () -> Unit,
+    onBackClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(390.dp)
+    ) {
+        AsyncImage(
+            model = avatarUri,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
+            error = painterResource(R.drawable.new_user)
+        )
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(180.dp)
+                .align(Alignment.BottomCenter)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.5f))
+                    )
+                )
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = name,
+                color = Color.White,
+                fontSize = 36.sp,
+                fontFamily = Inter,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            FollowButton(
+                isFollowing = isFollowing,
+                onClick = onFollowClick
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .padding(start = 6.dp, top = 6.dp)
+                .size(40.dp)
+                .align(Alignment.TopStart)
+                .clickable { onBackClick() },
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painterResource(R.drawable.arrow_back_white),
+                contentDescription = "Back"
+            )
+        }
+    }
+}
+
+@Composable
+private fun FollowButton(
+    isFollowing: Boolean,
+    onClick: () -> Unit,
+) {
+    val bgColor = if (isFollowing) Color.White else Purple
+    val textColor = if (isFollowing) Purple else Color.White
+    val iconRes = if (isFollowing) R.drawable.check_mark else R.drawable.white_plus
+
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(bgColor)
+            .clickable { onClick() }
+            .padding(start = 8.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                modifier = Modifier.size(16.dp)
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+                text = if (isFollowing) "Вы подписаны" else "Подписаться",
+                color = textColor,
+                fontSize = 14.sp,
+                fontFamily = Inter,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+    }
+}
+
+@Composable
+private fun TabBar(
+    modifier: Modifier = Modifier,
+    selectedIndex: Int,
+    onTabSelected: (Int) -> Unit,
+) {
+    val tabs = listOf("Об артисте", "Посты", "Магазин")
+
+    TabRow(
+        selectedTabIndex = selectedIndex,
+        modifier = modifier.fillMaxWidth(),
+        containerColor = BlackBlue,
+        contentColor = Color.White,
+        indicator = { tabPositions ->
+            if (selectedIndex < tabPositions.size) {
+                Box(
+                    modifier = Modifier
+                        .tabIndicatorOffset(tabPositions[selectedIndex])
+                        .height(1.dp)
+                        .background(Color.White)
+                )
+            }
+        },
+        divider = {}
+    ) {
+        tabs.forEachIndexed { index, title ->
+            Tab(
+                selected = selectedIndex == index,
+                onClick = { onTabSelected(index) },
+                text = {
+                    Text(
+                        text = title,
+                        color = if (selectedIndex == index) Color.White else Color.White.copy(alpha = 0.15f),
+                        fontSize = 14.sp,
+                        fontFamily = Inter,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun AboutArtistTab(
+    description: String,
+    isGroup: Boolean,
+    members: List<ArtistMemberData>,
+    otherArtists: List<UserData>,
+    onShowAllDescription: () -> Unit,
+    onArtistClick: (UserData) -> Unit,
+) {
+    Column(
+        modifier = Modifier.padding(16.dp)
+    ){
+        DescriptionSection(
+            description = description,
+            onShowAll = onShowAllDescription
+        )
+
+        if (isGroup && members.size > 1) {
+            Spacer(modifier = Modifier.height(16.dp))
+            MembersSection(members = members)
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+        FansAlsoLikeSection(artists = otherArtists, onArtistClick = onArtistClick)
+    }
+}
+
+@Composable
+private fun DescriptionSection(
+    description: String,
+    onShowAll: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape = RoundedCornerShape(16.dp))
+            .background(DarkBlue)
+            .padding(16.dp)
+    ) {
+        Text(
+            text = "Описание",
+            color = Color.White,
+            fontSize = 16.sp,
+            fontFamily = Inter,
+            fontWeight = FontWeight.SemiBold
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            text = description,
+            color = Color.White,
+            fontSize = 14.sp,
+            fontFamily = Inter,
+            fontWeight = FontWeight.Normal,
+            maxLines = 8,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = "Подробнее",
+            color = Color.White,
+            fontSize = 14.sp,
+            fontFamily = Inter,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.clickable { onShowAll() }
+        )
+    }
+}
+
+@Composable
+private fun MembersSection(members: List<ArtistMemberData>) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape = RoundedCornerShape(16.dp))
+            .background(DarkBlue)
+            .padding(16.dp)
+    ) {
+        Text(
+            text = "Участники",
+            color = Color.White,
+            fontSize = 16.sp,
+            fontFamily = Inter,
+            fontWeight = FontWeight.SemiBold
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(members) { member ->
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.width(100.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(100.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(BlackBlue)
+                    ) {
+                        if (member.avatarUri != null) {
+                            AsyncImage(
+                                model = member.avatarUri,
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop,
+                                error = painterResource(R.drawable.new_user)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = member.name,
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        fontFamily = Inter,
+                        fontWeight = FontWeight.Normal,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FansAlsoLikeSection(artists: List<UserData>, onArtistClick: (UserData) -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape = RoundedCornerShape(16.dp))
+            .background(DarkBlue)
+            .padding(16.dp)
+    ) {
+        Text(
+            text = "Фанатам также нравится",
+            color = Color.White,
+            fontSize = 16.sp,
+            fontFamily = Inter,
+            fontWeight = FontWeight.SemiBold
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(artists) { artist ->
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.clickable { onArtistClick(artist) }
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(100.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(BlackBlue)
+                    ) {
+                        if (artist.avatarUri != null) {
+                            AsyncImage(
+                                model = artist.avatarUri,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                error = painterResource(R.drawable.new_user)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = artist.name,
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        fontFamily = Inter,
+                        fontWeight = FontWeight.Normal,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlaceholderTab(text: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(200.dp)
+            .background(DarkBlue),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            color = Color.White.copy(alpha = 0.5f),
+            fontSize = 16.sp
+        )
+    }
+}
+
+@Composable
+private fun DescriptionPopup(
+    description: String,
+    onClose: () -> Unit,
+) {
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.5f))
+                .clickable { onClose() },
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .clickable(enabled = false) {}
+            ) {
+                val config = LocalConfiguration.current
+                val maxWidth = (config.screenWidthDp * 0.9f).dp
+                val maxHeight = (config.screenHeightDp * 0.7f).dp
+
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = maxWidth)
+                        .heightIn(max = maxHeight)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(BlackBlue)
+                        .padding(16.dp)
+                ) {
+                    Text(
+                        text = "Описание",
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontFamily = Inter,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        Text(
+                            text = description,
+                            color = Color.White,
+                            fontSize = 14.sp,
+                            fontFamily = Inter,
+                            fontWeight = FontWeight.Normal
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(Purple)
+                        .clickable { onClose() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.close_white_popup),
+                        contentDescription = "Close"
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ArtistInfoPopup(
+    artists: List<UserData>,
+    selectedArtist: UserData,
+    onClose: () -> Unit,
+) {
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.5f))
+                .clickable { onClose() },
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .clickable(enabled = false) {}
+            ) {
+                val listState = rememberLazyListState()
+                val selectedIndex = artists.indexOf(selectedArtist).coerceAtLeast(0)
+
+                LaunchedEffect(selectedArtist) {
+                    listState.scrollToItem(selectedIndex)
+                }
+
+                LazyRow(
+                    state = listState,
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    contentPadding = PaddingValues(horizontal = (LocalConfiguration.current.screenWidthDp / 2 - 150).dp)
+                ) {
+                    items(artists) { artist ->
+                        val isSelected = artist.id == selectedArtist.id
+                        Column(
+                            modifier = Modifier.width(300.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(300.dp)
+                                    .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+                                    .background(BlackBlue)
+                            ) {
+                                if (artist.avatarUri != null) {
+                                    AsyncImage(
+                                        model = artist.avatarUri,
+                                        contentDescription = null,
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.Crop,
+                                        error = painterResource(R.drawable.new_user)
+                                    )
+                                }
+                            }
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp))
+                                    .background(BlackBlue)
+                                    .padding(16.dp)
+                            ) {
+                                Text(
+                                    text = artist.name,
+                                    color = Color.White,
+                                    fontSize = 16.sp,
+                                    fontFamily = Inter,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = artist.description.ifBlank { "Нет описания" },
+                                    color = Color.White.copy(alpha = 0.8f),
+                                    fontSize = 14.sp,
+                                    fontFamily = Inter,
+                                    fontWeight = FontWeight.Normal,
+                                    maxLines = 4,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                val birthText = formatBirthday(artist.dateOfBirth)
+                                Text(
+                                    text = birthText,
+                                    color = Color.White.copy(alpha = 0.7f),
+                                    fontSize = 14.sp,
+                                    fontFamily = Inter,
+                                    fontWeight = FontWeight.Normal
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(Purple)
+                        .clickable { onClose() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.close_white_popup),
+                        contentDescription = "Close"
+                    )
+                }
+            }
+        }
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+private fun formatBirthday(date: LocalDate): String {
+    val months = listOf(
+        "января", "февраля", "марта", "апреля", "мая", "июня",
+        "июля", "августа", "сентября", "октября", "ноября", "декабря"
+    )
+    val monthWord = months[date.monthValue - 1]
+    val age = Period.between(date, LocalDate.now()).years
+    val ageSuffix = when {
+        age % 10 == 1 && age % 100 != 11 -> "год"
+        age % 10 in 2..4 && age % 100 !in 12..14 -> "года"
+        else -> "лет"
+    }
+    return "День рождения: ${date.dayOfMonth} $monthWord ${date.year} ($age $ageSuffix)"
+}

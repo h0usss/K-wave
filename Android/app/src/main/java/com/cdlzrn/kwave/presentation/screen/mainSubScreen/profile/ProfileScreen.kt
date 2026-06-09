@@ -23,6 +23,7 @@ fun ProfileScreen(
     modifier: Modifier = Modifier,
     navToProduct: (Long) -> Unit = {},
     navToSearch: () -> Unit = {},
+    navToArtist: (Long) -> Unit = {},
     navToBack: () -> Unit = {},
     navToUserProfile: (Long) -> Unit = {},
     setShowOops: (Boolean) -> Unit = {},
@@ -55,6 +56,7 @@ fun ProfileScreen(
                 modifier = modifier,
                 navToSearch = navToSearch,
                 navToProduct = navToProduct,
+                navToArtist = navToArtist,
                 navToUserProfile = navToUserProfile,
                 setShowOops = setShowOops,
                 navToCreateOrLogin = navToCreateOrLogin,
@@ -69,6 +71,7 @@ fun ProfileScreen(
             ProfileUserForSelf(
                 modifier = modifier,
                 navToSearch = navToSearch,
+                navToArtist = navToArtist,
                 navToUserProfile = navToUserProfile,
                 setShowOops = setShowOops,
                 navToCreateOrLogin = navToCreateOrLogin,

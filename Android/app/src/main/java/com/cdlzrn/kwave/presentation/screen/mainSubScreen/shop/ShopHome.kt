@@ -48,6 +48,7 @@ fun ShopHome(
     navToEmptyCart: () -> Unit,
     navToFillCart: () -> Unit,
     navToSearch: () -> Unit,
+    navToArtist: (Long) -> Unit = {},
     navToMyPurchase: () -> Unit,
     navToReview: (Long) -> Unit,
     navToShopBySeller: (sellerName: String, sellerId: Long) -> Unit,
@@ -96,7 +97,8 @@ fun ShopHome(
                             else{
                                 navToSearch()
                             }
-                        }
+                        },
+                        onArtistClick = navToArtist
                     )
                 }
             }

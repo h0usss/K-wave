@@ -156,4 +156,9 @@ interface UserDao {
         SELECT * FROM user WHERE phone = :phone
     """)
     suspend fun getUserByPhone(phone: String): UserEntity?
+
+    @Query("""
+        UPDATE user SET is_artist = :isArtist, is_group = :isGroup, description = :description WHERE id = :userId
+    """)
+    suspend fun updateArtistData(userId: Long, isArtist: Boolean, isGroup: Boolean, description: String)
 }

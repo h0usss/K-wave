@@ -36,6 +36,7 @@ import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.BottomNavBarItem
 import com.cdlzrn.kwave.presentation.asset.BottomNavBar
 import com.cdlzrn.kwave.presentation.asset.Oops
+import com.cdlzrn.kwave.presentation.screen.mainSubScreen.artistCard.ArtistCardScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.chat.AllChatsScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.chat.ChatScreen
 import com.cdlzrn.kwave.presentation.screen.mainSubScreen.home.HomeScreen
@@ -100,7 +101,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
             imageUnselected = painterResource(R.drawable.profile_unselected),
             label = "Профиль",
             route = Profile,
-            selectedRoutes = listOf(Profile::class, UserEdit::class, Privacy::class, PrivacyDetail::class, Notifications::class, PostCreate::class, ProductCreate::class, com.cdlzrn.kwave.presentation.screen.SellerProductDetail::class)
+            selectedRoutes = listOf(Profile::class, UserEdit::class, Privacy::class, PrivacyDetail::class, Notifications::class, PostCreate::class, ProductCreate::class, com.cdlzrn.kwave.presentation.screen.SellerProductDetail::class, com.cdlzrn.kwave.presentation.screen.ArtistCard::class)
         ),
     )
 
@@ -115,6 +116,9 @@ fun Navigation( modifier: Modifier = Modifier ) {
                 navController.navigate(UserProfile(userId = userId))
             }
         }
+    }
+    val navToArtist: (Long) -> Unit = { userId ->
+        navController.navigate(com.cdlzrn.kwave.presentation.screen.ArtistCard(userId = userId))
     }
     var isBottomNavBarShow by remember { mutableStateOf( false ) }
 
@@ -268,11 +272,12 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                     navToProduct = { productId ->
                                         navController.navigate(ShopProduct(productId = productId))
                                     },
+                                    navToArtist = navToArtist,
                                     navToUserProfile = navToUserProfile,
                                     setShowOops = setShowOops
                                 )
                             }
-                            composable<Search> { SearchScreen() }
+                            composable<Search> { SearchScreen(navToArtist = navToArtist) }
                             composable<Chat> {
                                 isBottomNavBarShow = true
                                 AllChatsScreen(
@@ -311,6 +316,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                     navToSearch = {
                                         navController.navigate(Search)
                                     },
+                                    navToArtist = navToArtist,
                                     navToBack = {
                                         navController.popBackStack()
                                     },
@@ -403,6 +409,14 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                     navToBack = { navController.popBackStack() }
                                 )
                             }
+                            composable<com.cdlzrn.kwave.presentation.screen.ArtistCard> {
+                                val userId = it.toRoute<com.cdlzrn.kwave.presentation.screen.ArtistCard>().userId
+                                isBottomNavBarShow = false
+                                ArtistCardScreen(
+                                    userId = userId,
+                                    navToBack = { navController.popBackStack() }
+                                )
+                            }
                             composable<SellerProfile> {
                                 val userId = it.toRoute<SellerProfile>().userId
 
@@ -446,6 +460,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                             navController.navigate(ShopProduct(productId = productId))
                                         },
                                         navToSearch = {navController.navigate(Search)},
+                                        navToArtist = navToArtist,
                                         navToMyPurchase = { navController.navigate(MyPurchase) },
                                         navToReview = { productId ->
                                             navController.navigate(ReviewPurchase(productId = productId))

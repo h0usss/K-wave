@@ -30,7 +30,10 @@ import com.cdlzrn.kwave.presentation.theme.ui.Inter
 import com.cdlzrn.kwave.presentation.theme.ui.PurpleText
 
  @Composable
-fun SearchScreen(modifier: Modifier = Modifier) {
+fun SearchScreen(
+    modifier: Modifier = Modifier,
+    navToArtist: (Long) -> Unit = {},
+) {
     val scrollState = rememberScrollState()
 
     val items1 = listOf(
@@ -96,7 +99,7 @@ fun SearchScreen(modifier: Modifier = Modifier) {
                     .padding(16.dp),
                 config = config
             ) { item ->
-                ArtistCard(data = item)
+                ArtistCard(data = item, onClick = { navToArtist(item.id) })
             }
         }
     }

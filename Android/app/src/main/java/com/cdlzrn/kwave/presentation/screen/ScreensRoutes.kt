@@ -110,3 +110,8 @@ data class ProductCreate(
 data class SellerProductDetail(
     val productId: Long
 ):ScreensRoutes
+
+@Serializable
+data class ArtistCard(
+    val userId: Long
+):ScreensRoutes

@@ -35,7 +35,8 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gray25
 fun ArtistCircleCard(
     modifier: Modifier = Modifier,
     data: ArtistCardItem = ArtistCardItem(),
-    onPlusClick: () -> Unit = {}
+    onPlusClick: () -> Unit = {},
+    onArtistClick: (Long) -> Unit = {}
 ) {
     val isHavePlus = data.name == "plus"
     val hasAvatar = data.avatarUri != null
@@ -68,6 +69,8 @@ fun ArtistCircleCard(
                 .clickable {
                     if (isHavePlus) {
                         onPlusClick()
+                    } else if (data.id != 0L) {
+                        onArtistClick(data.id)
                     }
                 },
             contentAlignment = Alignment.Center

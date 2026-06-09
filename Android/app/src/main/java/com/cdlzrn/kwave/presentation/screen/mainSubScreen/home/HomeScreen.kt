@@ -47,6 +47,7 @@ fun HomeScreen(
     navToShop: () -> Unit,
     navToProduct: (Long) -> Unit,
     navToSearch: () -> Unit,
+    navToArtist: (Long) -> Unit = {},
     navToUserProfile: (Long) -> Unit = {},
     setShowOops: (Boolean) -> Unit,
     viewModel: HomeViewModel = viewModel<HomeViewModel>()
@@ -80,7 +81,8 @@ fun HomeScreen(
                                 onPlusClick = {
                                     if (authUserIdLong == -1L) setShowOops(true)
                                     else navToSearch()
-                                }
+                                },
+                                onArtistClick = navToArtist
                             )
                         }
                     }

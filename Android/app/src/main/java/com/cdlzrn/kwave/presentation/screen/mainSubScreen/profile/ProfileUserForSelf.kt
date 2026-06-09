@@ -66,6 +66,7 @@ import java.io.File
 fun ProfileUserForSelf(
     modifier: Modifier = Modifier,
     navToSearch: () -> Unit,
+    navToArtist: (Long) -> Unit = {},
     navToUserProfile: (Long) -> Unit = {},
     setShowOops: (Boolean) -> Unit,
     navToCreateOrLogin: () -> Unit = {},
@@ -210,7 +211,8 @@ fun ProfileUserForSelf(
                                 onPlusClick = {
                                     if (authUserIdLong == -1L) setShowOops(true)
                                     else navToSearch()
-                                }
+                                },
+                                onArtistClick = navToArtist
                             )
                         }
                     }

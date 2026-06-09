@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import com.cdlzrn.kwave.data.dataStore.SessionManager
 import com.cdlzrn.kwave.data.database.AppDataBase
+import com.cdlzrn.kwave.data.repository.ArtistMemberRepository
 import com.cdlzrn.kwave.data.repository.AuthRepository
 import com.cdlzrn.kwave.data.repository.CartRepository
 import com.cdlzrn.kwave.data.repository.ChatRepository
@@ -83,6 +84,11 @@ object Graph {
     val reviewRepository by lazy {
         ReviewRepository(
             reviewDao = db.reviewDao()
+        )
+    }
+    val artistMemberRepository by lazy {
+        ArtistMemberRepository(
+            artistMemberDao = db.artistMemberDao()
         )
     }
 

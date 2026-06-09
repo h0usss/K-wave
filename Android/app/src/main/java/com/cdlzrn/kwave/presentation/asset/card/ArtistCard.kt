@@ -1,6 +1,7 @@
 package com.cdlzrn.kwave.presentation.asset.card
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,7 +31,8 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 @Composable
 fun ArtistCard(
     modifier: Modifier = Modifier,
-    data: ArtistCardItem
+    data: ArtistCardItem,
+    onClick: () -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -43,6 +45,7 @@ fun ArtistCard(
             )
             .clip(RoundedCornerShape(8.dp))
             .background(Color.White)
+            .clickable { onClick() }
         ,
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.CenterHorizontally

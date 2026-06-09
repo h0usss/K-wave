@@ -69,6 +69,7 @@ fun ProfileSellerForSelf(
     modifier: Modifier = Modifier,
     navToSearch: () -> Unit,
     navToProduct: (Long) -> Unit,
+    navToArtist: (Long) -> Unit = {},
     navToUserProfile: (Long) -> Unit = {},
     setShowOops: (Boolean) -> Unit,
     navToCreateOrLogin: () -> Unit = {},
@@ -225,7 +226,8 @@ fun ProfileSellerForSelf(
                                 onPlusClick = {
                                     if (authUserIdLong == -1L) setShowOops(true)
                                     else navToSearch()
-                                }
+                                },
+                                onArtistClick = navToArtist
                             )
                         }
                     }

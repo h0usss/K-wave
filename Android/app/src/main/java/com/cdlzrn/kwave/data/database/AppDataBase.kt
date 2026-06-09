@@ -18,6 +18,7 @@ import com.cdlzrn.kwave.data.converter.LocalDateConverter
 import com.cdlzrn.kwave.data.converter.LocalDateTimeConverter
 import com.cdlzrn.kwave.data.converter.ProductStatusConverter
 import com.cdlzrn.kwave.data.converter.StringListConverter
+import com.cdlzrn.kwave.data.dao.ArtistMemberDao
 import com.cdlzrn.kwave.data.dao.CartDao
 import com.cdlzrn.kwave.data.dao.MessageDao
 import com.cdlzrn.kwave.data.dao.PostDao
@@ -28,6 +29,7 @@ import com.cdlzrn.kwave.data.dao.PurchaseDao
 import com.cdlzrn.kwave.data.dao.ReviewDao
 import com.cdlzrn.kwave.data.dao.UserDao
 import com.cdlzrn.kwave.data.dao.UserFollowDao
+import com.cdlzrn.kwave.data.entity.ArtistMemberEntity
 import com.cdlzrn.kwave.data.entity.CartEntity
 import com.cdlzrn.kwave.data.entity.CommentEntity
 import com.cdlzrn.kwave.data.entity.MessageEntity
@@ -51,15 +53,17 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlin.random.Random
 
-@TypeConverters( value = [
-    LocalDateTimeConverter::class,
-    LocalDateConverter::class,
-    CommentTargetConverter::class,
-    CurrencyConverter::class,
-    IntListConverter::class,
-    StringListConverter::class,
-    FloatListConverter::class,
-    ProductStatusConverter::class] )
+@TypeConverters(
+    value = [
+        LocalDateTimeConverter::class,
+        LocalDateConverter::class,
+        CommentTargetConverter::class,
+        CurrencyConverter::class,
+        IntListConverter::class,
+        StringListConverter::class,
+        FloatListConverter::class,
+        ProductStatusConverter::class]
+)
 @Database(
     entities = [
         UserEntity::class,
@@ -75,11 +79,12 @@ import kotlin.random.Random
         PostBookmarkEntity::class,
         PostRepostEntity::class,
         PrivacySettingsEntity::class,
-        ProductViewEntity::class],
-    version = 2,
+        ProductViewEntity::class,
+        ArtistMemberEntity::class],
+    version = 3,
     exportSchema = false
 )
-abstract class AppDataBase: RoomDatabase() {
+abstract class AppDataBase : RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun postDao(): PostDao
     abstract fun cartDao(): CartDao
@@ -90,21 +95,22 @@ abstract class AppDataBase: RoomDatabase() {
     abstract fun purchaseDao(): PurchaseDao
     abstract fun reviewDao(): ReviewDao
     abstract fun privacySettingsDao(): PrivacySettingsDao
+    abstract fun artistMemberDao(): ArtistMemberDao
 
-    companion object{
+    companion object {
         @Volatile
         var INSTANCE: AppDataBase? = null
-        fun getDataBase(context: Context, scope: CoroutineScope): AppDataBase{
+        fun getDataBase(context: Context, scope: CoroutineScope): AppDataBase {
 
-            return INSTANCE ?: synchronized(this){
+            return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
                     context = context,
                     klass = AppDataBase::class.java,
                     name = "kwave_db"
                 )
-                .fallbackToDestructiveMigration(true)
-                .addCallback(DatabaseCallback(context, scope))
-                .build()
+                    .fallbackToDestructiveMigration(true)
+                    .addCallback(DatabaseCallback(context, scope))
+                    .build()
 
                 INSTANCE = instance
                 return instance
@@ -132,7 +138,8 @@ abstract class AppDataBase: RoomDatabase() {
                         database.followDao(),
                         database.purchaseDao(),
                         database.reviewDao(),
-                        database.privacySettingsDao()
+                        database.privacySettingsDao(),
+                        database.artistMemberDao()
                     )
                 } ?: Log.e("KwaveDB", "Fatal: AppDataBase INSTANCE was null after creation.")
             }
@@ -150,7 +157,8 @@ suspend fun populateDatabase(
     followDao: UserFollowDao,
     purchaseDao: PurchaseDao,
     reviewDao: ReviewDao,
-    privacySettingsDao: PrivacySettingsDao
+    privacySettingsDao: PrivacySettingsDao,
+    artistMemberDao: ArtistMemberDao
 ) {
     val usersIds: List<Long> = fillUsers(context, userDao)
     fillPrivacySettings(privacySettingsDao, usersIds)
@@ -160,6 +168,8 @@ suspend fun populateDatabase(
     fillMessages(messageDao, usersIds)
     fillPurchases(purchaseDao, usersIds, productIds)
     fillReviews(reviewDao, usersIds, productIds)
+    fillArtistData(userDao, usersIds)
+    fillArtistMembers(context, artistMemberDao, usersIds)
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -173,7 +183,11 @@ private suspend fun fillPrivacySettings(
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
-private suspend fun fillPurchases(purchaseDao: PurchaseDao, userIds: List<Long>, productIds: List<Long>) {
+private suspend fun fillPurchases(
+    purchaseDao: PurchaseDao,
+    userIds: List<Long>,
+    productIds: List<Long>
+) {
     val purchases = mutableListOf<PurchaseEntity>()
     for (i in userIds.size - 5 until userIds.size) {
         repeat(2) {
@@ -233,26 +247,87 @@ private suspend fun fillFollows(followDao: UserFollowDao, userIds: List<Long>) {
 @RequiresApi(Build.VERSION_CODES.O)
 private suspend fun fillMessages(messageDao: MessageDao, userIds: List<Long>) {
     val randomMessages = listOf(
-        "Жду твоего ответа!", "Спасибо за отзыв!", "Напиши, когда освободишься...",
-        "Спокойной ночи~", "как дела у вас, ребят?", "Вы уже видели dance практику? Хочу выучить партию Чанбина",
-        "Привет!", "Как дела?", "Что нового?", "Пойдем гулять?", "Удачи!", "Круто!", "Где ты?", "Ага", "Ок"
+        "Жду твоего ответа!",
+        "Спасибо за отзыв!",
+        "Напиши, когда освободишься...",
+        "Спокойной ночи~",
+        "как дела у вас, ребят?",
+        "Вы уже видели dance практику? Хочу выучить партию Чанбина",
+        "Привет!",
+        "Как дела?",
+        "Что нового?",
+        "Пойдем гулять?",
+        "Удачи!",
+        "Круто!",
+        "Где ты?",
+        "Ага",
+        "Ок"
     )
 
     val messages = mutableListOf<MessageEntity>()
-    
+
     val sellerId = userIds[25]
     val imId = userIds[26]
     val yunaId = userIds[27]
     val btsGroupId = userIds[29]
-    messages.add(MessageEntity(senderId = yunaId, receiverId = imId, text = "Привет! Как дела?", timestamp = LocalDateTime.now().minusHours(2)))
-    messages.add(MessageEntity(senderId = imId, receiverId = yunaId, text = "Все супер! Ты как?", timestamp = LocalDateTime.now().minusHours(1)))
+    messages.add(
+        MessageEntity(
+            senderId = yunaId,
+            receiverId = imId,
+            text = "Привет! Как дела?",
+            timestamp = LocalDateTime.now().minusHours(2)
+        )
+    )
+    messages.add(
+        MessageEntity(
+            senderId = imId,
+            receiverId = yunaId,
+            text = "Все супер! Ты как?",
+            timestamp = LocalDateTime.now().minusHours(1)
+        )
+    )
 
-    messages.add(MessageEntity(senderId = sellerId, receiverId = imId, text = "Ваш заказ готов!", timestamp = LocalDateTime.now().minusHours(5)))
-    messages.add(MessageEntity(senderId = imId, receiverId = sellerId, text = "Спасибо! Скоро буду", timestamp = LocalDateTime.now().minusHours(4)))
+    messages.add(
+        MessageEntity(
+            senderId = sellerId,
+            receiverId = imId,
+            text = "Ваш заказ готов!",
+            timestamp = LocalDateTime.now().minusHours(5)
+        )
+    )
+    messages.add(
+        MessageEntity(
+            senderId = imId,
+            receiverId = sellerId,
+            text = "Спасибо! Скоро буду",
+            timestamp = LocalDateTime.now().minusHours(4)
+        )
+    )
 
-    messages.add(MessageEntity(senderId = imId, receiverId = btsGroupId, text = "Всем привет в группе BTS!", timestamp = LocalDateTime.now().minusMinutes(30)))
-    messages.add(MessageEntity(senderId = yunaId, receiverId = btsGroupId, text = "Обожаю BTS <3", timestamp = LocalDateTime.now().minusMinutes(25)))
-    messages.add(MessageEntity(senderId = sellerId, receiverId = btsGroupId, text = "Кто идет на концерт?", timestamp = LocalDateTime.now().minusMinutes(20)))
+    messages.add(
+        MessageEntity(
+            senderId = imId,
+            receiverId = btsGroupId,
+            text = "Всем привет в группе BTS!",
+            timestamp = LocalDateTime.now().minusMinutes(30)
+        )
+    )
+    messages.add(
+        MessageEntity(
+            senderId = yunaId,
+            receiverId = btsGroupId,
+            text = "Обожаю BTS <3",
+            timestamp = LocalDateTime.now().minusMinutes(25)
+        )
+    )
+    messages.add(
+        MessageEntity(
+            senderId = sellerId,
+            receiverId = btsGroupId,
+            text = "Кто идет на концерт?",
+            timestamp = LocalDateTime.now().minusMinutes(20)
+        )
+    )
 
     for (i in 0 until 5) {
         (i + 1 until 10).forEach { j ->
@@ -288,18 +363,41 @@ private suspend fun fillUsers(context: Context, userDao: UserDao): List<Long> {
         R.drawable.interests_12, R.drawable.interests_13, R.drawable.interests_14,
         R.drawable.interests_15, R.drawable.interests_16, R.drawable.interests_17,
         R.drawable.interests_18, R.drawable.interests_19, R.drawable.interests_20,
-        R.drawable.interests_21, R.drawable.bts, R.drawable.the_rose, R.drawable.ateez,
+        R.drawable.interests_21, R.drawable.bts_avatar_off, R.drawable.the_rose, R.drawable.ateez,
         R.drawable.tasua, R.drawable.seller_image, R.drawable.yuna, R.drawable.avatar_2
     )
     val mails = listOf(
-        "The_Boyz@gmail.com", "aespa@gmail.com", "DAY6@gmail.com", "TREASURE@gmail.com", "Kep1er@gmail.com",
-        "Jay_Park@gmail.com", "P1Harmony@gmail.com", "IVE@gmail.com", "Super_Junior@gmail.com", "NCT_DREAM@gmail.com",
-        "RIIZE@gmail.com", "WINNER@gmail.com", "SEVENTEEN@gmail.com", "TAN@gmail.com", "New_Jeans@gmail.com",
-        "EXO@gmail.com", "PSY@gmail.com", "&TEAM@gmail.com", "KARD@gmail.com", "ENHYPEN@gmail.com",
-        "Jessi@gmail.com", "Shine@gmail.com", "BTS@gmail.com", "TheRose@gmail.com", "Ateez@gmail.com",
-        "seller@gmail.com", "im@gmail.com", "yuna@gmail.com", "jenya@gmail.com"
+        "The_Boyz@gmail.com",
+        "aespa@gmail.com",
+        "DAY6@gmail.com",
+        "TREASURE@gmail.com",
+        "Kep1er@gmail.com",
+        "Jay_Park@gmail.com",
+        "P1Harmony@gmail.com",
+        "IVE@gmail.com",
+        "Super_Junior@gmail.com",
+        "NCT_DREAM@gmail.com",
+        "RIIZE@gmail.com",
+        "WINNER@gmail.com",
+        "SEVENTEEN@gmail.com",
+        "TAN@gmail.com",
+        "New_Jeans@gmail.com",
+        "EXO@gmail.com",
+        "PSY@gmail.com",
+        "&TEAM@gmail.com",
+        "KARD@gmail.com",
+        "ENHYPEN@gmail.com",
+        "Jessi@gmail.com",
+        "Shine@gmail.com",
+        "BTS@gmail.com",
+        "TheRose@gmail.com",
+        "Ateez@gmail.com",
+        "seller@gmail.com",
+        "im@gmail.com",
+        "yuna@gmail.com",
+        "jenya@gmail.com"
     )
-    
+
     val avatarDir = java.io.File(context.filesDir, "avatars").also { it.mkdirs() }
 
     val initialUsersList = names.indices.map { i ->
@@ -328,7 +426,8 @@ private suspend fun fillUsers(context: Context, userDao: UserDao): List<Long> {
             nickName = names[i],
             passwordHash = BCrypt.hashpw("a1!", BCrypt.gensalt(12)),
             dateOfBirth = LocalDate.parse("2018-10-24"),
-            isArtist = i >= 25,
+            isArtist = false,
+            isGroup = false,
             phone = if (i >= 22 && i <= 26 && phoneIndex < sellerPhones.size) sellerPhones[phoneIndex] else null,
             description = if (i == 26) "я супер Крутая" else ""
         )
@@ -377,21 +476,92 @@ private suspend fun fillUsers(context: Context, userDao: UserDao): List<Long> {
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
+private suspend fun fillArtistData(
+    userDao: UserDao,
+    userIds: List<Long>
+) {
+    val soloIndices = setOf(5, 16, 20)
+
+    val descriptions = listOf(
+        "The Boyz — южнокорейский бойзбенд, сформированный в 2017 году компанией Cre.Ker Entertainment. Группа состоит из 11 участников и дебютировала с мини-альбомом \"The First\". The Boyz известны своими мощными выступлениями и синхронной хореографией, за что получили прозвище \"Мастера выступлений\".",
+        "aespa — южнокорейская гёрл-группа, созданная компанией SM Entertainment в 2020 году. Участницы: Карина, Жизель, Винтер и Ниннин. Группа известна своей уникальной концепцией, объединяющей реальный мир и виртуальную вселенную (метавселенная), а также хитами \"Black Mamba\", \"Next Level\" и \"Savage\".",
+        "DAY6 — южнокорейская рок-группа, сформированная JYP Entertainment в 2015 году. Группа известна своим уникальным звучанием, сочетающим рок, поп и эмоциональные тексты. DAY6 выпустили множество хитов, включая \"Congratulations\", \"You Were Beautiful\" и \"Zombie\".",
+        "TREASURE — южнокорейский бойзбенд, сформированный YG Entertainment в 2020 году. Группа из 10 участников дебютировала с альбомом \"The First Step: Chapter One\". TREASURE известны своей яркой энергией, харизматичными выступлениями и хитами \"Boy\", \"My Treasure\" и \"JIKJIN\".",
+        "Kep1er — южнокорейская гёрл-группа, сформированная через шоу на выживание Girls Planet 999 в 2021 году. Группа дебютировала под руководством Wake One Entertainment и известна своими динамичными выступлениями и хитами \"WA DA DA\", \"Up!\" и \"We Fresh\".",
+        "Jay Park (Пак Джэбом) — американский рэпер, певец и продюсер корейского происхождения. Бывший участник 2PM, основатель лейблов AOMG и H1GHR MUSIC. Известен своими хитами \"Joah\", \"All I Wanna Do\" и \"GANADARA\", а также вкладом в развитие корейской хип-хоп сцены.",
+        "P1Harmony — южнокорейский бойзбенд, сформированный FNC Entertainment в 2020 году. Группа из 6 участников дебютировала с альбомом \"DISHARMONY: STAND OUT\". P1Harmony известны своим мощным звучанием и глубокими текстами, затрагивающими социальные темы.",
+        "IVE — южнокорейская гёрл-группа, сформированная Starship Entertainment в 2021 году. Участницы: Юджин, Гаыль, Рэй, Вонён, Лиз и Лесо. Группа стала феноменом с дебютным хитом \"ELEVEN\" и продолжает покорять чарты с \"LOVE DIVE\", \"After LIKE\" и \"I AM\".",
+        "Super Junior — легендарный южнокорейский бойзбенд, сформированный SM Entertainment в 2005 году. Группа известна как \"Короли K-pop\" и состоит из активных участников, выступающих в различных подгруппах. Суперхиты: \"Sorry, Sorry\", \"Mr. Simple\", \"Bonamana\" и \"Black Suit\".",
+        "NCT DREAM — южнокорейский бойзбенд, подгруппа NCT, сформированная SM Entertainment в 2016 году. Изначально созданная как юнит с возрастным ограничением, группа стала постоянной и выпустила такие хиты, как \"Hot Sauce\", \"Hello Future\" и \"Beatbox\".",
+        "RIIZE — южнокорейский бойзбенд, сформированный SM Entertainment в 2023 году. Группа дебютировала с синглом \"Get A Guitar\" и быстро завоевала популярность благодаря своему свежему звучанию и харизматичным участникам: Шотаро, Ынсок, Сончан, Вонбин, Сохи, Антон.",
+        "WINNER — южнокорейский бойзбенд, сформированный YG Entertainment через шоу на выживание WIN: Who Is Next в 2013 году. Группа известна своим уникальным стилем, сочетающим поп, хип-хоп и R&B, а также хитами \"Empty\", \"Really Really\", \"Love Me Love Me\" и \"Millions\".",
+        "SEVENTEEN — южнокорейский бойзбенд, сформированный Pledis Entertainment в 2015 году. Группа из 13 участников, разделенных на три юнита (хип-хоп, вокал, перформанс), известна своими самопродюсированными альбомами и сложной хореографией. Хиты: \"Don't Wanna Cry\", \"HOME;RUN\", \"Hot\" и \"Super\".",
+        "TAN — южнокорейский бойзбенд, сформированный через шоу на выживание Extreme Debut: Wild Idol в 2022 году. Название расшифровывается как \"To All Nations\". Группа известна своими энергичными выступлениями и уникальной концепцией дикой природы.",
+        "NewJeans — южнокорейская гёрл-группа, сформированная ADOR (дочерняя компания HYBE) в 2022 году. Участницы: Минджи, Ханни, Даниэль, Хэрин и Хеин. Группа стала мировым феноменом с дебютным альбомом \"New Jeans\" и хитами \"Attention\", \"Hype Boy\", \"Ditto\" и \"OMG\".",
+        "EXO — южнокорейско-китайский бойзбенд, сформированный SM Entertainment в 2012 году. Группа дебютировала с двумя подгруппами (EXO-K и EXO-M) и стала одной из самых продаваемых групп в мире. Суперхиты: \"Growl\", \"Love Shot\", \"Call Me Baby\", \"Ko Ko Bop\" и \"Obsession\".",
+        "PSY (Пак Чэсан) — южнокорейский певец, рэпер и продюсер, получивший мировую известность благодаря хиту \"Gangnam Style\" в 2012 году. Известен своими энергичными выступлениями, юмористическими клипами и хитами \"Gentleman\", \"Daddy\", \"New Face\" и \"That That\".",
+        "&TEAM — японско-корейская бойзбенд-группа, сформированная HYBE Labels Japan в 2022 году. Группа дебютировала после участия в шоу на выживание &AUDITION. &TEAM известны своей гармоничной музыкой и выступлениями, объединяющими японскую и корейскую культуры.",
+        "KARD — южнокорейская смешанная группа (кой-ед), сформированная DSP Media в 2016 году. Участники: Джейс, Джейси, Би.Эм и Соми. Группа известна своим уникальным стилем \"мумбатон-хип-хоп\" и хитами \"Hola Hola\", \"Dumb Litty\" и \"Bomb Bomb\".",
+        "ENHYPEN — южнокорейский бойзбенд, сформированный Belift Lab в 2020 году через шоу на выживание I-LAND. Группа из 7 участников дебютировала с альбомом \"BORDER: DAY ONE\" и известна своей кинематографичной концепцией и хитами \"Given-Taken\", \"Drunk-Dazed\", \"FEVER\" и \"Polaroid Love\".",
+        "Jessi (Джессика Хо) — американская певица и рэпер корейского происхождения. Известна своим дерзким стилем, мощным вокалом и хитами \"Nunu Nana\", \"Zoom\", \"Cold Blooded\" и \"Gucci\". Была участницей шоу Running Girls и продюсерского проекта Refund Sisters.",
+        "SHINee (Shine) — южнокорейский бойзбенд, сформированный SM Entertainment в 2008 году. Легендарная группа, известная своим уникальным звучанием и сложной хореографией. Хиты: \"Replay\", \"Ring Ding Dong\", \"Lucifer\", \"Sherlock\", \"View\" и \"Don't Call Me\".",
+        "BTS, сокращение от Bangtan Sonyeondan или \"За пределами сцены\", - это южнокорейская группа, номинированная на премию \"Грэмми\", которая завоевала сердца миллионов поклонников по всему миру с момента своего дебюта в июне 2013 года. Участниками BTS являются РМ, Джин, ШУГА, Джей-Хоуп, Чимин, Ви и Чонгук. Завоевав признание благодаря своей аутентичной музыке собственного производства, первоклассным выступлениям и тому, как они взаимодействуют со своими поклонниками, BTS зарекомендовали себя как \"Поп-иконы 21 века\", побив бесчисленные мировые рекорды. Оказывая положительное влияние с помощью таких мероприятий, как кампания LOVE MYSELF и выступление в ООН \"Speak Yourself\", группа мобилизовала миллионы поклонников по всему миру (под названием ARMY), собрала четыре песни № 1 за 9 месяцев, отыграла множество концертов на стадионах с аншлагами по всему миру, и был назван лучшим артистом 2020 года по версии журнала TIME. BTS были номинированы на 63-ю премию \"Грэмми\" в номинации \"Лучший поп-дуэт/группа\" и отмечены многочисленными престижными наградами, такими как Billboard Music Awards, American Music Awards и MTV Video Music Awards.",
+        "The Rose — южнокорейская инди-рок группа, сформированная в 2017 году. Участники: Ким У Сон, Пак До Джун, Ли Ха Джун и Ли Джэ Хён. Группа известна своим эмоциональным звучанием, проникновенными текстами и хитами \"Sorry\", \"She's In The Rain\", \"RED\" и \"You're Beautiful\".",
+        "ATEEZ — южнокорейский бойзбенд, сформированный KQ Entertainment в 2018 году. Группа из 8 участников известна своими мощными выступлениями, сложной хореографией и уникальной концепцией пиратов. Хиты: \"Wonderland\", \"Answer\", \"Inception\", \"Fireworks\" и \"Guerrilla\"."
+    )
+
+    for (i in 0 until 25) {
+        val userId = userIds[i]
+        val isGroup = i !in soloIndices
+        userDao.updateArtistData(
+            userId,
+            isArtist = true,
+            isGroup = isGroup,
+            description = descriptions[i]
+        )
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
 private suspend fun fillProducts(
     context: Context,
     productDao: ProductDao,
     userIds: List<Long>
 ): List<Long> {
     val name = listOf(
-        "Портрет Тэхёна BTS", "Карты BTS Fake love", "Брелок Тэхёе BTS", "BTS PTD карты", "Сюрприз бокс",
-        "The Rose медиатор", "The Rose футболка", "The Rose лайтстик", "The Rose Heal альбом", "Портрет The Rose",
-        "Ateez брелок", "Ateez открытка", "Ateez шоппер", "Ateez брелок", "Ateez карта Ёсан"
+        "Портрет Тэхёна BTS",
+        "Карты BTS Fake love",
+        "Брелок Тэхёе BTS",
+        "BTS PTD карты",
+        "Сюрприз бокс",
+        "The Rose медиатор",
+        "The Rose футболка",
+        "The Rose лайтстик",
+        "The Rose Heal альбом",
+        "Портрет The Rose",
+        "Ateez брелок",
+        "Ateez открытка",
+        "Ateez шоппер",
+        "Ateez брелок",
+        "Ateez карта Ёсан"
     )
 
     val imageResIds = listOf(
-        R.drawable.merch_0, R.drawable.merch_5, R.drawable.merch_4, R.drawable.merch_6, R.drawable.merch_7,
-        R.drawable.merch_8, R.drawable.merch_9, R.drawable.merch_10, R.drawable.merch_11, R.drawable.merch_12,
-        R.drawable.merch_13, R.drawable.merch_14, R.drawable.merch_15, R.drawable.merch_16, R.drawable.merch_17,
+        R.drawable.merch_0,
+        R.drawable.merch_5,
+        R.drawable.merch_4,
+        R.drawable.merch_6,
+        R.drawable.merch_7,
+        R.drawable.merch_8,
+        R.drawable.merch_9,
+        R.drawable.merch_10,
+        R.drawable.merch_11,
+        R.drawable.merch_12,
+        R.drawable.merch_13,
+        R.drawable.merch_14,
+        R.drawable.merch_15,
+        R.drawable.merch_16,
+        R.drawable.merch_17,
     )
 
     val merchDir = java.io.File(context.filesDir, "merchandise").also { it.mkdirs() }
@@ -493,3 +663,61 @@ private suspend fun fillPosts(
     )
     postDao.insertAll(initialPosts)
 }
+
+@RequiresApi(Build.VERSION_CODES.O)
+private suspend fun fillArtistMembers(
+    context: Context,
+    artistMemberDao: ArtistMemberDao,
+    userIds: List<Long>
+) {
+    val btsId = userIds[22]
+    val memberAvatars = listOf(
+        R.drawable.bts_rm, R.drawable.bts_jin, R.drawable.bts_shugar, R.drawable.bts_jhoup,
+        R.drawable.bts_chimin, R.drawable.bts_v, R.drawable.bts_chon
+    )
+    val avatarDir = java.io.File(context.filesDir, "avatars").also { it.mkdirs() }
+
+    val members = listOf(
+        ArtistMemberEntity(
+            artistId = btsId, name = "РМ", realName = "Ким Намджун",
+            role = "Лидер, главный рэпер", birthday = LocalDate.parse("1994-09-12")
+        ),
+        ArtistMemberEntity(
+            artistId = btsId, name = "Джин", realName = "Ким Сокджин",
+            role = "Вижуал, вокалист", birthday = LocalDate.parse("1992-12-04")
+        ),
+        ArtistMemberEntity(
+            artistId = btsId, name = "Шуга", realName = "Мин Юнги",
+            role = "Ведущий рэпер", birthday = LocalDate.parse("1993-03-09")
+        ),
+        ArtistMemberEntity(
+            artistId = btsId, name = "Джей-Хоуп", realName = "Чон Хосок",
+            role = "Главный танцор, рэпер", birthday = LocalDate.parse("1994-02-18")
+        ),
+        ArtistMemberEntity(
+            artistId = btsId, name = "Чимин", realName = "Пак Чимин",
+            role = "Ведущий вокалист, главный танцор", birthday = LocalDate.parse("1995-10-13")
+        ),
+        ArtistMemberEntity(
+            artistId = btsId, name = "Ви", realName = "Ким Тэхён",
+            role = "Ведущий вокалист, вижуал", birthday = LocalDate.parse("1995-12-30")
+        ),
+        ArtistMemberEntity(
+            artistId = btsId, name = "Чонгук", realName = "Чон Чонгук",
+            role = "Ведущий танцор, вокалист, макнэ", birthday = LocalDate.parse("1997-09-01")
+        )
+    ).mapIndexed { index, member ->
+        val avatarFile = java.io.File(avatarDir, "bts_member_$index.png")
+        if (!avatarFile.exists()) {
+            context.resources.openRawResource(memberAvatars[index]).use { input ->
+                avatarFile.outputStream().use { output ->
+                    input.copyTo(output)
+                }
+            }
+        }
+        member.copy(avatarUri = avatarFile.absolutePath)
+    }
+    artistMemberDao.insertAll(members)
+}
+
+
