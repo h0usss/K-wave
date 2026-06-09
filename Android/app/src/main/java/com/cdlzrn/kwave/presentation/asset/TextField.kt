@@ -36,6 +36,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gray55
 @Composable
 fun TextField(
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     isNecessarily: Boolean = false,
     isError: Boolean = false,
     inputTransformation: InputTransformation = InputTransformation{},
@@ -49,6 +50,7 @@ fun TextField(
         modifier = Modifier
             .fillMaxWidth(),
         state = state,
+        enabled = enabled,
         keyboardOptions = keyboardOptions,
         outputTransformation = outputTransformation,
         lineLimits = TextFieldLineLimits.SingleLine,
@@ -75,7 +77,8 @@ fun TextField(
                     )
                     .background(
                         color =
-                            if (!isError) Color.White
+                            if (!isError && enabled) Color.White
+                            else if (!isError) Color(0xFFF5F5F5)
                             else          ErrorBG,
                     )
                     .padding(7.dp)
@@ -88,7 +91,7 @@ fun TextField(
                         fontSize = 14.sp,
                         fontFamily = Gilroy,
                         fontWeight = FontWeight.Normal,
-                        color = Gray55
+                        color = if (enabled) Gray55 else Gray55.copy(alpha = 0.5f)
                     )
                 innerTextField()
             }

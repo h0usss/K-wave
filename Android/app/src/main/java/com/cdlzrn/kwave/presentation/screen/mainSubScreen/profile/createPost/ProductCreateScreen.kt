@@ -33,7 +33,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -79,7 +81,8 @@ fun ProductCreateScreen(
     val nameState = remember { TextFieldState("") }
     val priceState = remember { TextFieldState("") }
     var isDeliveryEnabled by remember { mutableStateOf(false) }
-    val deliveryPriceState = remember { TextFieldState("") }
+    var deliveryPriceKey by remember { mutableStateOf(0) }
+    val deliveryPriceState = remember { mutableStateOf<TextFieldState?>(null) }
     var categoryInput by remember { mutableStateOf("") }
     val categories = remember { mutableStateListOf<String>() }
     var description by remember { mutableStateOf("") }
@@ -91,7 +94,7 @@ fun ProductCreateScreen(
         priceState.text.isNotEmpty() &&
         description.isNotEmpty() &&
         deliveryDescription.isNotEmpty() &&
-        (!isDeliveryEnabled || deliveryPriceState.text.isNotEmpty())
+        (!isDeliveryEnabled || (deliveryPriceState.value?.text?.isNotEmpty() == true))
 
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -182,15 +185,23 @@ fun ProductCreateScreen(
                     ) {
                         CustomSwitch(
                             checked = isDeliveryEnabled,
-                            onCheckedChange = { isDeliveryEnabled = it }
+                            onCheckedChange = {
+                                isDeliveryEnabled = it
+                                if (!it) deliveryPriceKey++
+                            }
                         )
                         Spacer(modifier = Modifier.width(12.dp))
-                        TextField(
-                            modifier = Modifier.weight(1f),
-                            state = deliveryPriceState,
-                            placeHolder = "Цена доставки",
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                        )
+                        key(deliveryPriceKey) {
+                            val state = remember { TextFieldState("") }
+                            LaunchedEffect(Unit) { deliveryPriceState.value = state }
+                            TextField(
+                                modifier = Modifier.weight(1f),
+                                enabled = isDeliveryEnabled,
+                                state = state,
+                                placeHolder = "Цена доставки",
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                            )
+                        }
                     }
                 }
                 Spacer(modifier = Modifier.height(18.dp))
@@ -270,37 +281,36 @@ fun ProductCreateScreen(
                     onValueChange = { deliveryDescription = it },
                     placeholder = "Опишите способы доставки и ее стоимость"
                 )
-                Spacer(modifier = Modifier.height(18.dp))
-
-                GradientButton(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp),
-                    fill = isValid,
-                    text = "Сохранить",
-                    onClick = {
-                        if (isValid) scope.launch {
-                            val product = ProductEntity(
-                                name = nameState.text.toString(),
-                                image = photos.firstOrNull()?.toString() ?: "",
-                                price = priceState.text.toString().filter { it.isDigit() }.toIntOrNull() ?: 0,
-                                currency = Currency.RUB,
-                                description = description,
-                                deliveryPrice = if (isDeliveryEnabled)
-                                    deliveryPriceState.text.toString().filter { it.isDigit() }.toIntOrNull() ?: 0
-                                else 0,
-                                dayBeforeDelivery = 0,
-                                deliveryDescription = deliveryDescription,
-                                sellerId = Graph.authUserIdLong
-                            )
-                            Graph.productRepository.insert(product)
-                            navToBack()
-                        }
-                    }
-                )
-
                 Spacer(modifier = Modifier.height(24.dp))
             }
+
+            GradientButton(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .height(48.dp),
+                fill = isValid,
+                text = "Сохранить",
+                onClick = {
+                    if (isValid) scope.launch {
+                        val product = ProductEntity(
+                            name = nameState.text.toString(),
+                            image = photos.firstOrNull()?.toString() ?: "",
+                            price = priceState.text.toString().filter { it.isDigit() }.toIntOrNull() ?: 0,
+                            currency = Currency.RUB,
+                            description = description,
+                            deliveryPrice = if (isDeliveryEnabled)
+                                (deliveryPriceState.value?.text?.toString()?.filter { it.isDigit() }?.toIntOrNull() ?: 0)
+                            else 0,
+                            dayBeforeDelivery = 0,
+                            deliveryDescription = deliveryDescription,
+                            sellerId = Graph.authUserIdLong
+                        )
+                        Graph.productRepository.insert(product)
+                        navToBack()
+                    }
+                }
+            )
         }
     }
 }
