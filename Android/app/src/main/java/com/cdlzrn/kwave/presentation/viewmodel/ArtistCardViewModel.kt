@@ -7,13 +7,21 @@ import androidx.lifecycle.viewModelScope
 import com.cdlzrn.kwave.Graph
 import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.data.model.ArtistMemberData
+import com.cdlzrn.kwave.data.model.ChatUserData
 import com.cdlzrn.kwave.data.model.PostData
 import com.cdlzrn.kwave.data.model.ProductForShopData
 import com.cdlzrn.kwave.data.model.UserData
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @RequiresApi(Build.VERSION_CODES.O)
 class ArtistCardViewModel : ViewModel() {
 
@@ -52,4 +60,84 @@ class ArtistCardViewModel : ViewModel() {
     fun getUserProducts(userId: Long): Flow<List<ProductForShopData>> {
         return Graph.productRepository.getActiveProductsForShopByUser(userId)
     }
+
+    fun toggleLike(postId: Long) {
+        viewModelScope.launch {
+            Graph.postRepository.toggleLike(authUserIdLong, postId)
+        }
+    }
+
+    fun toggleBookmark(postId: Long) {
+        viewModelScope.launch {
+            Graph.postRepository.toggleBookmark(authUserIdLong, postId)
+        }
+    }
+
+    fun toggleRepost(postId: Long) {
+        viewModelScope.launch {
+            Graph.postRepository.toggleRepost(authUserIdLong, postId)
+        }
+    }
+
+    fun addProductToCart(productId: Long) {
+        viewModelScope.launch {
+            Graph.cartRepository.addProductToCart(productId, authUserIdLong)
+        }
+    }
+
+    fun deleteProductFromCart(productId: Long) {
+        viewModelScope.launch {
+            Graph.cartRepository.deleteProductFromCart(productId, authUserIdLong)
+        }
+    }
+
+    val productIdInCartState: StateFlow<List<Long>> =
+        Graph.cartRepository.getAllCartDataByUser(authUserIdLong)
+            .map { cartList -> cartList.map { it.productId } }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = emptyList()
+            )
+
+    val availableChats: StateFlow<List<ChatUserData>> =
+        Graph.chatRepository.getChatPartnerIds(authUserIdLong)
+            .flatMapLatest { partnerIds ->
+                if (partnerIds.isEmpty()) flowOf(emptyList())
+                else Graph.userRepository.getUserDataByIds(partnerIds).map { users ->
+                    users.map { user ->
+                        ChatUserData(
+                            userId = user.id,
+                            userName = user.nickName ?: user.name,
+                            avatarUri = user.avatarUri
+                        )
+                    }
+                }
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = emptyList()
+            )
+
+    fun repostPost(postId: Long, selectedUsers: List<ChatUserData>) {
+        viewModelScope.launch {
+            selectedUsers.forEach { user ->
+                Graph.chatRepository.sendMessage(
+                    senderId = authUserIdLong,
+                    receiverId = user.userId,
+                    text = "",
+                    repostedPostId = postId
+                )
+            }
+        }
+    }
+
+    fun repostToPage(postId: Long) {
+        viewModelScope.launch {
+            Graph.postRepository.toggleRepost(authUserIdLong, postId)
+        }
+    }
+
+    suspend fun isPostRepostedByUser(postId: Long) = Graph.postRepository.isPostRepostedByUser(authUserIdLong, postId)
 }

@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -34,9 +36,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,6 +69,7 @@ import com.cdlzrn.kwave.data.model.PostData
 import com.cdlzrn.kwave.data.model.ProductForShopData
 import com.cdlzrn.kwave.data.model.ShopCardItem
 import com.cdlzrn.kwave.data.model.UserData
+import com.cdlzrn.kwave.presentation.asset.RepostPopup
 import com.cdlzrn.kwave.presentation.asset.card.PostCard
 import com.cdlzrn.kwave.presentation.asset.card.ShopCardSeller
 import com.cdlzrn.kwave.presentation.theme.ui.BlackBlue
@@ -74,6 +77,7 @@ import com.cdlzrn.kwave.presentation.theme.ui.DarkBlue
 import com.cdlzrn.kwave.presentation.theme.ui.Inter
 import com.cdlzrn.kwave.presentation.theme.ui.Purple
 import com.cdlzrn.kwave.presentation.viewmodel.ArtistCardViewModel
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.Period
 import kotlin.math.abs
@@ -84,6 +88,7 @@ fun ArtistCardScreen(
     userId: Long,
     navToBack: () -> Unit,
     navToArtist: (Long) -> Unit,
+    navToProduct: (Long) -> Unit,
     viewModel: ArtistCardViewModel = viewModel(),
 ) {
     val userFlow = remember(viewModel, userId) { viewModel.getUserFlow(userId) }
@@ -105,9 +110,15 @@ fun ArtistCardScreen(
     val productsFlow = remember(viewModel, userId) { viewModel.getUserProducts(userId) }
     val products by productsFlow.collectAsStateWithLifecycle(initialValue = emptyList())
 
-    var selectedTabIndex by remember { mutableIntStateOf(0) }
+    val productIdInCart by viewModel.productIdInCartState.collectAsStateWithLifecycle()
+    val availableChats by viewModel.availableChats.collectAsStateWithLifecycle()
+
     var showDescriptionPopup by remember { mutableStateOf(false) }
     var selectedMemberPopup by remember { mutableStateOf<ArtistMemberData?>(null) }
+    var repostingPostId by remember { mutableStateOf<Long?>(null) }
+
+    val pagerState = rememberPagerState(pageCount = { 3 })
+    val coroutineScope = rememberCoroutineScope()
 
     Column(
         modifier = Modifier
@@ -115,40 +126,57 @@ fun ArtistCardScreen(
             .background(BlackBlue)
             .statusBarsPadding()
     ) {
-        Column(
+        HeroBanner(
+            avatarUri = currentUser?.avatarUri,
+            name = currentUser?.name ?: "",
+            isFollowing = isFollowing,
+            onFollowClick = { viewModel.toggleFollow(userId, isFollowing) },
+            onBackClick = navToBack
+        )
+
+        TabBar(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            selectedIndex = pagerState.currentPage,
+            onTabSelected = { coroutineScope.launch { pagerState.animateScrollToPage(it) } }
+        )
+
+        HorizontalPager(
+            state = pagerState,
             modifier = Modifier
                 .weight(1f)
-                .verticalScroll(rememberScrollState())
-        ) {
-            HeroBanner(
-                avatarUri = currentUser?.avatarUri,
-                name = currentUser?.name ?: "",
-                isFollowing = isFollowing,
-                onFollowClick = { viewModel.toggleFollow(userId, isFollowing) },
-                onBackClick = navToBack
-            )
-
-            TabBar(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                selectedIndex = selectedTabIndex,
-                onTabSelected = { selectedTabIndex = it }
-            )
-
-            when (selectedTabIndex) {
-                0 -> AboutArtistTab(
-                    description = currentUser?.description ?: "",
-                    isGroup = currentUser?.isGroup ?: false,
-                    members = members,
-                    otherArtists = otherArtists,
-                    onShowAllDescription = { showDescriptionPopup = true },
-                    onMemberClick = { selectedMemberPopup = it },
-                    onArtistClick = navToArtist
+                .fillMaxWidth()
+        ) { page ->
+            when (page) {
+                0 -> Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(bottom = 20.dp)
+                ) {
+                    AboutArtistTab(
+                        description = currentUser?.description ?: "",
+                        isGroup = currentUser?.isGroup ?: false,
+                        members = members,
+                        otherArtists = otherArtists,
+                        onShowAllDescription = { showDescriptionPopup = true },
+                        onMemberClick = { selectedMemberPopup = it },
+                        onArtistClick = navToArtist
+                    )
+                }
+                1 -> PostsTab(
+                    posts = posts,
+                    onLikeClick = { viewModel.toggleLike(it) },
+                    onBookmarkClick = { viewModel.toggleBookmark(it) },
+                    onRepostClick = { repostingPostId = it }
                 )
-                1 -> PostsTab(posts = posts)
-                2 -> ShopTab(products = products)
+                2 -> ShopTab(
+                    products = products,
+                    productIdInCart = productIdInCart,
+                    onAddToCartClick = { viewModel.addProductToCart(it) },
+                    onRemoveFromCartClick = { viewModel.deleteProductFromCart(it) },
+                    onProductClick = navToProduct
+                )
             }
-
-            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 
@@ -165,6 +193,32 @@ fun ArtistCardScreen(
             selectedMember = member,
             onClose = { selectedMemberPopup = null }
         )
+    }
+
+    repostingPostId?.let { postId ->
+        val post = posts.find { it.id == postId }
+        var isAlreadyReposted by remember { mutableStateOf(false) }
+
+        LaunchedEffect(postId) {
+            isAlreadyReposted = viewModel.isPostRepostedByUser(postId)
+        }
+
+        if (post != null) {
+            RepostPopup(
+                post = post,
+                chats = availableChats,
+                isAlreadyReposted = isAlreadyReposted,
+                onDismiss = { repostingPostId = null },
+                onSendClick = { selectedUsers ->
+                    viewModel.repostPost(postId, selectedUsers)
+                    repostingPostId = null
+                },
+                onRepostToPageClick = {
+                    viewModel.repostToPage(postId)
+                    repostingPostId = null
+                }
+            )
+        }
     }
 }
 
@@ -329,7 +383,9 @@ private fun AboutArtistTab(
     onArtistClick: (Long) -> Unit,
 ) {
     Column(
-        modifier = Modifier.padding(16.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
     ){
         DescriptionSection(
             description = description,
@@ -505,7 +561,12 @@ private fun FansAlsoLikeSection(artists: List<UserData>, onArtistClick: (Long) -
 }
 
 @Composable
-private fun PostsTab(posts: List<PostData>) {
+private fun PostsTab(
+    posts: List<PostData>,
+    onLikeClick: (Long) -> Unit,
+    onBookmarkClick: (Long) -> Unit,
+    onRepostClick: (Long) -> Unit,
+) {
     Column(
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -515,16 +576,22 @@ private fun PostsTab(posts: List<PostData>) {
                 modifier = Modifier.fillMaxWidth(),
                 data = post,
                 isDark = true,
-                onLikeClick = { },
-                onBookmarkClick = { },
-                onRepostClick = { }
+                onLikeClick = { onLikeClick(post.id) },
+                onBookmarkClick = { onBookmarkClick(post.id) },
+                onRepostClick = { onRepostClick(post.id) }
             )
         }
     }
 }
 
 @Composable
-private fun ShopTab(products: List<ProductForShopData>) {
+private fun ShopTab(
+    products: List<ProductForShopData>,
+    productIdInCart: List<Long>,
+    onAddToCartClick: (Long) -> Unit,
+    onRemoveFromCartClick: (Long) -> Unit,
+    onProductClick: (Long) -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -549,10 +616,10 @@ private fun ShopTab(products: List<ProductForShopData>) {
                             imageUri = product.image,
                         ),
                         isDark = true,
-                        inCart = false,
-                        onCardClick = { },
-                        onAddToCartClick = { },
-                        onRemoveFromCartClick = { }
+                        inCart = productIdInCart.contains(product.id),
+                        onCardClick = { onProductClick(product.id) },
+                        onAddToCartClick = { onAddToCartClick(product.id) },
+                        onRemoveFromCartClick = { onRemoveFromCartClick(product.id) }
                     )
                 }
                 if (rowItems.size < 2) {

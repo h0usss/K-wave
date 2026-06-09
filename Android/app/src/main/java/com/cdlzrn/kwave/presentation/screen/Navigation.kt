@@ -420,7 +420,10 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                 ArtistCardScreen(
                                     userId = userId,
                                     navToBack = { navController.popBackStack() },
-                                    navToArtist = navToArtistFromCard
+                                    navToArtist = navToArtistFromCard,
+                                    navToProduct = { productId ->
+                                        navController.navigate(ShopProduct(productId = productId))
+                                    }
                                 )
                             }
                             composable<SellerProfile> {

@@ -240,7 +240,6 @@ private suspend fun fillFollows(followDao: UserFollowDao, userIds: List<Long>) {
         }
     }
     follows.add(UserFollowEntity(followerId = userIds[26], followedId = userIds[22]))
-//    follows.add(UserFollowEntity(followerId = userIds[j], followedId = userIds[i]))
     followDao.insertAllFollows(follows)
 }
 
