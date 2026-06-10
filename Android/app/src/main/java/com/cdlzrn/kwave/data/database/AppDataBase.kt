@@ -86,7 +86,7 @@ import kotlin.random.Random
         PrivacySettingsEntity::class,
         ProductViewEntity::class,
         ArtistMemberEntity::class],
-    version = 4,
+    version = 1,
     exportSchema = false
 )
 abstract class AppDataBase : RoomDatabase() {

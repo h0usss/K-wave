@@ -62,10 +62,6 @@ class PrivacyViewModel : ViewModel() {
         }
     }
 
-    fun getSettingValue(settingName: String): String {
-        return _settingsMap.value[settingName] ?: "Все"
-    }
-
     fun updateSetting(settingName: String, value: String) {
         val updater = settingToColumn[settingName] ?: return
         viewModelScope.launch {

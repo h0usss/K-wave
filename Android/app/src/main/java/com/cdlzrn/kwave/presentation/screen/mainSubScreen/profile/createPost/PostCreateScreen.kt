@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import coil.compose.AsyncImage
 import com.cdlzrn.kwave.Graph
 import com.cdlzrn.kwave.R
@@ -85,7 +86,7 @@ fun PostCreateScreen(
         val draft = draftManager.loadDraft()
         if (draft.photos.isNotEmpty() || draft.description.isNotBlank()) {
             draft.photos.forEach { uriString ->
-                Uri.parse(uriString).let { photos.add(it) }
+                uriString.toUri().let { photos.add(it) }
             }
             descriptionText = draft.description
         }

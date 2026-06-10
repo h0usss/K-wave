@@ -18,7 +18,6 @@ class MyPurchaseViewModel : ViewModel() {
     val purchasesState: StateFlow<List<PurchaseItemData>> = purchaseRepository
         .getPurchaseItemsByUser(authUserIdLong)
         .map { list ->
-            // Сортировка: сначала без отзыва (rating == null), потом с отзывом
             list.sortedWith(compareBy({ it.rating != null }, { -it.purchaseId }))
         }
         .stateIn(

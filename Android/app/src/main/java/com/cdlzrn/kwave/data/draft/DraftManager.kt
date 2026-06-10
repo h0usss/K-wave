@@ -1,6 +1,7 @@
 package com.cdlzrn.kwave.data.draft
 
 import android.content.Context
+import androidx.core.content.edit
 import org.json.JSONArray
 
 class DraftManager(context: Context) {
@@ -8,11 +9,11 @@ class DraftManager(context: Context) {
     private val prefs = context.getSharedPreferences("draft_post", Context.MODE_PRIVATE)
 
     fun saveDraft(photos: List<String>, description: String, group: String) {
-        prefs.edit()
-            .putString("photos", JSONArray(photos).toString())
-            .putString("description", description)
-            .putString("group", group)
-            .apply()
+        prefs.edit {
+            putString("photos", JSONArray(photos).toString())
+                .putString("description", description)
+                .putString("group", group)
+        }
     }
 
     fun loadDraft(): DraftData {
@@ -26,12 +27,8 @@ class DraftManager(context: Context) {
         return DraftData(photos, description, group)
     }
 
-    fun hasDraft(): Boolean {
-        return prefs.contains("photos") || (prefs.getString("description", "")?.isNotBlank() == true)
-    }
-
     fun clearDraft() {
-        prefs.edit().clear().apply()
+        prefs.edit { clear() }
     }
 
     data class DraftData(

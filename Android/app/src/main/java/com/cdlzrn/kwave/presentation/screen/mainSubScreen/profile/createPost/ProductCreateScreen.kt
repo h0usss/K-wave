@@ -56,6 +56,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import coil.compose.AsyncImage
 import com.cdlzrn.kwave.Graph
 import com.cdlzrn.kwave.R
@@ -116,7 +117,7 @@ fun ProductCreateScreen(
                 val allImages = loadedProduct!!.images.ifEmpty {
                     if (loadedProduct!!.image.isNotEmpty()) listOf(loadedProduct!!.image) else emptyList()
                 }
-                allImages.forEach { photos.add(Uri.parse(it)) }
+                allImages.forEach { photos.add(it.toUri()) }
             }
         }
 

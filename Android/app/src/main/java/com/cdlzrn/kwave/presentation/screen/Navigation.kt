@@ -327,9 +327,6 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                         navController.navigate(Search)
                                     },
                                     navToArtist = navToArtist,
-                                    navToBack = {
-                                        navController.popBackStack()
-                                    },
                                     navToUserProfile = navToUserProfile,
                                     setShowOops = setShowOops,
                                     navToCreateOrLogin = {

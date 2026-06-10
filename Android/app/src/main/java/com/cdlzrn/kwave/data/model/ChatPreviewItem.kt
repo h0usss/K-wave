@@ -1,6 +1,5 @@
 package com.cdlzrn.kwave.data.model
 
-//TODO: Со временем разобраться
 data class ChatPreviewItem(
     val id: Long,
     val avatarUri: String? = null,

@@ -3,8 +3,10 @@ package com.cdlzrn.kwave.presentation.viewmodel
 import android.net.Uri
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cdlzrn.kwave.Graph
@@ -45,10 +47,10 @@ class ChatViewModel : ViewModel() {
 
     val selectedAttachments = mutableStateListOf<Uri>()
     val isRecording = mutableStateOf(false)
-    val amplitude = mutableStateOf(0f)
+    val amplitude = mutableFloatStateOf(0f)
 
     val playingVoiceUri = mutableStateOf<String?>(null)
-    val playbackProgress = mutableStateOf(0f)
+    val playbackProgress = mutableFloatStateOf(0f)
     val isActuallyPlaying = mutableStateOf(false)
 
     fun initChat(otherUserId: Long) {
@@ -63,7 +65,7 @@ class ChatViewModel : ViewModel() {
                 userData?.let {
                     ChatUserData(
                         userId = it.id,
-                        userName = it.nickName ?: it.name,
+                        userName = it.nickName,
                         avatarUri = it.avatarUri
                     )
                 }
@@ -208,7 +210,7 @@ class ChatViewModel : ViewModel() {
             recordingJob = viewModelScope.launch {
                 while (isActive) {
                     val amp = audioRecorder.getAmplitude()
-                    amplitude.value = amp
+                    amplitude.floatValue = amp
                     recordingAmplitudes.add(amp)
                     delay(100)
                 }
@@ -223,7 +225,7 @@ class ChatViewModel : ViewModel() {
             isRecording.value = false
             recordingJob?.cancel()
             val duration = ((System.currentTimeMillis() - recordingStartTime) / 1000).toInt()
-            amplitude.value = 0f
+            amplitude.floatValue = 0f
             try {
                 audioRecorder.stop()
                 val otherId = _otherUserId.value
@@ -263,7 +265,7 @@ class ChatViewModel : ViewModel() {
         stopVoicePlayback()
         playingVoiceUri.value = uriString
         isActuallyPlaying.value = true
-        audioPlayer.playFile(Uri.parse(uriString))
+        audioPlayer.playFile(uriString.toUri())
         startProgressJob()
     }
 
@@ -275,7 +277,7 @@ class ChatViewModel : ViewModel() {
 
     private fun resumeVoicePlayback(uriString: String) {
         isActuallyPlaying.value = true
-        audioPlayer.playFile(Uri.parse(uriString))
+        audioPlayer.playFile(uriString.toUri())
         startProgressJob()
     }
 
@@ -286,7 +288,7 @@ class ChatViewModel : ViewModel() {
                 val duration = audioPlayer.duration.toFloat()
                 if (duration > 0) {
                     val pos = audioPlayer.currentPosition.toFloat()
-                    playbackProgress.value = (pos / duration).coerceIn(0f, 1f)
+                    playbackProgress.floatValue = (pos / duration).coerceIn(0f, 1f)
                     
                     if (pos >= duration - 50 && !audioPlayer.isPlaying) {
                         break
@@ -294,7 +296,7 @@ class ChatViewModel : ViewModel() {
                 }
                 delay(50)
             }
-            if (isActive && playbackProgress.value >= 0.99f) {
+            if (isActive && playbackProgress.floatValue >= 0.99f) {
                 stopVoicePlayback()
             }
         }
@@ -304,7 +306,7 @@ class ChatViewModel : ViewModel() {
         playbackJob?.cancel()
         audioPlayer.stop()
         playingVoiceUri.value = null
-        playbackProgress.value = 0f
+        playbackProgress.floatValue = 0f
         isActuallyPlaying.value = false
     }
 

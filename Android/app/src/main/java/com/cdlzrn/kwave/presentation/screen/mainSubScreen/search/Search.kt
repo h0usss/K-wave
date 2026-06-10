@@ -35,7 +35,6 @@ import com.cdlzrn.kwave.presentation.theme.ui.Black50
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Gray55
 
-//TODO: Не убирается курсор после расфокуса
 @Composable
 fun Search(modifier: Modifier = Modifier) {
     val state = remember { TextFieldState("") }

@@ -68,7 +68,7 @@ fun MyMessage(
                     post = post,
                     isMine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    onClick = { /* Navigate to post logic if any */ }
+                    onClick = { }
                 )
             }
 

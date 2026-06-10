@@ -293,7 +293,6 @@ private fun Footer(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // Like
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
@@ -313,7 +312,6 @@ private fun Footer(
                 Text(text = countLike, style = textStyle)
             }
 
-            // Comment
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
@@ -332,7 +330,6 @@ private fun Footer(
                 Text(text = countComment, style = textStyle)
             }
 
-            // Repost - Fixed clickable area
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
@@ -352,7 +349,6 @@ private fun Footer(
             }
         }
 
-        // Bookmark
         Box(
             modifier = Modifier
                 .clip(CircleShape)

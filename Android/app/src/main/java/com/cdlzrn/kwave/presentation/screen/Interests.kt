@@ -235,14 +235,6 @@ fun Artist(
     )
 }
 
-//@Preview(showBackground = true, showSystemUi = true)
-//@Composable
-//private fun PreviewInterests() {
-//    Interests(
-//        navigateToMain = {}
-//    )
-//}
-
 @Preview(showBackground = true)
 @Composable
 private fun PreviewArtist() {

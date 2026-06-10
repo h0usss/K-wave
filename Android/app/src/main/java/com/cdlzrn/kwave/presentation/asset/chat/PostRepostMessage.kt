@@ -60,7 +60,6 @@ fun PostRepostMessage(
         )
 
         Row(
-//            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             AsyncImage(

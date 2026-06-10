@@ -95,7 +95,7 @@ fun OtherMessage(
                         post = post,
                         isMine = false,
                         modifier = Modifier.fillMaxWidth(),
-                        onClick = { /* Navigate to post logic if any */ }
+                        onClick = { }
                     )
                 }
 

@@ -76,12 +76,6 @@ fun ShopCard(
                     contentDescription = data.name,
                     contentScale = ContentScale.FillWidth
                 )
-//                Image(
-//                    modifier = Modifier
-//                        .padding(10.dp),
-//                    painter = painterResource(R.drawable.red_like),
-//                    contentDescription = "Bookmark"
-//                )
             }
             Text(
                 modifier = Modifier

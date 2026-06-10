@@ -31,7 +31,6 @@ import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.GochiHand
 import com.cdlzrn.kwave.presentation.viewmodel.CreateOrLoginViewModel
 
-// TODO: Анимация появления
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun CreateOrLogin(
@@ -43,23 +42,23 @@ fun CreateOrLogin(
 ) {
     viewModel.fillDataBase()
 
-    Column (
+    Column(
         modifier = modifier
-    ){
+    ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight(fraction = .6f)
-                    .paint(
-                        painter = painterResource(id = R.drawable.gradient_create_or_login),
-                        contentScale = ContentScale.FillBounds
-                    )
-        ){
+                .paint(
+                    painter = painterResource(id = R.drawable.gradient_create_or_login),
+                    contentScale = ContentScale.FillBounds
+                )
+        ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
-            ){
+            ) {
                 Text(
                     text = "K-wave",
                     color = Color.White,
@@ -76,10 +75,10 @@ fun CreateOrLogin(
                 .background(Color.White)
                 .padding(16.dp)
                 .padding(top = 60.dp)
-        ){
-            Column (
+        ) {
+            Column(
                 horizontalAlignment = Alignment.CenterHorizontally
-            ){
+            ) {
                 GradientButton(
                     fill = true,
                     text = "Создать аккаунт",
@@ -105,16 +104,3 @@ fun CreateOrLogin(
         }
     }
 }
-
-
-//@Preview(showBackground = true, showSystemUi = true)
-//@Composable
-//private fun PreviewScreen() {
-//    CreateOrLogin(
-//        navigateToCreate = {},
-//        navigateToLogin = {},
-//        navigateToIncognito = {}
-//    )
-//}
-
-

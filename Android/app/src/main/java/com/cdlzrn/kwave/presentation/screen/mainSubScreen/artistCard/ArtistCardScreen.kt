@@ -1,5 +1,6 @@
 package com.cdlzrn.kwave.presentation.screen.mainSubScreen.artistCard
 
+import android.annotation.SuppressLint
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
@@ -630,6 +631,7 @@ private fun ShopTab(
     }
 }
 
+@SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
 private fun DescriptionPopup(
     description: String,
@@ -705,6 +707,7 @@ private fun DescriptionPopup(
     }
 }
 
+@SuppressLint("ConfigurationScreenWidthHeight", "FrequentlyChangingValue")
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 private fun ArtistInfoPopup(

@@ -2,9 +2,6 @@ package com.cdlzrn.kwave.presentation.viewmodel
 
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cdlzrn.kwave.Graph.authUserIdLong
@@ -37,9 +34,6 @@ class ProfileViewModel: ViewModel() {
 
     val userRepo = userRepository
     val postRepo = postRepository
-
-    var followSize by mutableIntStateOf(0)
-        private set
 
     fun getAllFollowed(userId: Long): Flow<List<UserData>> {
         return userRepository.getAllArtistsByUser(userId = userId)
@@ -89,10 +83,6 @@ class ProfileViewModel: ViewModel() {
         return userRepository.getUserDataById(userId)
     }
 
-    fun getCountFriends(userId: Long): Flow<Int> {
-        return userRepository.getFriendUserById(userId).map { list -> list.size }
-    }
-
     fun getAllProductInCartByUser(userId: Long): Flow<List<CartData>> {
         return cartRepository.getAllCartDataByUser(userId)
     }
@@ -117,7 +107,7 @@ class ProfileViewModel: ViewModel() {
                     users.map { user ->
                         ChatUserData(
                             userId = user.id,
-                            userName = user.nickName ?: user.name,
+                            userName = user.nickName,
                             avatarUri = user.avatarUri
                         )
                     }
@@ -185,36 +175,11 @@ class ProfileViewModel: ViewModel() {
                 )
             }
 
-    val sliderConfigProductItemsFlow: Flow<SliderConfig<ShopCardItem>> =
-        getProductItems(authUserIdLong)
-            .map { artistsList ->
-                SliderConfig(
-                    label = "Мои товары",
-                    isHaveArrow = true,
-                    items = artistsList.map { artist ->
-                        ShopCardItem(
-                            id = artist.id,
-                            name = artist.name,
-                            imageUri = artist.image,
-                            price = artist.price,
-                            currency = artist.currency,
-                        )
-                    }
-                )
-            }
-
     val productIdInCartFlow: Flow<List<Long>> =
         getAllProductInCartByUser(authUserIdLong)
             .map { productList -> productList.map { product -> product.productId } }
 
     val artistsConfigState: StateFlow<SliderConfig<ArtistCardItem>?> = sliderConfigArtistItemsFlow
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = null
-        )
-
-    val shopConfigState: StateFlow<SliderConfig<ShopCardItem>?> = sliderConfigProductItemsFlow
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -261,12 +226,6 @@ class ProfileViewModel: ViewModel() {
         )
 
     val userState: StateFlow<UserData?> = getUserData(authUserIdLong)
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = null
-        )
-    val countFriendState: StateFlow<Int?> = getCountFriends(authUserIdLong)
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),

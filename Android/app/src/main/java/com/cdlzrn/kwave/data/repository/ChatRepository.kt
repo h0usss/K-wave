@@ -45,10 +45,6 @@ class ChatRepository(private val messageDao: MessageDao) {
         return messageDao.getChatPartnerIds(currentUserId)
     }
 
-    fun getAllMessagesForUser(userId: Long): Flow<List<MessageEntity>> {
-        return messageDao.getAllMessagesForUser(userId)
-    }
-
     fun getMessagesByReceiver(receiverId: Long): Flow<List<MessageEntity>> {
         return messageDao.getMessagesByReceiver(receiverId)
     }

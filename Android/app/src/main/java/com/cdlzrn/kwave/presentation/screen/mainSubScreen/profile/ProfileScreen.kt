@@ -24,7 +24,6 @@ fun ProfileScreen(
     navToProduct: (Long) -> Unit = {},
     navToSearch: () -> Unit = {},
     navToArtist: (Long) -> Unit = {},
-    navToBack: () -> Unit = {},
     navToUserProfile: (Long) -> Unit = {},
     setShowOops: (Boolean) -> Unit = {},
     navToCreateOrLogin: () -> Unit = {},
@@ -38,7 +37,6 @@ fun ProfileScreen(
     viewModel: ProfileViewModel = viewModel()
 ) {
     val userState by viewModel.userState.collectAsStateWithLifecycle()
-    val productItems by viewModel.allProductState.collectAsStateWithLifecycle()
     val user = userState ?: return
 
     var showPostProductPopup by remember { mutableStateOf(false) }

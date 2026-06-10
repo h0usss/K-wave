@@ -64,7 +64,7 @@ fun ShopBySeller(
     ) {
         Header(
             sellerName = sellerName,
-            countProductInCart = productCountInCart ?: 0,
+            countProductInCart = productCountInCart,
             navToBack = navToBack,
             navToEmptyCart = navToEmptyCart,
             navToFillCart = navToFillCart,
@@ -86,7 +86,7 @@ fun ShopBySeller(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     chunk.forEach { product ->
-                        val inCart = productIdInCart?.contains(product.id) ?: false
+                        val inCart = productIdInCart.contains(product.id)
                         ShopCardSeller(
                             modifier = Modifier.weight(1f),
                             data = ShopCardItem(

@@ -1,5 +1,7 @@
 package com.cdlzrn.kwave.presentation.screen.mainSubScreen.profile
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -50,6 +52,7 @@ private fun getSettingDescription(settingName: String): String {
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun PrivacyDetailScreen(
     modifier: Modifier = Modifier,

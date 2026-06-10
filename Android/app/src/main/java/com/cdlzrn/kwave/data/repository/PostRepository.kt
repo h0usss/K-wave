@@ -21,10 +21,6 @@ class PostRepository (
         return postDao.getPostsByUser(userId, currentUserId)
     }
 
-    fun getLikedPostsByUser(userId: Long): Flow<List<PostData>> {
-        return postDao.getLikedPostsByUser(userId)
-    }
-
     fun getBookmarkedPostsByUser(userId: Long): Flow<List<PostData>> {
         return postDao.getBookmarkedPostsByUser(userId)
     }

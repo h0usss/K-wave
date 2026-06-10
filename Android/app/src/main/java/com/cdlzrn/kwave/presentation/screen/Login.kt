@@ -281,13 +281,3 @@ fun Login(
         }
     }
 }
-
-//@Preview(showBackground = true, showSystemUi = true)
-//@Composable
-//fun PreviewLogin() {
-//    Login(
-//        navigateToMain = {},
-//        navigateToRegister = {},
-//        onClickForgotPassword = {},
-//    )
-//}

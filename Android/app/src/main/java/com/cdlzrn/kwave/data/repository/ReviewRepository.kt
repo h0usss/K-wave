@@ -2,7 +2,6 @@ package com.cdlzrn.kwave.data.repository
 
 import com.cdlzrn.kwave.data.dao.ReviewDao
 import com.cdlzrn.kwave.data.entity.ReviewEntity
-import com.cdlzrn.kwave.data.model.ReviewWithAuthor
 import kotlinx.coroutines.flow.Flow
 
 class ReviewRepository(
@@ -10,14 +9,6 @@ class ReviewRepository(
 ) {
     suspend fun insertReview(review: ReviewEntity) {
         reviewDao.insertReview(review)
-    }
-
-    fun getReviewsWithAuthorByProduct(productId: Long): Flow<List<ReviewWithAuthor>> {
-        return reviewDao.getReviewsWithAuthorByProduct(productId)
-    }
-
-    fun getReviewsByAuthor(authorId: Long): Flow<List<ReviewEntity>> {
-        return reviewDao.getReviewsByAuthor(authorId)
     }
 
     fun getAverageRatingForProduct(productId: Long): Flow<Float?> {

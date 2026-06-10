@@ -12,12 +12,9 @@ import com.cdlzrn.kwave.Graph.productRepository
 import com.cdlzrn.kwave.Graph.purchaseRepository
 import com.cdlzrn.kwave.Graph.reviewRepository
 import com.cdlzrn.kwave.Graph.userRepository
-import com.cdlzrn.kwave.data.model.ArtistCardItem
 import com.cdlzrn.kwave.data.model.ChatUserData
 import com.cdlzrn.kwave.data.model.PostData
 import com.cdlzrn.kwave.data.model.ProductForShopData
-import com.cdlzrn.kwave.data.model.ShopCardItem
-import com.cdlzrn.kwave.data.model.SliderConfig
 import com.cdlzrn.kwave.data.model.UserData
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -57,10 +54,6 @@ class ProfileSellerForOtherViewModel : ViewModel() {
         return userRepository.getFollowingCount(userId)
     }
 
-    fun getFriendsCount(userId: Long): Flow<Int> {
-        return userRepository.getFriendUserById(userId).map { list -> list.size }
-    }
-
     fun getAverageRating(sellerId: Long): Flow<Float?> {
         return reviewRepository.getAverageRatingForSeller(sellerId)
     }
@@ -91,45 +84,6 @@ class ProfileSellerForOtherViewModel : ViewModel() {
         }
     }
 
-    fun getAllFollowed(userId: Long): Flow<List<UserData>> {
-        return userRepository.getAllArtistsByUser(userId = userId)
-    }
-
-    fun getSliderConfigArtists(userId: Long): Flow<SliderConfig<ArtistCardItem>> {
-        return getAllFollowed(userId)
-            .map { artistsList ->
-                SliderConfig(
-                    label = "Артисты",
-                    items = artistsList.map { artist ->
-                        ArtistCardItem(
-                            id = artist.id,
-                            name = artist.name,
-                            avatarUri = artist.avatarUri
-                        )
-                    }
-                )
-            }
-    }
-
-    fun getSliderConfigProducts(userId: Long): Flow<SliderConfig<ShopCardItem>> {
-        return getProductItems(userId)
-            .map { productsList ->
-                SliderConfig(
-                    label = "Товары",
-                    isHaveArrow = true,
-                    items = productsList.map { product ->
-                        ShopCardItem(
-                            id = product.id,
-                            name = product.name,
-                            imageUri = product.image,
-                            price = product.price,
-                            currency = product.currency,
-                        )
-                    }
-                )
-            }
-    }
-
     fun isFollowing(sellerId: Long): Flow<Boolean> {
         return userRepository.isFollowing(authUserIdLong, sellerId)
     }
@@ -154,7 +108,7 @@ class ProfileSellerForOtherViewModel : ViewModel() {
                     users.map { user ->
                         ChatUserData(
                             userId = user.id,
-                            userName = user.nickName ?: user.name,
+                            userName = user.nickName,
                             avatarUri = user.avatarUri
                         )
                     }

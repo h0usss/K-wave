@@ -167,7 +167,7 @@ class HomeViewModel: ViewModel() {
                     users.map { user ->
                         ChatUserData(
                             userId = user.id,
-                            userName = user.nickName ?: user.name,
+                            userName = user.nickName,
                             avatarUri = user.avatarUri
                         )
                     }

@@ -4,6 +4,7 @@ import android.net.Uri
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cdlzrn.kwave.Graph
@@ -63,7 +64,7 @@ class UserEditViewModel : ViewModel() {
             _isArtist.value = entity.isArtist
             name.edit { replace(0, length, entity.name) }
             description.edit { replace(0, length, entity.description) }
-            nickName.edit { replace(0, length, entity.nickName ?: "") }
+            nickName.edit { replace(0, length, entity.nickName) }
             email.edit { replace(0, length, entity.mail ?: "") }
             val phoneDigits = entity.phone?.filter { it.isDigit() } ?: ""
             phone.edit { replace(0, length, formatPhoneForDisplay(phoneDigits).ifBlank { "7" }) }
@@ -181,7 +182,7 @@ class UserEditViewModel : ViewModel() {
                 if (current?.startsWith("content://") == true) {
                     withContext(Dispatchers.IO) {
                         try {
-                            val uri = Uri.parse(current)
+                            val uri = current.toUri()
                             val inputStream = Graph.context.contentResolver.openInputStream(uri)
                                 ?: return@withContext entity.avatarUri
                             val avatarDir = File(Graph.context.filesDir, "avatars")

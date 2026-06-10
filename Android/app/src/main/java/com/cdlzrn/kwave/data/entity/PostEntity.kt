@@ -18,8 +18,3 @@ data class PostEntity(
 
     @ColumnInfo(name = "author_id")         val authorId: Long,
 )
-
-//data class PostWithAllData(
-//    @Embedded val post: PostEntity,
-//    @Relation(parentColumn = "author_id", entityColumn = "id") val author: UserEntity
-//)

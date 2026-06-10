@@ -1,5 +1,6 @@
 package com.cdlzrn.kwave
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 
+@SuppressLint("StaticFieldLeak")
 @RequiresApi(Build.VERSION_CODES.O)
 @Suppress("PropertyName")
 object Graph {
