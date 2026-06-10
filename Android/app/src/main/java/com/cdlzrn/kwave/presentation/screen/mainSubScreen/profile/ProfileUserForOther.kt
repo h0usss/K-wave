@@ -62,16 +62,13 @@ import java.io.File
 fun ProfileUserForOther(
     userId: Long,
     modifier: Modifier = Modifier,
-    navToSearch: () -> Unit,
     navToChat: (Long) -> Unit = {},
     navToUserProfile: (Long) -> Unit = {},
-    setShowOops: (Boolean) -> Unit,
     viewModel: ProfileViewModel = viewModel()
 ) {
     val otherUserState by viewModel.getUserData(userId).collectAsStateWithLifecycle(null)
     val user = otherUserState ?: return
 
-    val artistsConfig by viewModel.artistsConfigState.collectAsStateWithLifecycle()
     val postsItems by viewModel.getPostItems(userId).collectAsStateWithLifecycle(initialValue = emptyList())
     val repostedPosts by viewModel.postRepo.getRepostedPostsByUser(userId)
         .collectAsStateWithLifecycle(initialValue = emptyList())
@@ -113,18 +110,18 @@ fun ProfileUserForOther(
                         val avatarMod = Modifier
                             .size(80.dp)
                             .clip(CircleShape)
-                        if (user.avatarUri != null && File(user.avatarUri!!).exists()) {
+                        if (user.avatarUri != null && File(user.avatarUri).exists()) {
                             AsyncImage(
-                                model = File(user.avatarUri!!),
+                                model = File(user.avatarUri),
                                 contentDescription = "Avatar",
                                 modifier = avatarMod,
                                 contentScale = ContentScale.Crop,
-                                error = painterResource(R.drawable.new_user)
+                                error = painterResource(R.drawable.new_profile)
                             )
                         } else {
                             Image(
                                 modifier = avatarMod,
-                                painter = painterResource(R.drawable.new_user),
+                                painter = painterResource(R.drawable.new_profile),
                                 contentDescription = "Avatar"
                             )
                         }

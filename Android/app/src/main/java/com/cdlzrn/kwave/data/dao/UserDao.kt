@@ -7,6 +7,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.cdlzrn.kwave.data.entity.UserEntity
+import com.cdlzrn.kwave.data.enums.Gender
 import com.cdlzrn.kwave.data.model.UserData
 import com.cdlzrn.kwave.data.model.UserForProductData
 import kotlinx.coroutines.flow.Flow
@@ -72,6 +73,7 @@ interface UserDao {
             u.date_of_birth AS dateOfBirth,
             u.is_group AS isGroup,
             u.is_artist AS isArtist,
+            u.gender AS gender,
             u.description AS description,
             u.phone AS phone,
             u.last_nick_change_date AS lastNickChangeDate,
@@ -119,6 +121,7 @@ interface UserDao {
             u.date_of_birth AS dateOfBirth,
             u.is_group AS isGroup,
             u.is_artist AS isArtist,
+            u.gender AS gender,
             u.description AS description,
             u.phone AS phone,
             u.last_nick_change_date AS lastNickChangeDate,
@@ -143,6 +146,7 @@ interface UserDao {
             u.date_of_birth AS dateOfBirth,
             u.is_group AS isGroup,
             u.is_artist AS isArtist,
+            u.gender AS gender,
             u.description AS description,
             u.phone AS phone,
             u.last_nick_change_date AS lastNickChangeDate,
@@ -158,7 +162,12 @@ interface UserDao {
     suspend fun getUserByPhone(phone: String): UserEntity?
 
     @Query("""
-        UPDATE user SET is_artist = :isArtist, is_group = :isGroup, description = :description WHERE id = :userId
+        UPDATE user SET is_artist = :isArtist, is_group = :isGroup, gender = :gender, description = :description WHERE id = :userId
     """)
-    suspend fun updateArtistData(userId: Long, isArtist: Boolean, isGroup: Boolean, description: String)
+    suspend fun updateArtistData(userId: Long, isArtist: Boolean, isGroup: Boolean, gender: Gender?, description: String)
+
+    @Query("""
+        UPDATE user SET gender = :gender WHERE id = :userId
+    """)
+    suspend fun updateGender(userId: Long, gender: Gender?)
 }

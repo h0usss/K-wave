@@ -50,7 +50,7 @@ fun ChatPreview(
                 model = data.avatarUri,
                 contentDescription = data.title,
                 contentScale = ContentScale.Crop,
-                error = painterResource(R.drawable.new_user)
+                error = painterResource(R.drawable.new_profile)
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),

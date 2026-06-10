@@ -143,7 +143,7 @@ fun RepostPopup(
                                                 else Modifier
                                             ),
                                         contentScale = ContentScale.Crop,
-                                        error = painterResource(R.drawable.new_user)
+                                        error = painterResource(R.drawable.new_profile)
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))

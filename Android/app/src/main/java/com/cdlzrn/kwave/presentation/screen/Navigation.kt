@@ -101,7 +101,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
             imageUnselected = painterResource(R.drawable.profile_unselected),
             label = "Профиль",
             route = Profile,
-            selectedRoutes = listOf(Profile::class, UserEdit::class, Privacy::class, PrivacyDetail::class, Notifications::class, PostCreate::class, ProductCreate::class, com.cdlzrn.kwave.presentation.screen.SellerProductDetail::class, com.cdlzrn.kwave.presentation.screen.ArtistCard::class)
+            selectedRoutes = listOf(Profile::class, UserEdit::class, Privacy::class, PrivacyDetail::class, Notifications::class, PostCreate::class, ProductCreate::class, SellerProductDetail::class, ArtistCard::class)
         ),
     )
 
@@ -109,20 +109,25 @@ fun Navigation( modifier: Modifier = Modifier ) {
     val scope = rememberCoroutineScope()
     val navToUserProfile: (Long) -> Unit = { userId ->
         scope.launch {
-            val products = Graph.productRepository.getProductsForShopByUser(userId).first()
-            if (products.isNotEmpty()) {
-                navController.navigate(SellerProfile(userId = userId))
+            val user = Graph.userRepository.getUserById(userId)
+            if (user?.isArtist == true) {
+                navController.navigate(ArtistCard(userId = userId))
             } else {
-                navController.navigate(UserProfile(userId = userId))
+                val products = Graph.productRepository.getProductsForShopByUser(userId).first()
+                if (products.isNotEmpty()) {
+                    navController.navigate(SellerProfile(userId = userId))
+                } else {
+                    navController.navigate(UserProfile(userId = userId))
+                }
             }
         }
     }
     val navToArtist: (Long) -> Unit = { userId ->
-        navController.navigate(com.cdlzrn.kwave.presentation.screen.ArtistCard(userId = userId))
+        navController.navigate(ArtistCard(userId = userId))
     }
     val navToArtistFromCard: (Long) -> Unit = { userId ->
-        navController.navigate(com.cdlzrn.kwave.presentation.screen.ArtistCard(userId = userId)) {
-            popUpTo<com.cdlzrn.kwave.presentation.screen.ArtistCard> { inclusive = true }
+        navController.navigate(ArtistCard(userId = userId)) {
+            popUpTo<ArtistCard> { inclusive = true }
         }
     }
     var isBottomNavBarShow by remember { mutableStateOf( false ) }
@@ -316,7 +321,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                 isBottomNavBarShow = true
                                 ProfileScreen(
                                     navToProduct = { productId ->
-                                        navController.navigate(com.cdlzrn.kwave.presentation.screen.SellerProductDetail(productId = productId))
+                                        navController.navigate(SellerProductDetail(productId = productId))
                                     },
                                     navToSearch = {
                                         navController.navigate(Search)
@@ -395,8 +400,8 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                     navToBack = { navController.popBackStack() }
                                 )
                             }
-                            composable<com.cdlzrn.kwave.presentation.screen.SellerProductDetail> {
-                                val productId = it.toRoute<com.cdlzrn.kwave.presentation.screen.SellerProductDetail>().productId
+                            composable<SellerProductDetail> {
+                                val productId = it.toRoute<SellerProductDetail>().productId
                                 isBottomNavBarShow = false
                                 SellerProductDetailScreen(
                                     productId = productId,
@@ -414,8 +419,8 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                     navToBack = { navController.popBackStack() }
                                 )
                             }
-                            composable<com.cdlzrn.kwave.presentation.screen.ArtistCard> {
-                                val userId = it.toRoute<com.cdlzrn.kwave.presentation.screen.ArtistCard>().userId
+                            composable<ArtistCard> {
+                                val userId = it.toRoute<ArtistCard>().userId
                                 isBottomNavBarShow = false
                                 ArtistCardScreen(
                                     userId = userId,
@@ -439,7 +444,6 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                         navController.navigate(ChatDetail(userId = chatUserId))
                                     },
                                     navToUserProfile = navToUserProfile,
-                                    setShowOops = setShowOops
                                 )
                             }
                             composable<UserProfile> {
@@ -448,12 +452,10 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                 isBottomNavBarShow = true
                                 ProfileUserForOther(
                                     userId = userId,
-                                    navToSearch = { navController.navigate(Search) },
                                     navToChat = { chatUserId ->
                                         navController.navigate(ChatDetail(userId = chatUserId))
                                     },
                                     navToUserProfile = navToUserProfile,
-                                    setShowOops = setShowOops
                                 )
                             }
 

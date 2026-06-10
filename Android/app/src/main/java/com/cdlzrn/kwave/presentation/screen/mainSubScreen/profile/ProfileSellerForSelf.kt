@@ -106,7 +106,9 @@ fun ProfileSellerForSelf(
 
     Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize().background(Color.White)
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.White)
         ) {
             item {
                 Header(
@@ -125,18 +127,18 @@ fun ProfileSellerForSelf(
                         val avatarMod = Modifier
                             .size(80.dp)
                             .clip(CircleShape)
-                        if (user.avatarUri != null && File(user.avatarUri!!).exists()) {
+                        if (user.avatarUri != null && File(user.avatarUri).exists()) {
                             AsyncImage(
-                                model = File(user.avatarUri!!),
+                                model = File(user.avatarUri),
                                 contentDescription = "Avatar",
                                 modifier = avatarMod,
                                 contentScale = ContentScale.Crop,
-                                error = painterResource(R.drawable.new_user)
+                                error = painterResource(R.drawable.new_profile)
                             )
                         } else {
                             Image(
                                 modifier = avatarMod,
-                                painter = painterResource(R.drawable.new_user),
+                                painter = painterResource(R.drawable.new_profile),
                                 contentDescription = "Avatar"
                             )
                         }
@@ -258,28 +260,30 @@ fun ProfileSellerForSelf(
                 }
                 ProfileType.PRODUCTS -> {
                     item {
-                        Column(
-                            modifier = Modifier
-                                .padding(horizontal = 16.dp, vertical = 16.dp)
-                                .clip(RoundedCornerShape(16.dp))
-                                .border(1.dp, Black10, RoundedCornerShape(16.dp))
-                                .background(Color.White)
-                                .padding(16.dp)
-                        ) {
-                            Text(
-                                text = "Товары",
-                                color = Black80,
-                                fontSize = 18.sp,
-                                fontFamily = Inter,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            productItems.forEach { item ->
-                                Box(modifier = Modifier.padding(top = 16.dp)) {
-                                    ShopProfileCard(
-                                        data = item,
-                                        onProductClick = { navToProduct(item.id) },
-                                        onEditClick = { navToSellerProductDetail(item.id) },
-                                    )
+                        if (productItems.isNotEmpty()) {
+                            Column(
+                                modifier = Modifier
+                                    .padding(horizontal = 16.dp, vertical = 16.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .border(1.dp, Black10, RoundedCornerShape(16.dp))
+                                    .background(Color.White)
+                                    .padding(16.dp)
+                            ) {
+                                Text(
+                                    text = "Товары",
+                                    color = Black80,
+                                    fontSize = 18.sp,
+                                    fontFamily = Inter,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                productItems.forEach { item ->
+                                    Box(modifier = Modifier.padding(top = 16.dp)) {
+                                        ShopProfileCard(
+                                            data = item,
+                                            onProductClick = { navToProduct(item.id) },
+                                            onEditClick = { navToSellerProductDetail(item.id) },
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -327,7 +331,6 @@ fun ProfileSellerForSelf(
                         }
                     }
                 }
-                else -> {}
             }
         }
 

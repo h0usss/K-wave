@@ -8,11 +8,13 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.converter.CommentTargetConverter
 import com.cdlzrn.kwave.data.converter.CurrencyConverter
 import com.cdlzrn.kwave.data.converter.FloatListConverter
+import com.cdlzrn.kwave.data.converter.GenderConverter
 import com.cdlzrn.kwave.data.converter.IntListConverter
 import com.cdlzrn.kwave.data.converter.LocalDateConverter
 import com.cdlzrn.kwave.data.converter.LocalDateTimeConverter
@@ -45,8 +47,10 @@ import com.cdlzrn.kwave.data.entity.ReviewEntity
 import com.cdlzrn.kwave.data.entity.UserEntity
 import com.cdlzrn.kwave.data.entity.UserFollowEntity
 import com.cdlzrn.kwave.data.enums.Currency
+import com.cdlzrn.kwave.data.enums.Gender
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.mindrot.jbcrypt.BCrypt
 import java.time.LocalDate
@@ -59,6 +63,7 @@ import kotlin.random.Random
         LocalDateConverter::class,
         CommentTargetConverter::class,
         CurrencyConverter::class,
+        GenderConverter::class,
         IntListConverter::class,
         StringListConverter::class,
         FloatListConverter::class,
@@ -81,7 +86,7 @@ import kotlin.random.Random
         PrivacySettingsEntity::class,
         ProductViewEntity::class,
         ArtistMemberEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class AppDataBase : RoomDatabase() {
@@ -100,6 +105,11 @@ abstract class AppDataBase : RoomDatabase() {
     companion object {
         @Volatile
         var INSTANCE: AppDataBase? = null
+
+        val MIGRATION_3_4 = Migration(3, 4) { db ->
+            db.execSQL("ALTER TABLE user ADD COLUMN gender TEXT DEFAULT NULL")
+        }
+
         fun getDataBase(context: Context, scope: CoroutineScope): AppDataBase {
 
             return INSTANCE ?: synchronized(this) {
@@ -108,6 +118,7 @@ abstract class AppDataBase : RoomDatabase() {
                     klass = AppDataBase::class.java,
                     name = "kwave_db"
                 )
+                    .addMigrations(MIGRATION_3_4)
                     .fallbackToDestructiveMigration(true)
                     .addCallback(DatabaseCallback(context, scope))
                     .build()
@@ -142,6 +153,20 @@ abstract class AppDataBase : RoomDatabase() {
                         database.artistMemberDao()
                     )
                 } ?: Log.e("KwaveDB", "Fatal: AppDataBase INSTANCE was null after creation.")
+            }
+        }
+
+        @RequiresApi(Build.VERSION_CODES.O)
+        override fun onOpen(db: SupportSQLiteDatabase) {
+            super.onOpen(db)
+
+            scope.launch(Dispatchers.IO) {
+                INSTANCE?.let { database ->
+                    val artists = database.userDao().getArtists().first()
+                    if (artists.isNotEmpty() && artists.all { it.gender == null }) {
+                        fillArtistGenders(database.userDao(), artists.map { it.id })
+                    }
+                }
             }
         }
     }
@@ -265,10 +290,10 @@ private suspend fun fillMessages(messageDao: MessageDao, userIds: List<Long>) {
 
     val messages = mutableListOf<MessageEntity>()
 
-    val sellerId = userIds[25]
-    val imId = userIds[26]
-    val yunaId = userIds[27]
-    val btsGroupId = userIds[29]
+    val sellerId = userIds[29]
+    val imId = userIds[28]
+    val yunaId = userIds[30]
+    val btsGroupId = userIds[32]
     messages.add(
         MessageEntity(
             senderId = yunaId,
@@ -352,7 +377,9 @@ private suspend fun fillUsers(context: Context, userDao: UserDao): List<Long> {
         "The Boyz", "aespa", "DAY6", "TREASURE", "Kep1er", "Jay Park", "P1Harmony",
         "IVE", "Super Junior", "NCT DREAM", "RIIZE", "WINNER", "SEVENTEEN", "TAN",
         "New Jeans", "EXO", "PSY", "&TEAM", "KARD", "ENHYPEN", "Jessi", "Shine",
-        "BTS", "The Rose", "Ateez", "Тася", "Продавец", "Yuna", "Женя"
+        "BTS", "The Rose", "Ateez",
+        "Jacksong Wang", "Le Sserafim", "TOMORROW X TOGETHER",
+        "Тася", "Продавец", "Yuna", "Женя"
     )
     val avatars = listOf(
         R.drawable.interests_0, R.drawable.interests_1, R.drawable.interests_2,
@@ -363,6 +390,7 @@ private suspend fun fillUsers(context: Context, userDao: UserDao): List<Long> {
         R.drawable.interests_15, R.drawable.interests_16, R.drawable.interests_17,
         R.drawable.interests_18, R.drawable.interests_19, R.drawable.interests_20,
         R.drawable.interests_21, R.drawable.bts_avatar_off, R.drawable.the_rose, R.drawable.ateez,
+        R.drawable.jacksong_wang, R.drawable.lesserafim, R.drawable.txt_group,
         R.drawable.tasua, R.drawable.seller_image, R.drawable.yuna, R.drawable.avatar_2
     )
     val mails = listOf(
@@ -391,6 +419,9 @@ private suspend fun fillUsers(context: Context, userDao: UserDao): List<Long> {
         "BTS@gmail.com",
         "TheRose@gmail.com",
         "Ateez@gmail.com",
+        "jwang@gmail.com",
+        "lesserafim@gmail.com",
+        "txt@gmail.com",
         "seller@gmail.com",
         "im@gmail.com",
         "yuna@gmail.com",
@@ -416,7 +447,7 @@ private suspend fun fillUsers(context: Context, userDao: UserDao): List<Long> {
             "79995555555",
             "79996666666",
         )
-        val phoneIndex = i - 22
+        val phoneIndex = i - 25
         UserEntity(
             name = names[i],
             avatarUri = avatarFile.absolutePath,
@@ -427,8 +458,8 @@ private suspend fun fillUsers(context: Context, userDao: UserDao): List<Long> {
             dateOfBirth = LocalDate.parse("2018-10-24"),
             isArtist = false,
             isGroup = false,
-            phone = if (i >= 22 && i <= 26 && phoneIndex < sellerPhones.size) sellerPhones[phoneIndex] else null,
-            description = if (i == 26) "я супер Крутая" else ""
+            phone = if (i >= 25 && i <= 29 && phoneIndex < sellerPhones.size) sellerPhones[phoneIndex] else null,
+            description = if (i == 29) "я супер Крутая" else ""
         )
     }.toMutableList()
 
@@ -480,6 +511,14 @@ private suspend fun fillArtistData(
     userIds: List<Long>
 ) {
     val soloIndices = setOf(5, 16, 20)
+    val genders = listOf(
+        Gender.MALE, Gender.FEMALE, Gender.MALE, Gender.MALE, Gender.FEMALE,
+        Gender.MALE, Gender.MALE, Gender.FEMALE, Gender.MALE, Gender.MALE,
+        Gender.MALE, Gender.MALE, Gender.MALE, Gender.MALE, Gender.FEMALE,
+        Gender.MALE, Gender.MALE, Gender.MALE, Gender.MIXED, Gender.MALE,
+        Gender.FEMALE, Gender.MALE, Gender.MALE, Gender.MALE, Gender.MALE,
+        Gender.MALE, Gender.FEMALE, Gender.MALE
+    )
 
     val descriptions = listOf(
         "The Boyz — южнокорейский бойзбенд, сформированный в 2017 году компанией Cre.Ker Entertainment. Группа состоит из 11 участников и дебютировала с мини-альбомом \"The First\". The Boyz известны своими мощными выступлениями и синхронной хореографией, за что получили прозвище \"Мастера выступлений\".",
@@ -506,18 +545,40 @@ private suspend fun fillArtistData(
         "SHINee (Shine) — южнокорейский бойзбенд, сформированный SM Entertainment в 2008 году. Легендарная группа, известная своим уникальным звучанием и сложной хореографией. Хиты: \"Replay\", \"Ring Ding Dong\", \"Lucifer\", \"Sherlock\", \"View\" и \"Don't Call Me\".",
         "BTS, сокращение от Bangtan Sonyeondan или \"За пределами сцены\", - это южнокорейская группа, номинированная на премию \"Грэмми\", которая завоевала сердца миллионов поклонников по всему миру с момента своего дебюта в июне 2013 года. Участниками BTS являются РМ, Джин, ШУГА, Джей-Хоуп, Чимин, Ви и Чонгук. Завоевав признание благодаря своей аутентичной музыке собственного производства, первоклассным выступлениям и тому, как они взаимодействуют со своими поклонниками, BTS зарекомендовали себя как \"Поп-иконы 21 века\", побив бесчисленные мировые рекорды. Оказывая положительное влияние с помощью таких мероприятий, как кампания LOVE MYSELF и выступление в ООН \"Speak Yourself\", группа мобилизовала миллионы поклонников по всему миру (под названием ARMY), собрала четыре песни № 1 за 9 месяцев, отыграла множество концертов на стадионах с аншлагами по всему миру, и был назван лучшим артистом 2020 года по версии журнала TIME. BTS были номинированы на 63-ю премию \"Грэмми\" в номинации \"Лучший поп-дуэт/группа\" и отмечены многочисленными престижными наградами, такими как Billboard Music Awards, American Music Awards и MTV Video Music Awards.",
         "The Rose — южнокорейская инди-рок группа, сформированная в 2017 году. Участники: Ким У Сон, Пак До Джун, Ли Ха Джун и Ли Джэ Хён. Группа известна своим эмоциональным звучанием, проникновенными текстами и хитами \"Sorry\", \"She's In The Rain\", \"RED\" и \"You're Beautiful\".",
-        "ATEEZ — южнокорейский бойзбенд, сформированный KQ Entertainment в 2018 году. Группа из 8 участников известна своими мощными выступлениями, сложной хореографией и уникальной концепцией пиратов. Хиты: \"Wonderland\", \"Answer\", \"Inception\", \"Fireworks\" и \"Guerrilla\"."
+        "ATEEZ — южнокорейский бойзбенд, сформированный KQ Entertainment в 2018 году. Группа из 8 участников известна своими мощными выступлениями, сложной хореографией и уникальной концепцией пиратов. Хиты: \"Wonderland\", \"Answer\", \"Inception\", \"Fireworks\" и \"Guerrilla\".",
+        "Jacksong Wang — китайский певец, рэпер и танцор, участник группы GOT7. Известен своей харизмой на сцене, талантом в танцах и musique. Выпустил сольные хиты \"100 Ways\", \"LMLY\" и \"Blow\". Активно занимается благотворительностью и представляет китайскую культуру в мире.",
+        "Le Sserafim — южнокорейская гёрл-группа, сформированная Source Music (дочерняя компания HYBE) в 2022 году. Участницы: Сакчхок, Хо Юнджин, Чхве Бона, Ким Чхэвон и Хон Ынчхэ. Группа дебютировала с альбомом \"FEARLESS\" и известна своими уверенными выступлениями и хитами \"Antifragile\" и \"Unforgiven\".",
+        "TOMORROW X TOGETHER (TXT) — южнокорейский бойзбенд, сформированный Big Hit Music в 2019 году. Участники: Ёнджун, Субин, Бомгю, Хюнин Кай и Тэхён. Группа известна своим уникальным звучанием, сочетающим поп-рок и эмоциональные тексты. Хиты: \"Crown\", \"Blue Hour\", \"0X1=LOVESONG\", \"Sugar Rush Ride\" и \"Good Boy Gone Bad\"."
     )
 
-    for (i in 0 until 25) {
+    for (i in 0 until 28) {
         val userId = userIds[i]
         val isGroup = i !in soloIndices
         userDao.updateArtistData(
             userId,
             isArtist = true,
             isGroup = isGroup,
+            gender = genders[i],
             description = descriptions[i]
         )
+    }
+}
+
+private suspend fun fillArtistGenders(
+    userDao: UserDao,
+    userIds: List<Long>
+) {
+    val genders = listOf(
+        Gender.MALE, Gender.FEMALE, Gender.MALE, Gender.MALE, Gender.FEMALE,
+        Gender.MALE, Gender.MALE, Gender.FEMALE, Gender.MALE, Gender.MALE,
+        Gender.MALE, Gender.MALE, Gender.MALE, Gender.MALE, Gender.FEMALE,
+        Gender.MALE, Gender.MALE, Gender.MALE, Gender.MIXED, Gender.MALE,
+        Gender.FEMALE, Gender.MALE, Gender.MALE, Gender.MALE, Gender.MALE,
+        Gender.MALE, Gender.FEMALE, Gender.MALE
+    )
+
+    for (i in 0 until 28.coerceAtMost(userIds.size)) {
+        userDao.updateGender(userIds[i], genders[i])
     }
 }
 
@@ -542,7 +603,14 @@ private suspend fun fillProducts(
         "Ateez открытка",
         "Ateez шоппер",
         "Ateez брелок",
-        "Ateez карта Ёсан"
+        "Ateez карта Ёсан",
+        "Нашивка Jacksong Wang",
+        "Маскоты Le Sserafim",
+        "Портрет Le Sserafim",
+        "Брелок Le Sserafim",
+        "Брелок TXT",
+        "Портрет Ёнджун TXT",
+        "Шопер TXT",
     )
 
     val imageResIds = listOf(
@@ -561,6 +629,13 @@ private suspend fun fillProducts(
         R.drawable.merch_15,
         R.drawable.merch_16,
         R.drawable.merch_17,
+        R.drawable.jwang_shop_1,
+        R.drawable.less_shop_mascot,
+        R.drawable.less_shop_portrait,
+        R.drawable.less_shop_pendant,
+        R.drawable.txt_shop_pendant,
+        R.drawable.txt_shop_portrait,
+        R.drawable.txt_shop_shopper,
     )
 
     val merchDir = java.io.File(context.filesDir, "merchandise").also { it.mkdirs() }
@@ -592,20 +667,77 @@ private suspend fun fillProducts(
         "Быстрая доставка по городу",
         "Отправка в день заказа",
         "Срок доставки уточняйте в сообщениях",
-        "Доставка в течение недели"
+        "Доставка в течение недели",
+        "Бесплатная доставка",
+        "Бесплатная доставка",
+        "Доставка по всей России 3-7 дней",
+        "Отправка в день заказа",
+        "Бесплатная доставка",
+        "Доставка курьером по городу",
+        "Доставка в течение недели",
+    )
+
+    val productDescriptions = listOf(
+        "Описание товара 'Портрет Тэхёна BTS'",
+        "Описание товара 'Карты BTS Fake love'",
+        "Описание товара 'Брелок Тэхёе BTS'",
+        "Описание товара 'BTS PTD карты'",
+        "Описание товара 'Сюрприз бокс'",
+        "Описание товара 'The Rose медиатор'",
+        "Описание товара 'The Rose футболка'",
+        "Описание товара 'The Rose лайтстик'",
+        "Описание товара 'The Rose Heal альбом'",
+        "Описание товара 'Портрет The Rose'",
+        "Описание товара 'Ateez брелок'",
+        "Описание товара 'Ateez открытка'",
+        "Описание товара 'Ateez шоппер'",
+        "Описание товара 'Ateez брелок'",
+        "Описание товара 'Ateez карта Ёсан'",
+        "Эксклюзивная нашивка с логотипом Jacksong Wang. Высококачественная вышивка, можно крепить на одежду, рюкзак или аксессуары.",
+        "Мягкие маскоты Le Sserafim в виде участниц. Отличный подарок для любого фаната. Материал — высококачественный плюш.",
+        "Красивый портрет Le Sserafim на плотной бумаге. Размер A3. Идеально подходит для оформления комнаты.",
+        "Металлический брелок с логотипом Le Sserafim. Компактный и стильный аксессуар для ключей или сумки.",
+        "Металлический брелок с логотипом TXT. Компактный и стильный аксессуар для ключей или сумки.",
+        "Портрет Ёнджуна из TXT на плотной бумаге. Размер A3. Высокое качество печати.",
+        "Удобный шопер TXT из плотного материала. Подходит для повседневного использования.",
     )
 
     val initialProducts = imageUris.indices.map { i ->
         ProductEntity(
             name = name[i],
             image = imageUris[i],
-            price = 1000,
+            price = when (i) {
+                15 -> 500
+                16 -> 1000
+                17 -> 2500
+                18 -> 700
+                19 -> 980
+                20 -> 2500
+                21 -> 1500
+                else -> 1000
+            },
             currency = Currency.RUB,
-            description = "Описание товара '${name[i]}'",
-            deliveryPrice = 500,
-            dayBeforeDelivery = 2,
+            description = productDescriptions[i],
+            deliveryPrice = when (i) {
+                15, 16, 18, 19 -> 0
+                else -> 500
+            },
+            dayBeforeDelivery = when (i) {
+                15, 18 -> 3
+                else -> 2
+            },
             deliveryDescription = deliveryDescriptions[i],
-            sellerId = userIds[if (i <= 3) 26 else 22]
+            sellerId = userIds[
+                when (i) {
+                    15 -> 25
+                    in 16..18 -> 26
+                    in 19..21 -> 27
+                    in 0..4 -> 22
+                    in 5..9 -> 23
+                    in 10..14 -> 24
+                    else -> 22
+                }
+            ]
         )
     }
     return productDao.insertAll(initialProducts)
@@ -617,7 +749,11 @@ private suspend fun fillPosts(
     postDao: PostDao,
     userIds: List<Long>
 ) {
-    val postResIds = listOf(R.drawable.post_0, R.drawable.post_1)
+    val postResIds = listOf(
+        R.drawable.post_0, R.drawable.post_1,
+        R.drawable.jwang_post_1, R.drawable.jwang_post_2,
+        R.drawable.less_post, R.drawable.txt_post_1
+    )
     val postsDir = java.io.File(context.filesDir, "posts").also { it.mkdirs() }
     val postUris = postResIds.mapIndexed { index, resId ->
         val file = java.io.File(postsDir, "post_$index.png")
@@ -652,12 +788,28 @@ private suspend fun fillPosts(
             authorId = userIds[22]
         ),
         PostEntity(
-            image = listOf(postUris[0]),
-            likesCount = 3,
-            repostsCount = 1,
-            description = "Новая коллекция уже в магазине! Заходите выбирать 🎵",
-            dateOfPublication = LocalDateTime.now().minusHours(6),
+            image = listOf(postUris[2], postUris[3]),
+            likesCount = 0,
+            repostsCount = 0,
+            description = "Джексон написал: \"Счастливого 32-летия. Всё, что я хочу сказать: мама и папа, спасибо, что привели меня на эту землю. Для меня большая честь быть вашим сыном. Я люблю вас больше, чем люблю себя. Спасибо всем моим поклонникам. Каждый год моё желание на день рождения — сделать так, чтобы вы все мной гордились. То же самое касается и этого года. Это никогда не менялось. Меня бы здесь не было без вас всех. У меня нет менеджмента, лейбла, издательства или какой-либо структурированной команды на данный момент. Так что именно ваша поддержка привела меня сюда. Я храню это в своём сердце и дорожу этим каждый день. Именно поэтому я хочу, чтобы вы гордились мной. Спасибо, что верите и поддерживаете моё творчество. Люблю вас очень сильно. Сейчас я в Мексике. Думаю, в день рождения по этому часовому поясу я буду в самолёте. Также с нетерпением жду возможности объявить обо всех новинках этого года. Я очень надеюсь, что перемены в моей жизни в этом году станут новым началом. Я надеюсь, что смогу начать всё заново: свежий ум, свежий дух, новая система. Если честно, такое чувство, будто я только что закончил один марафон и начинаю новый. Это будет большой вызов, но LFG (let's fucking go)\".\n\n10 мая, 14:00",
+            dateOfPublication = LocalDateTime.parse("2026-05-10T14:00:00"),
+            authorId = userIds[25]
+        ),
+        PostEntity(
+            image = listOf(postUris[4]),
+            likesCount = 0,
+            repostsCount = 0,
+            description = "LE SSERAFIM неожиданно представили совместный музыкальный проект с новым экшен-блокбастером \"Супергёрл\". Коллаборация объединила музыку группы и сюжет фильма от студии DC, подчеркнув общие темы уверенности в себе, личностного роста и преодоления трудностей.\n\nСпециально для фильма была выпущена композиция \"CELEBRATION (Supergirl Ver.)\", которая станет частью киноленты в версиях для показа в Корее и других странах Азии. По мнению создателей проекта, история героини фильма органично перекликается с концепцией и посланием LE SSERAFIM.",
+            dateOfPublication = LocalDateTime.now().minusDays(1).withHour(10).withMinute(0),
             authorId = userIds[26]
+        ),
+        PostEntity(
+            image = listOf(postUris[5]),
+            likesCount = 0,
+            repostsCount = 0,
+            description = "Группа TXT (Tomorrow x Together) отпраздновала свое 7-летие в рамках \"2026 DREAM WEEK\", поделившись откровенными мыслями о карьере, фанатах и продлении контракта с агентством BigHit Music. Артисты подчеркнули, что решение о повторном подписании соглашения было для них безоговорочным.\n\nОдновременно коллектив объявил о проведении шоукейса в честь выхода нового мини-альбома \"7TH YEAR: A Moment of Stillness in the Thorns 展\", который станет первым релизом после переподписания контрактов.",
+            dateOfPublication = LocalDateTime.now().minusDays(1).withHour(10).withMinute(0),
+            authorId = userIds[27]
         )
     )
     postDao.insertAll(initialPosts)
@@ -717,6 +869,92 @@ private suspend fun fillArtistMembers(
         member.copy(avatarUri = avatarFile.absolutePath)
     }
     artistMemberDao.insertAll(members)
+
+    val leSserafimId = userIds[26]
+    val lessMemberAvatars = listOf(
+        R.drawable.less_sac,
+        R.drawable.less_kim,
+        R.drawable.less_ho,
+        R.drawable.less_kazuha,
+        R.drawable.less_hon,
+    )
+
+    val lessMembers = listOf(
+        ArtistMemberEntity(
+            artistId = leSserafimId, name = "Сакура", realName = "Мияваки Сакура",
+            role = "", birthday = LocalDate.parse("1998-03-19")
+        ),
+        ArtistMemberEntity(
+            artistId = leSserafimId, name = "Ким Чэвон", realName = "Ким Чэвон",
+            role = "", birthday = LocalDate.parse("2000-08-01")
+        ),
+        ArtistMemberEntity(
+            artistId = leSserafimId, name = "Хо Юнджин", realName = "Хо Юнджин",
+            role = "", birthday = LocalDate.parse("2001-10-08")
+        ),
+        ArtistMemberEntity(
+            artistId = leSserafimId, name = "Казуха", realName = "Накамура Казуха",
+            role = "", birthday = LocalDate.parse("2003-08-09")
+        ),
+        ArtistMemberEntity(
+            artistId = leSserafimId, name = "Хон Ынче", realName = "Хон Ынче",
+            role = "", birthday = LocalDate.parse("2006-11-10")
+        )
+    ).mapIndexed { index, member ->
+        val avatarFile = java.io.File(avatarDir, "less_member_$index.png")
+        if (!avatarFile.exists()) {
+            context.resources.openRawResource(lessMemberAvatars[index]).use { input ->
+                avatarFile.outputStream().use { output ->
+                    input.copyTo(output)
+                }
+            }
+        }
+        member.copy(avatarUri = avatarFile.absolutePath)
+    }
+    artistMemberDao.insertAll(lessMembers)
+
+    val txtId = userIds[27]
+    val txtMemberAvatars = listOf(
+        R.drawable.txt_sunbin,
+        R.drawable.txt_enjun,
+        R.drawable.txt_bomgu,
+        R.drawable.txt_kai,
+        R.drawable.txt_kan,
+    )
+
+    val txtMembers = listOf(
+        ArtistMemberEntity(
+            artistId = txtId, name = "Чхве Субин", realName = "Чхве Субин",
+            role = "", birthday = LocalDate.parse("2000-12-05")
+        ),
+        ArtistMemberEntity(
+            artistId = txtId, name = "Чхве Ёнджун", realName = "Чхве Ёнджун",
+            role = "", birthday = LocalDate.parse("1999-09-13")
+        ),
+        ArtistMemberEntity(
+            artistId = txtId, name = "Чхве Бомгю", realName = "Чхве Бомгю",
+            role = "", birthday = LocalDate.parse("2001-03-13")
+        ),
+        ArtistMemberEntity(
+            artistId = txtId, name = "Хюнин Кай", realName = "Кай Камал Хюнин",
+            role = "", birthday = LocalDate.parse("2002-08-14")
+        ),
+        ArtistMemberEntity(
+            artistId = txtId, name = "Кан Тэхён", realName = "Кан Тэхён",
+            role = "", birthday = LocalDate.parse("2002-02-05")
+        )
+    ).mapIndexed { index, member ->
+        val avatarFile = java.io.File(avatarDir, "txt_member_$index.png")
+        if (!avatarFile.exists()) {
+            context.resources.openRawResource(txtMemberAvatars[index]).use { input ->
+                avatarFile.outputStream().use { output ->
+                    input.copyTo(output)
+                }
+            }
+        }
+        member.copy(avatarUri = avatarFile.absolutePath)
+    }
+    artistMemberDao.insertAll(txtMembers)
 }
 
 

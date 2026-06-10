@@ -119,18 +119,18 @@ fun ProfileUserForSelf(
                         val avatarMod = Modifier
                             .size(80.dp)
                             .clip(CircleShape)
-                        if (user.avatarUri != null && File(user.avatarUri!!).exists()) {
+                        if (user.avatarUri != null && File(user.avatarUri).exists()) {
                             AsyncImage(
-                                model = File(user.avatarUri!!),
+                                model = File(user.avatarUri),
                                 contentDescription = "Avatar",
                                 modifier = avatarMod,
                                 contentScale = ContentScale.Crop,
-                                error = painterResource(R.drawable.new_user)
+                                error = painterResource(R.drawable.new_profile)
                             )
                         } else {
                             Image(
                                 modifier = avatarMod,
-                                painter = painterResource(R.drawable.new_user),
+                                painter = painterResource(R.drawable.new_profile),
                                 contentDescription = "Avatar"
                             )
                         }

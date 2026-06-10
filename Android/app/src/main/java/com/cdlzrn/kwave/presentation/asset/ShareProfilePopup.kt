@@ -141,7 +141,7 @@ fun ShareProfilePopup(
                                                 else Modifier
                                             ),
                                         contentScale = ContentScale.Crop,
-                                        error = painterResource(R.drawable.new_user)
+                                        error = painterResource(R.drawable.new_profile)
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
@@ -209,17 +209,17 @@ private fun UserPreview(user: UserData) {
         val avatarMod = Modifier
             .size(48.dp)
             .clip(RoundedCornerShape(8.dp))
-        if (user.avatarUri != null && File(user.avatarUri!!).exists()) {
+        if (user.avatarUri != null && File(user.avatarUri).exists()) {
             AsyncImage(
-                model = File(user.avatarUri!!),
+                model = File(user.avatarUri),
                 contentDescription = null,
                 modifier = avatarMod,
                 contentScale = ContentScale.Crop,
-                error = painterResource(R.drawable.new_user)
+                error = painterResource(R.drawable.new_profile)
             )
         } else {
             Image(
-                painter = painterResource(R.drawable.new_user),
+                painter = painterResource(R.drawable.new_profile),
                 contentDescription = null,
                 modifier = avatarMod,
                 contentScale = ContentScale.Crop
@@ -228,7 +228,7 @@ private fun UserPreview(user: UserData) {
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "@${user.nickName ?: user.name}",
+                text = "@${user.nickName}",
                 fontSize = 15.sp,
                 fontFamily = Gilroy,
                 fontWeight = FontWeight.Bold,

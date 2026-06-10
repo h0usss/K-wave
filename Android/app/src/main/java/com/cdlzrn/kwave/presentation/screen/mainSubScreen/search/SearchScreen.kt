@@ -1,5 +1,7 @@
- package com.cdlzrn.kwave.presentation.screen.mainSubScreen.search
+package com.cdlzrn.kwave.presentation.screen.mainSubScreen.search
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,15 +14,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.cdlzrn.kwave.data.model.ArtistCardItem
-import com.cdlzrn.kwave.data.model.SliderConfig
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cdlzrn.kwave.presentation.asset.RowSlider
 import com.cdlzrn.kwave.presentation.asset.card.ArtistCard
 import com.cdlzrn.kwave.presentation.theme.ui.Black10
@@ -28,47 +30,22 @@ import com.cdlzrn.kwave.presentation.theme.ui.Black80
 import com.cdlzrn.kwave.presentation.theme.ui.Gilroy
 import com.cdlzrn.kwave.presentation.theme.ui.Inter
 import com.cdlzrn.kwave.presentation.theme.ui.PurpleText
+import com.cdlzrn.kwave.presentation.viewmodel.SearchViewModel
 
- @Composable
+@RequiresApi(Build.VERSION_CODES.O)
+@Composable
 fun SearchScreen(
     modifier: Modifier = Modifier,
     navToArtist: (Long) -> Unit = {},
+    viewModel: SearchViewModel = viewModel(),
 ) {
     val scrollState = rememberScrollState()
-
-    val items1 = listOf(
-        ArtistCardItem(id = 0, name = "Le sserafim"),
-        ArtistCardItem(id = 1, name = "Blackpink"),
-        ArtistCardItem(id = 2, name = "(G)I-DLE"),
-        ArtistCardItem(id = 3, name = "Jessi"),
-    )
-
-    val items2 = listOf(
-        ArtistCardItem(id = 0, name = "TXT"),
-        ArtistCardItem(id = 1, name = "Stray Kids"),
-        ArtistCardItem(id = 2, name = "ONE US"),
-        ArtistCardItem(id = 3, name = "Seventeen"),
-        ArtistCardItem(id = 4, name = "Eric Nam"),
-    )
-
-    val items3 = listOf(
-        ArtistCardItem(id = 0, name = "Jacksong Wang"),
-        ArtistCardItem(id = 1, name = "BIBI"),
-        ArtistCardItem(id = 2, name = "Enhypen"),
-        ArtistCardItem(id = 3, name = "ITZY"),
-    )
-
-    val sliderConfigs = listOf(
-        SliderConfig(label = "Рекомендации", items = items3, isHaveArrow = true),
-        SliderConfig(label = "Женские группы", items = items1, isHaveArrow = true),
-        SliderConfig(label = "Мужские группы", items = items2, isHaveArrow = true),
-    )
+    val sliderConfigs by viewModel.sliderConfigs.collectAsStateWithLifecycle()
 
     Column(
         modifier = modifier
             .verticalScroll(scrollState)
             .background(Color.White)
-        ,
     ){
         Header()
 
@@ -93,13 +70,15 @@ fun SearchScreen(
             fontWeight = FontWeight.SemiBold
         )
 
-        sliderConfigs.forEach{ config ->
-            RowSlider(
-                modifier = Modifier
-                    .padding(16.dp),
-                config = config
-            ) { item ->
-                ArtistCard(data = item, onClick = { navToArtist(item.id) })
+        sliderConfigs.forEach { config ->
+            if (config.items.isNotEmpty()) {
+                RowSlider(
+                    modifier = Modifier
+                        .padding(16.dp),
+                    config = config
+                ) { item ->
+                    ArtistCard(data = item, onClick = { navToArtist(item.id) })
+                }
             }
         }
     }
@@ -125,10 +104,4 @@ private fun Header(
             fontWeight = FontWeight.SemiBold
         )
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun Preview() {
-    SearchScreen()
 }

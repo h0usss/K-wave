@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -40,6 +42,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.cdlzrn.kwave.R
 import com.cdlzrn.kwave.data.model.PostData
@@ -63,6 +67,7 @@ fun PostCard(
 ) {
     var isExpanded by remember { mutableStateOf(false) }
     var showMoreButton by remember { mutableStateOf(false) }
+    var fullscreenImageUrl by remember { mutableStateOf<String?>(null) }
 
     val contentSizeAnimate = tween<IntSize>(
         durationMillis = 200,
@@ -135,24 +140,39 @@ fun PostCard(
                     .padding(horizontal = 16.dp))
             }
 
-            LazyRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(444.dp)
-                    .padding(bottom = 14.dp),
-                contentPadding = PaddingValues(start = 16.dp, end = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                items(data.images, key = { it }) { imageUrl ->
-                    AsyncImage(
-                        model = imageUrl,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .fillParentMaxWidth(fraction = if (data.images.size == 1) 1f else 0.90f)
-                            .fillParentMaxHeight()
-                            .clip(RoundedCornerShape(4.dp)),
-                        contentScale = ContentScale.Crop
-                    )
+            if (data.images.size == 1) {
+                AsyncImage(
+                    model = data.images[0],
+                    contentDescription = null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 400.dp)
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 14.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .clickable { fullscreenImageUrl = data.images[0] },
+                    contentScale = ContentScale.Fit
+                )
+            } else {
+                LazyRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(300.dp)
+                        .padding(bottom = 14.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    items(data.images, key = { it }) { imageUrl ->
+                        AsyncImage(
+                            model = imageUrl,
+                            contentDescription = null,
+                            modifier = Modifier
+                                .fillParentMaxHeight()
+                                .clip(RoundedCornerShape(4.dp))
+                                .clickable { fullscreenImageUrl = imageUrl },
+                            contentScale = ContentScale.Fit
+                        )
+                    }
                 }
             }
 
@@ -171,6 +191,30 @@ fun PostCard(
                 textColor = secondaryTextColor,
                 isDark = isDark
             )
+        }
+    }
+
+    fullscreenImageUrl?.let { url ->
+        Dialog(
+            onDismissRequest = { fullscreenImageUrl = null },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.8f))
+                    .clickable { fullscreenImageUrl = null },
+                contentAlignment = Alignment.Center
+            ) {
+                AsyncImage(
+                    model = url,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    contentScale = ContentScale.Fit
+                )
+            }
         }
     }
 }

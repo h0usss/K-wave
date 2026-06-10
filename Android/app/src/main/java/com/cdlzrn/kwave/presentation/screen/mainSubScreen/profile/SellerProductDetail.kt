@@ -282,7 +282,7 @@ fun SellerProductDetailScreen(
                             model = seller?.avatarUri,
                             contentDescription = currentProduct?.name,
                             contentScale = ContentScale.Crop,
-                            error = painterResource(R.drawable.new_user)
+                            error = painterResource(R.drawable.new_profile)
                         )
                         Text(
                             modifier = Modifier

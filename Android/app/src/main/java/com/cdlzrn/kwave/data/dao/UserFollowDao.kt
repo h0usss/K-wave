@@ -44,4 +44,7 @@ interface UserFollowDao {
 
     @Query("SELECT EXISTS(SELECT 1 FROM user_follow WHERE follower_id = :followerId AND followed_id = :followedId)")
     fun isFollowing(followerId: Long, followedId: Long): Flow<Boolean>
+
+    @Query("SELECT followed_id FROM user_follow WHERE follower_id = :userId")
+    fun getFollowedIds(userId: Long): Flow<List<Long>>
 }

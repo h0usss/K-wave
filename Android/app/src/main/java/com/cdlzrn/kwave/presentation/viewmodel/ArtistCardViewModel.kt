@@ -45,7 +45,11 @@ class ArtistCardViewModel : ViewModel() {
 
     fun getOtherArtists(excludeUserId: Long): Flow<List<UserData>> {
         return Graph.userRepository.getAllArtists().map { artists ->
-            artists.filter { it.id != excludeUserId }.take(5)
+            val priorityNames = setOf("Jacksong Wang", "BTS", "Le Sserafim", "TOMORROW X TOGETHER")
+            val filtered = artists.filter { it.id != excludeUserId }
+            val (priority, rest) = filtered.partition { it.name in priorityNames }
+            val sorted = priority.sortedBy { it.name } + rest.shuffled()
+            sorted.take(6)
         }
     }
 
@@ -70,12 +74,6 @@ class ArtistCardViewModel : ViewModel() {
     fun toggleBookmark(postId: Long) {
         viewModelScope.launch {
             Graph.postRepository.toggleBookmark(authUserIdLong, postId)
-        }
-    }
-
-    fun toggleRepost(postId: Long) {
-        viewModelScope.launch {
-            Graph.postRepository.toggleRepost(authUserIdLong, postId)
         }
     }
 
@@ -108,7 +106,7 @@ class ArtistCardViewModel : ViewModel() {
                     users.map { user ->
                         ChatUserData(
                             userId = user.id,
-                            userName = user.nickName ?: user.name,
+                            userName = user.nickName,
                             avatarUri = user.avatarUri
                         )
                     }

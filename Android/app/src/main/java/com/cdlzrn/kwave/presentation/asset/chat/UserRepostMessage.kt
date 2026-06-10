@@ -49,14 +49,14 @@ fun UserRepostMessage(
                 .size(48.dp)
                 .clip(RoundedCornerShape(8.dp)),
             contentScale = ContentScale.Crop,
-            error = painterResource(R.drawable.new_user)
+            error = painterResource(R.drawable.new_profile)
         )
 
         Spacer(modifier = Modifier.width(12.dp))
 
         Column(modifier = Modifier.weight(.7f)) {
             Text(
-                text = "@${user.nickName ?: user.name}",
+                text = "@${user.nickName}",
                 fontSize = 15.sp,
                 fontFamily = Gilroy,
                 fontWeight = FontWeight.Bold,

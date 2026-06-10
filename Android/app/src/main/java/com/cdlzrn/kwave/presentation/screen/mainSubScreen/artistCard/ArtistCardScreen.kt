@@ -24,8 +24,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -36,9 +34,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,7 +75,6 @@ import com.cdlzrn.kwave.presentation.theme.ui.DarkBlue
 import com.cdlzrn.kwave.presentation.theme.ui.Inter
 import com.cdlzrn.kwave.presentation.theme.ui.Purple
 import com.cdlzrn.kwave.presentation.viewmodel.ArtistCardViewModel
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.Period
 import kotlin.math.abs
@@ -116,9 +113,7 @@ fun ArtistCardScreen(
     var showDescriptionPopup by remember { mutableStateOf(false) }
     var selectedMemberPopup by remember { mutableStateOf<ArtistMemberData?>(null) }
     var repostingPostId by remember { mutableStateOf<Long?>(null) }
-
-    val pagerState = rememberPagerState(pageCount = { 3 })
-    val coroutineScope = rememberCoroutineScope()
+    var selectedTabIndex by remember { mutableIntStateOf(0) }
 
     Column(
         modifier = Modifier
@@ -126,43 +121,35 @@ fun ArtistCardScreen(
             .background(BlackBlue)
             .statusBarsPadding()
     ) {
-        HeroBanner(
-            avatarUri = currentUser?.avatarUri,
-            name = currentUser?.name ?: "",
-            isFollowing = isFollowing,
-            onFollowClick = { viewModel.toggleFollow(userId, isFollowing) },
-            onBackClick = navToBack
-        )
-
-        TabBar(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            selectedIndex = pagerState.currentPage,
-            onTabSelected = { coroutineScope.launch { pagerState.animateScrollToPage(it) } }
-        )
-
-        HorizontalPager(
-            state = pagerState,
+        Column(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth()
-        ) { page ->
-            when (page) {
-                0 -> Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(bottom = 20.dp)
-                ) {
-                    AboutArtistTab(
-                        description = currentUser?.description ?: "",
-                        isGroup = currentUser?.isGroup ?: false,
-                        members = members,
-                        otherArtists = otherArtists,
-                        onShowAllDescription = { showDescriptionPopup = true },
-                        onMemberClick = { selectedMemberPopup = it },
-                        onArtistClick = navToArtist
-                    )
-                }
+                .verticalScroll(rememberScrollState())
+        ) {
+            HeroBanner(
+                avatarUri = currentUser?.avatarUri,
+                name = currentUser?.name ?: "",
+                isFollowing = isFollowing,
+                onFollowClick = { viewModel.toggleFollow(userId, isFollowing) },
+                onBackClick = navToBack
+            )
+
+            TabBar(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                selectedIndex = selectedTabIndex,
+                onTabSelected = { selectedTabIndex = it }
+            )
+
+            when (selectedTabIndex) {
+                0 -> AboutArtistTab(
+                    description = currentUser?.description ?: "",
+                    isGroup = currentUser?.isGroup ?: false,
+                    members = members,
+                    otherArtists = otherArtists,
+                    onShowAllDescription = { showDescriptionPopup = true },
+                    onMemberClick = { selectedMemberPopup = it },
+                    onArtistClick = navToArtist
+                )
                 1 -> PostsTab(
                     posts = posts,
                     onLikeClick = { viewModel.toggleLike(it) },
@@ -177,6 +164,8 @@ fun ArtistCardScreen(
                     onProductClick = navToProduct
                 )
             }
+
+            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 
@@ -240,7 +229,7 @@ private fun HeroBanner(
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
-            error = painterResource(R.drawable.new_user)
+            error = painterResource(R.drawable.new_profile)
         )
 
         Box(
@@ -263,11 +252,15 @@ private fun HeroBanner(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
+                modifier = Modifier.padding(horizontal = 16.dp),
                 text = name,
                 color = Color.White,
                 fontSize = 36.sp,
                 fontFamily = Inter,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(10.dp))
             FollowButton(
@@ -483,7 +476,7 @@ private fun MembersSection(members: List<ArtistMemberData>, onMemberClick: (Arti
                                 contentDescription = null,
                                 modifier = Modifier.fillMaxSize(),
                                 contentScale = ContentScale.Crop,
-                                error = painterResource(R.drawable.new_user)
+                                error = painterResource(R.drawable.new_profile)
                             )
                         }
                     }
@@ -494,7 +487,8 @@ private fun MembersSection(members: List<ArtistMemberData>, onMemberClick: (Arti
                         fontSize = 14.sp,
                         fontFamily = Inter,
                         fontWeight = FontWeight.Normal,
-                        maxLines = 1,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -526,7 +520,9 @@ private fun FansAlsoLikeSection(artists: List<UserData>, onArtistClick: (Long) -
         ) {
             items(artists) { artist ->
                 Column(
-                    modifier = Modifier.clickable { onArtistClick(artist.id) },
+                    modifier = Modifier
+                        .width(100.dp)
+                        .clickable { onArtistClick(artist.id) },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(
@@ -540,7 +536,7 @@ private fun FansAlsoLikeSection(artists: List<UserData>, onArtistClick: (Long) -
                                 model = artist.avatarUri,
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
-                                error = painterResource(R.drawable.new_user)
+                                error = painterResource(R.drawable.new_profile)
                             )
                         }
                     }
@@ -551,6 +547,7 @@ private fun FansAlsoLikeSection(artists: List<UserData>, onArtistClick: (Long) -
                         fontSize = 14.sp,
                         fontFamily = Inter,
                         fontWeight = FontWeight.Normal,
+                        textAlign = TextAlign.Center,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -592,41 +589,43 @@ private fun ShopTab(
     onRemoveFromCartClick: (Long) -> Unit,
     onProductClick: (Long) -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 20.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(DarkBlue)
-            .padding(start = 16.dp, top = 20.dp, end = 16.dp, bottom = 4.dp)
-    ) {
-        products.chunked(2).forEach { rowItems ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                rowItems.forEach { product ->
-                    ShopCardSeller(
-                        modifier = Modifier.weight(1f),
-                        data = ShopCardItem(
-                            id = product.id,
-                            price = product.price,
-                            name = product.name,
-                            currency = product.currency,
-                            imageUri = product.image,
-                        ),
-                        isDark = true,
-                        inCart = productIdInCart.contains(product.id),
-                        onCardClick = { onProductClick(product.id) },
-                        onAddToCartClick = { onAddToCartClick(product.id) },
-                        onRemoveFromCartClick = { onRemoveFromCartClick(product.id) }
-                    )
+    if (products.isNotEmpty()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 20.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(DarkBlue)
+                .padding(start = 16.dp, top = 20.dp, end = 16.dp, bottom = 4.dp)
+        ) {
+            products.chunked(2).forEach { rowItems ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    rowItems.forEach { product ->
+                        ShopCardSeller(
+                            modifier = Modifier.weight(1f),
+                            data = ShopCardItem(
+                                id = product.id,
+                                price = product.price,
+                                name = product.name,
+                                currency = product.currency,
+                                imageUri = product.image,
+                            ),
+                            isDark = true,
+                            inCart = productIdInCart.contains(product.id),
+                            onCardClick = { onProductClick(product.id) },
+                            onAddToCartClick = { onAddToCartClick(product.id) },
+                            onRemoveFromCartClick = { onRemoveFromCartClick(product.id) }
+                        )
+                    }
+                    if (rowItems.size < 2) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
                 }
-                if (rowItems.size < 2) {
-                    Spacer(modifier = Modifier.weight(1f))
-                }
+                Spacer(modifier = Modifier.height(16.dp))
             }
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
@@ -729,6 +728,7 @@ private fun ArtistInfoPopup(
                 modifier = Modifier
                     .clickable(enabled = false) {}
             ) {
+                Spacer(modifier = Modifier.height(32.dp))
                 val listState = rememberLazyListState()
                 val snapBehavior = rememberSnapFlingBehavior(listState)
                 val density = LocalDensity.current
@@ -763,8 +763,8 @@ private fun ArtistInfoPopup(
                             modifier = Modifier
                                 .width(300.dp)
                                 .graphicsLayer {
-                                    scaleX = scale.toFloat()
-                                    scaleY = scale.toFloat()
+                                    scaleX = scale
+                                    scaleY = scale
                                 }
                         ) {
                             Box(
@@ -779,14 +779,19 @@ private fun ArtistInfoPopup(
                                         contentDescription = null,
                                         modifier = Modifier.fillMaxSize(),
                                         contentScale = ContentScale.Crop,
-                                        error = painterResource(R.drawable.new_user)
+                                        error = painterResource(R.drawable.new_profile)
                                     )
                                 }
                             }
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp))
+                                    .clip(
+                                        RoundedCornerShape(
+                                            bottomStart = 16.dp,
+                                            bottomEnd = 16.dp
+                                        )
+                                    )
                                     .background(BlackBlue)
                                     .padding(16.dp)
                             ) {
@@ -843,19 +848,22 @@ private fun ArtistInfoPopup(
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(Purple)
-                        .clickable { onClose() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.close_white_popup),
-                        contentDescription = "Close"
-                    )
-                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 48.dp)
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(Purple)
+                    .clickable { onClose() },
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.close_white_popup),
+                    contentDescription = "Close"
+                )
             }
         }
     }

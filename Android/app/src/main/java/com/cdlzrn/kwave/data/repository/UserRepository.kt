@@ -96,12 +96,6 @@ class UserRepository(
         }
     }
 
-    fun getAllContacts(userId: Long): Flow<List<UserData>> {
-        return followDao.getAllRelatedUsers(userId).map { list ->
-            list.map { toUserData(it) }
-        }
-    }
-
     fun getFriendUserById(userId: Long): Flow<List<UserData>>{
         return userDao.getFriendUserById(userId)
     }
@@ -120,5 +114,9 @@ class UserRepository(
 
     suspend fun deleteUserById(userId: Long) {
         userDao.deleteUserById(userId)
+    }
+
+    fun getFollowedUserIds(userId: Long): Flow<List<Long>> {
+        return followDao.getFollowedIds(userId)
     }
 }

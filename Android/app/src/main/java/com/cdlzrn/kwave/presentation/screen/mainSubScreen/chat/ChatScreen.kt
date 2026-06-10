@@ -269,7 +269,7 @@ fun ChatScreenContent(
                         modifier = Modifier
                             .size(60.dp)
                             .clip(RoundedCornerShape(8.dp))
-                            .clickable { onUserClick(userData.userId) },
+                            .clickable { if (!isGroupChat) onUserClick(userData.userId) },
                         contentScale = ContentScale.Crop
                     )
                 }

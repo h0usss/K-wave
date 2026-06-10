@@ -277,7 +277,7 @@ fun ShopProduct(
                                 model = seller?.avatarUri,
                                 contentDescription = product?.name,
                                 contentScale = ContentScale.Crop,
-                                error = painterResource(R.drawable.new_user)
+                                error = painterResource(R.drawable.new_profile)
                             )
                             Text(
                                 modifier = Modifier

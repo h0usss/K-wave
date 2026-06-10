@@ -72,7 +72,6 @@ fun ProfileSellerForOther(
     navToProduct: (Long) -> Unit = {},
     navToChat: (Long) -> Unit = {},
     navToUserProfile: (Long) -> Unit = {},
-    setShowOops: (Boolean) -> Unit = {},
     viewModel: ProfileSellerForOtherViewModel = viewModel()
 ) {
     val userState by viewModel.getUserData(userId).collectAsStateWithLifecycle(null)
@@ -97,8 +96,6 @@ fun ProfileSellerForOther(
     val averageRating by viewModel.getAverageRating(userId).collectAsStateWithLifecycle(null)
     val reviewCount by viewModel.getReviewCount(userId).collectAsStateWithLifecycle(initialValue = 0)
     val dealCount by viewModel.getDealCount(userId).collectAsStateWithLifecycle(initialValue = 0)
-
-    val artistsConfig by viewModel.getSliderConfigArtists(userId).collectAsStateWithLifecycle(null)
 
     val isFollowing by viewModel.isFollowing(userId).collectAsStateWithLifecycle(initialValue = false)
 
@@ -132,18 +129,18 @@ fun ProfileSellerForOther(
                     val avatarMod = Modifier
                         .size(80.dp)
                         .clip(CircleShape)
-                    if (user.avatarUri != null && File(user.avatarUri!!).exists()) {
+                    if (user.avatarUri != null && File(user.avatarUri).exists()) {
                         AsyncImage(
-                            model = File(user.avatarUri!!),
+                            model = File(user.avatarUri),
                             contentDescription = "Avatar",
                             modifier = avatarMod,
                             contentScale = ContentScale.Crop,
-                            error = painterResource(R.drawable.new_user)
+                            error = painterResource(R.drawable.new_profile)
                         )
                     } else {
                         Image(
                             modifier = avatarMod,
-                            painter = painterResource(R.drawable.new_user),
+                            painter = painterResource(R.drawable.new_profile),
                             contentDescription = "Avatar"
                         )
                     }
@@ -425,7 +422,6 @@ private fun SellerStatsRow(
         StatBadge(
             modifier = Modifier.weight(1f),
             iconRes = R.drawable.star_fill,
-            iconTint = Color(0xFFFBBF24),
             value = String.format("%.1f", rating ?: 0f)
         )
         StatBadge(
@@ -445,7 +441,6 @@ private fun SellerStatsRow(
 private fun StatBadge(
     modifier: Modifier = Modifier,
     iconRes: Int,
-    iconTint: Color = Color.Unspecified,
     value: String
 ) {
     Row(
