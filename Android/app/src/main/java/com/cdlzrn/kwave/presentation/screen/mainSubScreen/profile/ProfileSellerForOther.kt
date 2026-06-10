@@ -394,7 +394,7 @@ private fun Header(
     ) {
         Spacer(modifier = Modifier.size(24.dp))
         Text(
-            text = username,
+            text = "@$username",
             fontSize = 18.sp,
             fontFamily = Inter,
             fontWeight = FontWeight.Bold,

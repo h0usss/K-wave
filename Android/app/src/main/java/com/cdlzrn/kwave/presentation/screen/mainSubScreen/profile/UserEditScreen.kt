@@ -91,7 +91,6 @@ fun UserEditScreen(
     val nickChangeAllowed by viewModel.nickChangeAllowed.collectAsStateWithLifecycle()
     val phoneVerificationState by viewModel.phoneVerificationState.collectAsStateWithLifecycle()
     val phoneError by viewModel.phoneError.collectAsStateWithLifecycle()
-    val isArtist by viewModel.isArtist.collectAsStateWithLifecycle()
 
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
@@ -248,22 +247,20 @@ fun UserEditScreen(
                 )
                 Spacer(modifier = Modifier.height(10.dp))
 
-                if (isArtist) {
-                    PhoneField(viewModel = viewModel, phoneVerificationState = phoneVerificationState, phoneError = phoneError)
-                    val hintText = when (phoneVerificationState) {
-                        PhoneVerificationState.VERIFIED -> ""
-                        else -> "Если вы хотите стать продавцом, вам нужно добавить номер телефона"
-                    }
-                    Text(
-                        modifier = Modifier.padding(top = 4.dp),
-                        text = hintText,
-                        color = Black50,
-                        fontSize = 12.sp,
-                        fontFamily = Inter,
-                        fontWeight = FontWeight.Normal,
-                        textAlign = TextAlign.Start
-                    )
+                PhoneField(viewModel = viewModel, phoneVerificationState = phoneVerificationState, phoneError = phoneError)
+                val hintText = when (phoneVerificationState) {
+                    PhoneVerificationState.VERIFIED -> ""
+                    else -> "Если вы хотите стать продавцом, вам нужно добавить номер телефона"
                 }
+                Text(
+                    modifier = Modifier.padding(top = 4.dp),
+                    text = hintText,
+                    color = Black50,
+                    fontSize = 12.sp,
+                    fontFamily = Inter,
+                    fontWeight = FontWeight.Normal,
+                    textAlign = TextAlign.Start
+                )
                 Spacer(modifier = Modifier.height(80.dp))
 
                 GradientButton(

@@ -53,9 +53,6 @@ class AuthViewModel: ViewModel() {
     suspend fun getUserIdByLoginAndPassword(login: String, password: String): Long{
         return authRepository.getUserIdByLoginAndPassword(login, password)
     }
-    suspend fun getUserIdByLogin(login: String): Boolean{
-        return authRepository.isExistUserByLogin(login)
-    }
     fun changeErrorVisible(value: Boolean) { errorVisible = value }
     fun onDateSelected(millis: Long) {
         val formatter = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
@@ -89,10 +86,10 @@ class AuthViewModel: ViewModel() {
         return userRepository.createUser(newUser)
     }
     suspend fun isExistUserMail(): Boolean{
-         return getUserIdByLogin(mail.text.toString())
+         return authRepository.isExistUserByEmail(mail.text.toString())
     }
     suspend fun isExistUserNick(): Boolean{
-         return getUserIdByLogin(nick.text.toString())
+         return authRepository.isExistUserByNickName(nick.text.toString())
     }
 }
 

@@ -237,7 +237,7 @@ private fun Header(
                 .size(40.dp)
                 .clip(CircleShape)
                 .clickable { onUserClick() },
-            model = data.authorAvatarUri,
+            model = data.authorAvatarUri ?: R.drawable.new_profile,
             contentDescription = data.authorName,
             contentScale = ContentScale.Crop,
         )

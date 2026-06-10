@@ -24,7 +24,11 @@ class AuthRepository(
         return user.id
     }
 
-    suspend fun isExistUserByLogin(login: String): Boolean{
-        return userDao.getUserByLogin(login) != null
+    suspend fun isExistUserByEmail(email: String): Boolean {
+        return userDao.getUserByEmail(email) != null
+    }
+
+    suspend fun isExistUserByNickName(nickName: String): Boolean {
+        return userDao.getUserByNickName(nickName) != null
     }
 }

@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.zIndex
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
@@ -109,15 +110,23 @@ fun Navigation( modifier: Modifier = Modifier ) {
     val scope = rememberCoroutineScope()
     val navToUserProfile: (Long) -> Unit = { userId ->
         scope.launch {
-            val user = Graph.userRepository.getUserById(userId)
-            if (user?.isArtist == true) {
-                navController.navigate(ArtistCard(userId = userId))
+            if (userId == Graph.authUserIdLong) {
+                navController.navigate(Profile) {
+                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                    restoreState = true
+                }
             } else {
-                val products = Graph.productRepository.getProductsForShopByUser(userId).first()
-                if (products.isNotEmpty()) {
-                    navController.navigate(SellerProfile(userId = userId))
+                val user = Graph.userRepository.getUserById(userId)
+                if (user?.isArtist == true) {
+                    navController.navigate(ArtistCard(userId = userId))
                 } else {
-                    navController.navigate(UserProfile(userId = userId))
+                    val products = Graph.productRepository.getProductsForShopByUser(userId).first()
+                    if (products.isNotEmpty()) {
+                        navController.navigate(SellerProfile(userId = userId))
+                    } else {
+                        navController.navigate(UserProfile(userId = userId))
+                    }
                 }
             }
         }
@@ -298,7 +307,6 @@ fun Navigation( modifier: Modifier = Modifier ) {
                             }
                             composable<ChatDetail> {
                                 val userId = it.toRoute<ChatDetail>().userId
-                                val scope = rememberCoroutineScope()
 
                                 isBottomNavBarShow = false
                                 
@@ -306,14 +314,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                     otherUserId = userId,
                                     onBackClick = { navController.popBackStack() },
                                     onUserClick = { clickedUserId ->
-                                        scope.launch {
-                                            val products = Graph.productRepository.getProductsForShopByUser(clickedUserId).first()
-                                            if (products.isNotEmpty()) {
-                                                navController.navigate(SellerProfile(userId = clickedUserId))
-                                            } else {
-                                                navController.navigate(UserProfile(userId = clickedUserId))
-                                            }
-                                        }
+                                        navToUserProfile(clickedUserId)
                                     }
                                 )
                             }
@@ -507,7 +508,7 @@ fun Navigation( modifier: Modifier = Modifier ) {
                                             navController.navigate(ChatDetail(userId = userId))
                                         },
                                         navToSeller = { userId ->
-                                            navController.navigate(SellerProfile(userId = userId))
+                                            navToUserProfile(userId)
                                         },
                                         setShowOops = setShowOops
                                     )

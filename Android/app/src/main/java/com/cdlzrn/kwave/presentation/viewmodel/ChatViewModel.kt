@@ -83,7 +83,7 @@ class ChatViewModel : ViewModel() {
     val isGroupChat: StateFlow<Boolean> = _otherUserId
         .flatMapLatest { id ->
             if (id == -1L) flowOf(false)
-            else userRepository.getUserDataById(id).map { it?.isGroup == true }
+            else userRepository.getUserDataById(id).map { it?.isGroup == true && !it.isArtist }
         }
         .stateIn(
             scope = viewModelScope,

@@ -385,10 +385,7 @@ fun ShopProduct(
                 if (authUserIdLong == -1L) setShowOops(true)
                 else {
                     if (inCart) viewModel.deleteProductFromCart(productID)
-                    else {
-                        viewModel.addProductToCart(productID)
-                        navToFillCart()
-                    }
+                    else viewModel.addProductToCart(productID)
                 }
             }
         )

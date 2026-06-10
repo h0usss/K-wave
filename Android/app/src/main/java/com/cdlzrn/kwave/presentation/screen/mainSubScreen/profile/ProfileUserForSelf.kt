@@ -379,7 +379,7 @@ private fun Header(
             modifier = Modifier.clickable { onPlusClick() }
         )
         Text(
-            text = username,
+            text = "@$username",
             fontSize = 18.sp,
             fontFamily = Inter,
             fontWeight = FontWeight.Bold,

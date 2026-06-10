@@ -102,6 +102,7 @@ fun Register(
 
     var isErrorNecessarily by remember { mutableStateOf(false) }
     var isErrorMail by remember { mutableStateOf(false) }
+    var isErrorMailExists by remember { mutableStateOf(false) }
     var isErrorNick by remember { mutableStateOf(false) }
     var isErrorPass by remember { mutableStateOf(false) }
 
@@ -141,8 +142,9 @@ fun Register(
     }
 
     LaunchedEffect(viewModel.mail.text) {
-        if (isErrorMail){
+        if (isErrorMail || isErrorMailExists){
             isErrorMail = false
+            isErrorMailExists = false
         }
     }
 
@@ -299,7 +301,7 @@ fun Register(
                             Text(
                                 modifier = Modifier
                                     .padding(start = 2.dp, top = 1.dp),
-                                text = "⚠ Пользователь с таким ником уже существует",
+                                text = "⚠ Ник может содержать только латинские буквы, цифры и _",
                                 style = TextStyle(
                                     color = Error,
                                     fontSize = 12.sp,
@@ -344,12 +346,12 @@ fun Register(
             )
             Row(
                 modifier = Modifier
-                    .padding(top = 6.dp)
+                    .padding(bottom = 6.dp)
                     .fillMaxWidth(),
             ) {
                 Box{
                     this@Row.AnimatedVisibility(
-                        visible = isErrorMail
+                        visible = isErrorMail || isErrorMailExists
                     ) {
                         Row(
                             horizontalArrangement = Arrangement.Start,
@@ -358,7 +360,7 @@ fun Register(
                             Text(
                                 modifier = Modifier
                                     .padding(start = 2.dp, top = 1.dp),
-                                text = "⚠ Некорректно введен e-mail ",
+                                text = if (isErrorMailExists) "⚠ Такая почта уже занята" else "⚠ Некорректно введен e-mail ",
                                 style = TextStyle(
                                     color = Error,
                                     fontSize = 12.sp,
@@ -417,7 +419,7 @@ fun Register(
                             Text(
                                 modifier = Modifier
                                     .padding(start = 2.dp, top = 1.dp),
-                                text = "⚠В пароле должны присутствовать цифры и специальные знаки",
+                                text = "⚠ Пароль должен быть длиннее 8 символов",
                                 style = TextStyle(
                                     color = Error,
                                     fontSize = 12.sp,
@@ -478,8 +480,13 @@ fun Register(
                         return@GradientButton
                     }
 
-                    if (!viewModel.registerPassword.text.matches(
-                            Regex("^(?=.*[0-9])(?=.*[!@#$%^&*(),.?\":{}|<>]).+$"))){
+                    if (!viewModel.nick.text.matches(
+                            Regex("[A-Za-z0-9_]+"))){
+                        isErrorNick = true
+                        return@GradientButton
+                    }
+
+                    if (viewModel.registerPassword.text.trim().length <= 8){
                         isErrorPass = true
                         return@GradientButton
                     }
@@ -490,7 +497,7 @@ fun Register(
 
                     scope.launch {
                         if (viewModel.isExistUserMail()) {
-                            isErrorMail = true
+                            isErrorMailExists = true
                             return@launch
                         }
                         if (viewModel.isExistUserNick()) {

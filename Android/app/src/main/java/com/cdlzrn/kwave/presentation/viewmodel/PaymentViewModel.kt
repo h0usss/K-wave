@@ -7,10 +7,13 @@ import androidx.lifecycle.viewModelScope
 import com.cdlzrn.kwave.Graph.authUserIdLong
 import com.cdlzrn.kwave.Graph.cartRepository
 import com.cdlzrn.kwave.Graph.productRepository
+import com.cdlzrn.kwave.Graph.purchaseRepository
+import com.cdlzrn.kwave.data.entity.PurchaseEntity
 import com.cdlzrn.kwave.data.model.ProductInCartData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -23,6 +26,15 @@ class PaymentViewModel: ViewModel() {
 
     fun deleteAllSelectedProduct(){
         viewModelScope.launch {
+            val selected = productRepository.getAllSelectedProductByUserId(authUserIdLong).first()
+            selected.forEach { item ->
+                purchaseRepository.insertPurchase(
+                    PurchaseEntity(
+                        userId = authUserIdLong,
+                        productId = item.id
+                    )
+                )
+            }
             cartRepository.deleteAllSelectedProduct(authUserIdLong)
         }
     }
